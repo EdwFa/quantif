@@ -14,9 +14,7 @@ cursor:
 The method is named **Domain-Aware Sample-level Conformal Prediction (DA-SCP)**.
 
 DA-SCP is an HCP-style specialization for a locked classifier and a prespecified hierarchy
-\[
-\text{domain}\rightarrow\text{sample}\rightarrow\text{dependent calls}.
-\]
+$$\text{domain}\rightarrow\text{sample}\rightarrow\text{dependent calls}.$$
 It must not be presented as the first hierarchical or cluster-aware conformal predictor. The methodological contribution is the complete composition of:
 
 1. a sample-level simultaneous-call score;
@@ -31,23 +29,19 @@ The primary target is:
 
 > all calls of a uniformly selected sample from a uniformly selected new exchangeable domain.
 
-For calibration domains \(d=1,\ldots,D\), let \(N_d\) be the number of samples and \(M_{di}\) the number of calls for sample \(i\). Let the locked call-level nonconformity score be
-\[
-S_{dij}=A(X_{dij},Y_{dij}),
-\]
+For calibration domains $d=1,\ldots,D$, let $N_d$ be the number of samples and $M_{di}$ the number of calls for sample $i$. Let the locked call-level nonconformity score be
+$$S_{dij}=A(X_{dij},Y_{dij}),$$
 where larger values are more nonconforming.
 
 The primary sample score is frozen as
-\[
-R_{di}=\max_{1\le j\le M_{di}}S_{dij}.
-\]
+$$R_{di}=\max_{1\le j\le M_{di}}S_{dij}.$$
 
 The primary coverage event is
-\[
+$$
 \bigcap_{j=1}^{M_{D+1,I^\star}}
 \{Y_{D+1,I^\star,j}\in C(X_{D+1,I^\star,j})\},
-\]
-where \(I^\star\) is conditionally uniform among the samples in the new domain.
+$$
+where $I^\star$ is conditionally uniform among the samples in the new domain.
 
 This target is not interchangeable with:
 
@@ -60,36 +54,34 @@ This target is not interchangeable with:
 
 ## 3. Frozen calibration algorithm
 
-The prediction set at threshold \(q\) is
-\[
-C_q(x)=\{y:A(x,y)\le q\}.
-\]
+The prediction set at threshold $q$ is
+$$C_q(x)=\{y:A(x,y)\le q\}.$$
 
 The calibration measure is fixed as
-\[
+$$
 \widehat\mu=
 \frac{1}{D+1}\delta_{+\infty}
 +
 \sum_{d=1}^{D}\sum_{i=1}^{N_d}
 \frac{1}{(D+1)N_d}\delta_{R_{di}}.
-\]
+$$
 
 The threshold is the left weighted quantile
-\[
+$$
 \widehat q_\alpha
 =
 \inf\{t:\widehat\mu((-\infty,t])\ge1-\alpha\}.
-\]
+$$
 
 The following implementation choices are normative:
 
-- each domain has total mass \(1/(D+1)\);
-- each sample in domain \(d\) has mass \(1/[(D+1)N_d]\);
-- the remaining mass \(1/(D+1)\) is an atom at \(+\infty\);
+- each domain has total mass $1/(D+1)$;
+- each sample in domain $d$ has mass $1/[(D+1)N_d]$;
+- the remaining mass $1/(D+1)$ is an atom at $+\infty$;
 - the quantile is left-continuous as defined above;
-- boundary scores are included through \(A(x,y)\le\widehat q_\alpha\);
+- boundary scores are included through $A(x,y)\le\widehat q_\alpha$;
 - ties are never broken by undocumented jitter;
-- if \(\alpha<1/(D+1)\), the threshold is \(+\infty\);
+- if $\alpha<1/(D+1)$, the threshold is $+\infty$;
 - the finite threshold must never be forced to the largest observed score when the required weighted quantile lies at the infinity atom.
 
 No pooled-call or pooled-sample quantile may be substituted for this domain-balanced quantile in the primary analysis.
@@ -101,25 +93,25 @@ The guarantee requires:
 1. **External exchangeability:** the complete calibration and new-domain arrays are exchangeable at the domain level, conditional on proper-training data and the locked procedure.
 2. **Permutation equivariance:** domain, sample, and call identifiers do not alter the score except through prespecified covariates.
 3. **Uniform target sampling:** the target sample is selected uniformly from the realized new-domain batch.
-4. **No calibration leakage:** model fitting, score definition, included outputs, aggregation, \(\alpha\), and tuning choices are frozen independently of calibration and test labels as specified in the analysis plan.
+4. **No calibration leakage:** model fitting, score definition, included outputs, aggregation, $\alpha$, and tuning choices are frozen independently of calibration and test labels as specified in the analysis plan.
 
 Under these assumptions,
-\[
+$$
 \Pr\!\left\{
 \forall j\le M_{D+1,I^\star}:
 Y_{D+1,I^\star,j}\in
 C_{\widehat q_\alpha}(X_{D+1,I^\star,j})
 \right\}
 \ge1-\alpha.
-\]
+$$
 
-The probability is meta-marginal over a new exchangeable domain and a uniformly selected sample within it. It is finite-sample and allows unequal, potentially informative realized values of \(N_d\) and \(M_{di}\) for this specific finite-batch estimand.
+The probability is meta-marginal over a new exchangeable domain and a uniformly selected sample within it. It is finite-sample and allows unequal, potentially informative realized values of $N_d$ and $M_{di}$ for this specific finite-batch estimand.
 
 The guarantee is explicitly not:
 
 - domain-conditional coverage;
 - validity under arbitrary laboratory shift;
-- exact equality to \(1-\alpha\);
+- exact equality to $1-\alpha$;
 - a statement about future samples obtained under a different recruitment mechanism;
 - a consequence of cluster bootstrap;
 - a simultaneous guarantee for several separately calibrated outputs or requirements.
@@ -163,7 +155,7 @@ An empirical local interval does not create a Mondrian or domain-conditional con
 ## 7. Secondary analysis
 
 A random-call path-weighted variant is allowed only as a named secondary estimand:
-\[
+$$
 \widehat\mu_{\mathrm{path}}
 =
 \frac1{D+1}\delta_{+\infty}
@@ -172,7 +164,7 @@ A random-call path-weighted variant is allowed only as a named secondary estiman
 \sum_{d=1}^{D}
 \frac1{N_d}\sum_{i=1}^{N_d}
 \frac1{M_{di}}\sum_{j=1}^{M_{di}}\delta_{S_{dij}}.
-\]
+$$
 
 It must use separate metadata:
 
@@ -188,18 +180,18 @@ It may not replace the maximum-score primary analysis after results are known.
 
 Before simulation or real-data analysis, the implementation must verify:
 
-1. total calibration mass, including \(+\infty\), equals one;
-2. every domain has mass \(1/(D+1)\), regardless of \(N_d\);
-3. \(\alpha<1/(D+1)\) returns \(+\infty\);
+1. total calibration mass, including $+\infty$, equals one;
+2. every domain has mass $1/(D+1)$, regardless of $N_d$;
+3. $\alpha<1/(D+1)$ returns $+\infty$;
 4. equality at the threshold is covered;
 5. domain, sample, and call permutations do not change the result;
 6. ties do not depend on sorting order;
 7. increasing a calibration score cannot decrease the threshold;
-8. decreasing \(\alpha\) cannot decrease the threshold;
-9. \(\max_jS_{ij}\le q\) is equivalent to coverage of all calls of sample \(i\);
+8. decreasing $\alpha$ cannot decrease the threshold;
+9. $\max_jS_{ij}\le q$ is equivalent to coverage of all calls of sample $i$;
 10. no test label can alter the calibration threshold;
 11. primary and path-weighted APIs cannot silently substitute for each other;
-12. for \(N_d=1\), the result equals ordinary split conformal on \(D\) scores with index \(\lceil(D+1)(1-\alpha)\rceil\), including the infinity case.
+12. for $N_d=1$, the result equals ordinary split conformal on $D$ scores with index $\lceil(D+1)(1-\alpha)\rceil$, including the infinity case.
 
 ## 9. Frozen manuscript claim
 
@@ -210,9 +202,9 @@ Before simulation or real-data analysis, the implementation must verify:
 The method is frozen, but the following must be supplied by the application passport before analysis:
 
 - exact call-level nonconformity score;
-- label space and construction of \(C_q(x)\);
+- label space and construction of $C_q(x)$;
 - included output family;
-- \(\alpha\);
+- $\alpha$;
 - domain and sample identifiers;
 - minimum empirical-validation denominators;
 - interval method and bootstrap replication policy;

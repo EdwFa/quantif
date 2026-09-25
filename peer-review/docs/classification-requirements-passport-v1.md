@@ -89,18 +89,14 @@ Any readiness failure has precedence over local metric failure in the global dec
 
 ## 4. Score and prediction-set construction
 
-For binary classification with locked predicted probability \(p(x)\), the primary call-level nonconformity score is
-\[
-A(x,y)=1-p_y(x),
-\]
-where \(p_1(x)=p(x)\) and \(p_0(x)=1-p(x)\).
+For binary classification with locked predicted probability $p(x)$, the primary call-level nonconformity score is
+$$A(x,y)=1-p_y(x),$$
+where $p_1(x)=p(x)$ and $p_0(x)=1-p(x)$.
 
 The score orientation is `larger_is_more_nonconforming`. The sample score is
-\[
-R_{di}=\max_{1\le j\le M_{di}}A(X_{dij},Y_{dij}).
-\]
+$$R_{di}=\max_{1\le j\le M_{di}}A(X_{dij},Y_{dij}).$$
 
-DA-SCP uses equal domain weights, equal sample weights within domain, a left weighted quantile, an atom \(1/(D+1)\) at \(+\infty\), and boundary inclusion. No target-batch recalibration is allowed.
+DA-SCP uses equal domain weights, equal sample weights within domain, a left weighted quantile, an atom $1/(D+1)$ at $+\infty$, and boundary inclusion. No target-batch recalibration is allowed.
 
 If a real classifier does not expose class probabilities, `READY_OUTPUTS=0`; a surrogate score may not be introduced after test inspection.
 
@@ -114,7 +110,7 @@ If a real classifier does not expose class probabilities, `READY_OUTPUTS=0`; a s
 | Estimand | Probability that all calls of the target sample are covered |
 | Target unit | sample within domain |
 | Direction | `at_least` |
-| Demonstration threshold | \(0.90\) |
+| Demonstration threshold | $0.90$ |
 | Decision bound | one-sided lower 95% bound |
 | Empirical interval | hierarchical percentile bootstrap if domains are treated as random; sample-cluster bootstrap within each fixed domain |
 | Minimum denominator | 50 unique samples overall; 30 per required empirical domain |
@@ -123,10 +119,8 @@ If a real classifier does not expose class probabilities, `READY_OUTPUTS=0`; a s
 
 The theoretical guarantee and empirical test-set interval must be reported separately. Passing the empirical criterion does not prove exchangeability; failing it is evidence against practical adequacy or assumptions.
 
-For \(G\) required empirical domains, each domain-specific lower bound uses Bonferroni level
-\[
-1-\frac{0.05}{G}
-\]
+For $G$ required empirical domains, each domain-specific lower bound uses Bonferroni level
+$$1-\frac{0.05}{G}$$
 within this requirement family.
 
 ### 5.2 Path-weighted call coverage
@@ -137,7 +131,7 @@ within this requirement family.
 | Mandatory | secondary mandatory |
 | Estimand | coverage of a call chosen by equal-domain → equal-sample → equal-call sampling |
 | Direction | `at_least` |
-| Demonstration threshold | \(0.90\) |
+| Demonstration threshold | $0.90$ |
 | Decision bound | one-sided lower 95% bound |
 | Interval | domain-then-sample percentile bootstrap |
 | Minimum denominator | 50 unique samples and 100 calls |
@@ -146,18 +140,18 @@ This requirement cannot replace simultaneous sample coverage.
 
 ### 5.3 Sample-weighted Brier score
 
-For sample \(i\),
-\[
+For sample $i$,
+$$
 B_i=\frac1{M_i}\sum_{j=1}^{M_i}(p_{ij}-y_{ij})^2,
 \qquad
 \theta_{\mathrm{Brier}}=\frac1N\sum_{i=1}^N B_i.
-\]
+$$
 
 | Field | Frozen value |
 |---|---|
 | ID | `CALIBRATION_BRIER_SAMPLE` |
 | Direction | `at_most` |
-| Demonstration threshold | \(0.15\) |
+| Demonstration threshold | $0.15$ |
 | Decision bound | one-sided upper 95% bound |
 | Interval | percentile sample-cluster bootstrap |
 | Minimum denominator | 100 unique samples overall; 30 per required domain |
@@ -167,22 +161,20 @@ The call-weighted Brier score is descriptive and must be shown beside the primar
 ### 5.4 Calibration intercept
 
 The locked recalibration model is
-\[
+$$
 \operatorname{logit}\Pr(Y=1)
 =
 \beta_0+\beta_1\operatorname{logit}(p).
-\]
+$$
 
 Probabilities are clipped only for estimation:
-\[
-p^\star=\min\{\max(p,10^{-6}),1-10^{-6}\}.
-\]
+$$p^\star=\min\{\max(p,10^{-6}),1-10^{-6}\}.$$
 
 | Field | Frozen value |
 |---|---|
 | ID | `CALIBRATION_INTERCEPT` |
 | Direction | `inside` |
-| Demonstration range | \([-0.10,0.10]\) |
+| Demonstration range | $[-0.10,0.10]$ |
 | Decision interval | two-sided simultaneous 95% interval |
 | Interval | percentile sample-cluster bootstrap |
 | Minimum denominator | 100 unique samples, at least 20 positives and 20 negatives |
@@ -193,7 +185,7 @@ p^\star=\min\{\max(p,10^{-6}),1-10^{-6}\}.
 |---|---|
 | ID | `CALIBRATION_SLOPE` |
 | Direction | `inside` |
-| Demonstration range | \([0.80,1.20]\) |
+| Demonstration range | $[0.80,1.20]$ |
 | Decision interval | two-sided simultaneous 95% interval |
 | Interval | percentile sample-cluster bootstrap |
 | Minimum denominator | 100 unique samples, at least 20 positives and 20 negatives |
@@ -202,13 +194,13 @@ Intercept and slope form one multiplicity family. Their simultaneous intervals u
 
 ### 5.6 Error-detection discrimination
 
-The binary target is whether the locked point prediction is incorrect. The predictor is the locked uncertainty score \(u\), oriented so larger means greater error risk.
+The binary target is whether the locked point prediction is incorrect. The predictor is the locked uncertainty score $u$, oriented so larger means greater error risk.
 
 | Field | Frozen value |
 |---|---|
 | ID | `ERROR_DETECTION_AUROC` |
 | Direction | `at_least` |
-| Demonstration threshold | \(0.70\) |
+| Demonstration threshold | $0.70$ |
 | Decision bound | one-sided lower 95% bound |
 | Interval | percentile sample-cluster bootstrap |
 | Minimum denominator | 100 unique samples, at least 20 errors and 20 correct calls |
@@ -218,24 +210,22 @@ AUPRC is descriptive because its baseline depends on error prevalence. It must b
 ### 5.7 Selective risk
 
 Automatic acceptance is
-\[
-a_{ij}(\tau)=\mathbf1\{u_{ij}\le\tau\}.
-\]
+$$a_{ij}(\tau)=\mathbf1\{u_{ij}\le\tau\}.$$
 
 For each sample with at least one accepted call,
-\[
+$$
 r_i(\tau)=
 \frac{\sum_j a_{ij}(\tau)\mathbf1\{\widehat y_{ij}\ne y_{ij}\}}
 {\sum_j a_{ij}(\tau)}.
-\]
+$$
 
-The primary selective-risk estimand averages \(r_i(\tau)\) equally over samples having at least one accepted call.
+The primary selective-risk estimand averages $r_i(\tau)$ equally over samples having at least one accepted call.
 
 | Field | Frozen value |
 |---|---|
 | ID | `SELECTIVE_RISK_SAMPLE` |
 | Direction | `at_most` |
-| Demonstration threshold | \(0.05\) |
+| Demonstration threshold | $0.05$ |
 | Decision bound | one-sided upper 95% bound |
 | Interval | percentile sample-cluster bootstrap |
 | Minimum denominator | 50 samples with ≥1 accepted call and 100 accepted calls |
@@ -245,17 +235,17 @@ Samples with no accepted calls are not assigned zero risk. Their number and frac
 ### 5.8 Automatic-call coverage
 
 For each sample,
-\[
+$$
 c_i(\tau)=\frac1{M_i}\sum_j a_{ij}(\tau),
 \qquad
 \theta_{\mathrm{auto}}(\tau)=\frac1N\sum_i c_i(\tau).
-\]
+$$
 
 | Field | Frozen value |
 |---|---|
 | ID | `AUTOMATIC_CALL_COVERAGE_SAMPLE` |
 | Direction | `at_least` |
-| Demonstration threshold | \(0.50\) |
+| Demonstration threshold | $0.50$ |
 | Decision bound | one-sided lower 95% bound |
 | Interval | percentile sample-cluster bootstrap |
 | Minimum denominator | 50 unique samples |
@@ -264,18 +254,18 @@ This requirement prevents a trivially low selective risk obtained by rejecting n
 
 ## 6. Locked abstention-threshold selection
 
-Candidate thresholds are the 101 empirical quantiles \(0,0.01,\ldots,1.00\) of calibration uncertainty scores, deduplicated and sorted. This grid is generated without using calibration labels.
+Candidate thresholds are the 101 empirical quantiles $0,0.01,\ldots,1.00$ of calibration uncertainty scores, deduplicated and sorted. This grid is generated without using calibration labels.
 
 For every candidate, calibration labels are then used to calculate the one-sided upper 95% cluster-bootstrap bound for sample-weighted selective risk. A threshold is admissible only if:
 
-1. the upper bound is at most \(0.05\);
+1. the upper bound is at most $0.05$;
 2. at least 50 samples have an accepted call;
 3. at least 100 calls are accepted;
-4. the lower 95% bound for sample-weighted automatic-call coverage is at least \(0.50\).
+4. the lower 95% bound for sample-weighted automatic-call coverage is at least $0.50$.
 
 Choose the admissible threshold with greatest point-estimated automatic-call coverage. If candidates tie, choose the smaller threshold. If none is admissible, the mandatory operational requirement fails with `no_admissible_threshold`; the calibration outcome is `non_conformant`, provided readiness is otherwise complete.
 
-The selected \(\tau\) and its hash are frozen before test evaluation. The test set contributes no candidate threshold, tie-break, or orientation decision.
+The selected $\tau$ and its hash are frozen before test evaluation. The test set contributes no candidate threshold, tie-break, or orientation decision.
 
 ## 7. Required domains
 
@@ -337,8 +327,8 @@ Every run must produce:
 4. multiplicity-adjusted decision bounds;
 5. numbers of calls, samples and domains in every denominator;
 6. counts of invalid bootstrap replicates;
-7. the locked \(\tau\), its calibration curve and one frozen test point;
-8. DA-SCP threshold, including whether it is \(+\infty\);
+7. the locked $\tau$, its calibration curve and one frozen test point;
+8. DA-SCP threshold, including whether it is $+\infty$;
 9. theoretical guarantee scope and empirical validation scope as separate fields;
 10. global `conformant/non_conformant/inconclusive` outcome with all reason codes.
 

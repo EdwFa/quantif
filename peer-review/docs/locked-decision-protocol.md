@@ -23,12 +23,10 @@ The decision layer is distinct from DA-SCP. DA-SCP constructs prediction sets an
 
 ## 2. Required inputs
 
-For role \(t\), the passport defines a non-empty set of mandatory requirements
-\[
-J_{\mathrm{req}}(t)=\{j_1,\ldots,j_m\},\qquad m\ge1.
-\]
+For role $t$, the passport defines a non-empty set of mandatory requirements
+$$J_{\mathrm{req}}(t)=\{j_1,\ldots,j_m\},\qquad m\ge1.$$
 
-For every \(j\in J_{\mathrm{req}}(t)\), the passport must contain:
+For every $j\in J_{\mathrm{req}}(t)$, the passport must contain:
 
 ```yaml
 id: unique_string
@@ -55,7 +53,7 @@ Missing fields make the passport invalid before analysis. They may not be inferr
 
 The following indicators are evaluated before the global decision:
 
-\[
+$$
 \begin{aligned}
 I_{\mathrm{locked}}&=\mathbf1\{\text{model, scores, thresholds, and passport were frozen}\},\\
 I_{\mathrm{independence}}&=\mathbf1\{\text{declared train/calibration/test separation holds}\},\\
@@ -65,10 +63,10 @@ I_{\mathrm{batch}}&=\mathbf1\{\text{batch/domain metadata required by the passpo
 I_{\mathrm{reference}}&=\mathbf1\{\text{reference standard and provenance checks pass}\},\\
 I_{\mathrm{outputs}}&=\mathbf1\{J_{\mathrm{req}}(t)\subseteq J_{\mathrm{avail}}(M,D)\}.
 \end{aligned}
-\]
+$$
 
 Overall readiness is
-\[
+$$
 Ready_U(t)=
 I_{\mathrm{locked}}\land
 I_{\mathrm{independence}}\land
@@ -77,53 +75,51 @@ I_{\mathrm{denominator}}\land
 I_{\mathrm{batch}}\land
 I_{\mathrm{reference}}\land
 I_{\mathrm{outputs}}.
-\]
+$$
 
 Every zero indicator must produce one or more machine-readable reason codes. A failed readiness check does not erase local estimates or local failures; they remain in the audit table. It only determines the precedence of the global decision.
 
 ## 4. Local three-way status
 
-Let \(\widehat C_j=[L_j,U_j]\) be the prespecified confidence set for estimand \(\theta_j\).
+Let $\widehat C_j=[L_j,U_j]$ be the prespecified confidence set for estimand $\theta_j$.
 
-### Requirement \(\theta_j\ge\tau_j\)
+### Requirement $\theta_j\ge\tau_j$
 
-\[
+$$
 S_j=
 \begin{cases}
 \mathrm{pass},&L_j\ge\tau_j,\\
 \mathrm{fail},&U_j<\tau_j,\\
 \mathrm{inconclusive},&L_j<\tau_j\le U_j.
 \end{cases}
-\]
+$$
 
-### Requirement \(\theta_j\le\tau_j\)
+### Requirement $\theta_j\le\tau_j$
 
-\[
+$$
 S_j=
 \begin{cases}
 \mathrm{pass},&U_j\le\tau_j,\\
 \mathrm{fail},&L_j>\tau_j,\\
 \mathrm{inconclusive},&L_j\le\tau_j<U_j.
 \end{cases}
-\]
+$$
 
-### Requirement \(a_j\le\theta_j\le b_j\)
+### Requirement $a_j\le\theta_j\le b_j$
 
-\[
+$$
 S_j=
 \begin{cases}
 \mathrm{pass},&[L_j,U_j]\subseteq[a_j,b_j],\\
 \mathrm{fail},&[L_j,U_j]\cap[a_j,b_j]=\varnothing,\\
 \mathrm{inconclusive},&\text{otherwise}.
 \end{cases}
-\]
+$$
 
 Boundary equality is acceptable. A confidence set touching a threshold may pass only when it lies wholly in the acceptable region.
 
 If the estimate or interval is unavailable, undefined, non-finite contrary to its specification, based on an insufficient denominator, or invalid after multiplicity adjustment, then
-\[
-S_j=\mathrm{inconclusive}.
-\]
+$$S_j=\mathrm{inconclusive}.$$
 It is forbidden to replace such a result with `pass`.
 
 ## 5. Multiplicity
@@ -137,10 +133,10 @@ Adding a domain or output after viewing test results creates a new exploratory f
 ## 6. Global decision
 
 Define
-\[
+$$
 Q_U(t,M)=\bigwedge_{j\in J_{\mathrm{req}}(t)}
 \mathbf1\{S_j=\mathrm{pass}\}.
-\]
+$$
 
 The global decision uses the following strict precedence:
 
@@ -176,15 +172,13 @@ The uncertainty score orientation is frozen as:
 
 > larger values indicate greater uncertainty or error risk.
 
-Automatic acceptance at threshold \(\tau\) is
-\[
-a_i(\tau)=\mathbf1\{u_i\le\tau\}.
-\]
+Automatic acceptance at threshold $\tau$ is
+$$a_i(\tau)=\mathbf1\{u_i\le\tau\}.$$
 
 The threshold is fitted only on calibration data:
 
-1. evaluate a finite, prespecified grid \(\mathcal T\);
-2. retain thresholds whose prespecified upper confidence bound for selective risk does not exceed \(r_{\mathrm{req}}\);
+1. evaluate a finite, prespecified grid $\mathcal T$;
+2. retain thresholds whose prespecified upper confidence bound for selective risk does not exceed $r_{\mathrm{req}}$;
 3. select the retained threshold with greatest automatic-call coverage;
 4. break ties in favor of the more conservative threshold;
 5. if no threshold is admissible, return `no_admissible_threshold`;
