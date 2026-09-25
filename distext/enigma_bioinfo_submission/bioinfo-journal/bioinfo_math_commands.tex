@@ -1,0 +1,38 @@
+% Bioinformatics & AI — common math and notation commands
+% Include in your document with: \input{bioinfo_math_commands.tex}
+
+% ── General math ──────────────────────────────────────────────────
+\usepackage{amsmath,amsfonts,amssymb}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\prob}{\mathbb{P}}
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\sigmoid}{sigmoid}
+\DeclareMathOperator{\relu}{ReLU}
+
+% ── Vectors and matrices ─────────────────────────────────────────
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vy}{\mathbf{y}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vh}{\mathbf{h}}
+\newcommand{\vW}{\mathbf{W}}
+\newcommand{\vb}{\mathbf{b}}
+\newcommand{\vtheta}{\boldsymbol{\theta}}
+
+% ── Bioinformatics-specific notation ─────────────────────────────
+% Sequence notation
+\newcommand{\seq}[1]{\mathcal{S}_{#1}}       % sequence S_i
+\newcommand{\gene}[1]{\textit{#1}}            % gene name in italics
+\newcommand{\protein}[1]{\textsc{#1}}         % protein name in small caps
+
+% Distance / similarity
+\DeclareMathOperator{\editdist}{d_{edit}}
+\DeclareMathOperator{\tmscore}{TM\text{-}score}
+
+% Loss functions
+\newcommand{\loss}{\mathcal{L}}
+\newcommand{\kldiv}{D_{\mathrm{KL}}}

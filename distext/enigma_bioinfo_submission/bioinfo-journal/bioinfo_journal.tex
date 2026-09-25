@@ -1,0 +1,502 @@
+\documentclass{article}
+\usepackage{bioinfo_journal,times}
+
+\input{bioinfo_math_commands.tex}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=green!50!black,
+  citecolor=green!50!black,
+  urlcolor=blue
+}
+\usepackage{url}
+
+\graphicspath{{../figures/}}
+
+% Camera-ready metadata only. Leave dates empty for submission.
+\journalvolume{1}
+\journalnumber{2}
+\journalyear{2026}
+
+% Leave commented for double-blind review.
+%\journalfinalcopy
+
+\title{A Role-Specific Interval Protocol for Evaluating Uncertainty in Locked Bioinformatics Classifiers}
+
+\author{
+Author Name\textsuperscript{1}
+}
+
+\affiliations{
+\textsuperscript{1} Affiliation to be inserted in the camera-ready copy
+}
+
+\emails{email to be inserted in the camera-ready copy}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Machine-learning classifiers are now routine in variant interpretation, taxonomic assignment, molecular subtyping, and prognostic scoring. Accuracy and AUROC describe average test-set performance; they do not establish whether confidence in an individual call is justified. A class probability or quality score is not evidence of calibration, error detection, or a valid no-call rule under batch effects, pipeline-version changes, and repeated calls from the same sample. We present a role-specific interval protocol for locked bioinformatics classifiers. It maps a frozen model and pipeline version, an intended role, independent calibration and test sets, and prespecified requirements to interval estimates, local pass/fail/inconclusive statuses, a composite criterion $Q_U$, and a three-level decision. The resampling unit is the sample or individual; heterogeneity domains are laboratory, batch, platform, or pipeline version. Abstention is a prespecified no-call route, not silent exclusion. In a confirmatory Monte Carlo study of seven scenarios with 1000 replications each, calibrated and overconfident predictions had identical accuracy of 0.723 but Brier scores of 0.182 and 0.210 and calibration slopes of 1.008 and 0.335. The overconfident scenario failed in all replications. Informative and random scores yielded error-detection AUROCs of 0.895 and 0.501. Global conformal coverage of 0.929 masked coverage of 0.643 in a minority laboratory. Clustered BCa on samples achieved 0.943 interval coverage versus 0.799 for a naive call-level interval. The protocol detects overconfidence, uninformative scores, and local undercoverage. It does not establish biological truth beyond the reference standard or clinical utility.
+\medskip
+\noindent\textbf{Keywords:} bioinformatics classifier, uncertainty quantification, calibration, no-call, conformal prediction, batch effect, clustered bootstrap, molecular diagnostics
+\end{abstract}
+
+\section{Introduction}
+
+A bioinformatics classifier is understood here in a narrow sense: a locked mapping from a molecular input to a finite class or risk score, evaluated against a documented reference standard. Typical objects are variant pathogenicity classifiers, taxonomic or diagnostic classifiers on next-generation sequencing (NGS) data, prognostic transcriptomic signatures, and companion-diagnostic rules. The object is close to a diagnostic prediction model, but the independent unit, the sources of shift, and the nature of the reference standard are different.
+
+Standard quality reports stop at Accuracy, sensitivity $Se$, specificity $Sp$, AUROC, and, less often, confidence intervals for those quantities. Those metrics are necessary. They answer a question about average performance on an independent test set $D_{\mathrm{test}}$. They do not answer whether confidence in an individual call is justified: whether a pathogenicity probability is calibrated, whether a quality score tracks error, whether an automatic call is admissible or a no-call is required, and whether a claimed class-set coverage survives a change of laboratory or pipeline version.
+
+Two layers of uncertainty must be kept apart. A confidence interval for an aggregate metric,
+\begin{equation}
+CI_{\mathrm{metric}}
+=
+CI\!\left(\widehat\theta(D_{\mathrm{test}})\right),
+\qquad
+\theta\in\{Se,Sp,AUROC,PPV\},
+\end{equation}
+where $CI_{\mathrm{metric}}$ is the interval for an aggregate metric, $\widehat\theta(D_{\mathrm{test}})$ is the estimate of $\theta$ on the test set, and $\theta$ belongs to the set of sensitivity $Se$, specificity $Sp$, the area under the ROC curve $AUROC$, and positive predictive value $PPV$. This interval describes sampling uncertainty of a mean quality estimate. Per-call uncertainty,
+\begin{equation}
+U_{\mathrm{call},i}
+=
+\left(
+\widehat{\mathbf p}_i,\,
+u_i,\,
+\Gamma_\alpha(x_i),\,
+a_i(\tau)
+\right),
+\end{equation}
+where $i$ indexes a call, $\widehat{\mathbf p}_i$ is the class-probability vector, $u_i$ is an uncertainty or quality score, $x_i$ is the molecular input, $\Gamma_\alpha(x_i)$ is a conformal class set at level $1-\alpha$, and $a_i(\tau)\in\{0,1\}$ indicates automatic acceptance at threshold $\tau$ on $u_i$. $U_{\mathrm{call},i}$ describes confidence for call $i$, admissibility of an automatic decision, and the need for no-call. $CI(Se)$ does not yield $U_{\mathrm{call},i}$.
+
+The distinction is practical in molecular interpretation. The ACMG/AMP framework for sequence-variant interpretation requires graded evidence rather than a single binary label and isolates variants of uncertain significance~\cite{Richards2015}. If a classifier emits a probability or score, that output must be checked as calibration and as an abstention rule, not only as agreement with a final label. TRIPOD+AI requires transparent reporting of probabilistic outputs for prediction models, including machine-learning models~\cite{Collins2024}. Neither document specifies an acceptance rule for uncertainty of a locked bioinformatics classifier.
+
+Dependence and technical heterogeneity add a second obstacle. Several variants, transcripts, or repeat calls from one sample are correlated. Batch, platform, library chemistry, and reference-genome version violate exchangeability between calibration and test data. Global conformal coverage can hide undercoverage in a single laboratory.
+
+This paper makes four contributions:
+\begin{enumerate}
+\item a role-specific observation model in which the independent unit is the sample or individual and the heterogeneity domain is laboratory, batch, platform, or pipeline version;
+\item a formal map $\Phi_U$ from a locked classifier, role, independent datasets, and requirement passports to interval estimates, local statuses, $Q_U$, and a three-level decision $\Delta_U$;
+\item an interpretation of abstention as a prespecified no-call route rather than silent deletion of cases;
+\item a confirmatory Monte Carlo assessment of operating characteristics, including clustered resampling of repeated calls from the same sample.
+\end{enumerate}
+
+The work is a method for evaluating AI classifiers used on molecular data. It is not a new sequence model, not a drug-design architecture, and not a claim of clinical utility.
+
+\section{Related Work}
+
+Deep learning has become a standard modelling layer for genomics and related molecular data~\cite{Eraslan2019}. Many deployed systems nevertheless remain classifiers or risk scores on top of engineered or learned representations. Their published evaluations typically emphasize discrimination. Calibration of probability outputs is a known weak point of modern neural predictors~\cite{Guo2017,VanCalster2019} and is measurable by the Brier score~\cite{Brier1950}, calibration slope, and expected calibration error. Those tools are not, by themselves, an acceptance protocol.
+
+Selective classification formalizes abstention as a coverage--risk trade-off~\cite{Geifman2017}. In molecular pipelines the corresponding action is no-call: resequencing, an orthogonal assay, or expert review. Treating no-call as deletion of hard cases and then recomputing Accuracy on the remainder is not a valid primary metric.
+
+Split conformal prediction supplies finite-sample coverage under exchangeability~\cite{Angelopoulos2023}. Exchangeability is not a default assumption across laboratories, batches, or pipeline versions. A global coverage number on a mixed test set can therefore be dominated by the largest domain.
+
+Interval construction for binary rates and bootstrap intervals is classical~\cite{Wilson1927,Efron1987}. The relevant issue here is the resampling unit. Call-level intervals ignore intra-sample correlation when several variants or repeat calls share one library.
+
+Reporting guidance for prediction models~\cite{Collins2024} and variant interpretation~\cite{Richards2015} states what must be described. It does not define how to turn calibration, error detection, selective risk, and domain-conditional coverage into a single evidence decision with pass, fail, and inconclusive statuses. That gap is the object of the present protocol.
+
+\section{Methods}
+
+\subsection{Intended roles}
+
+Role $t$ is fixed before analysis and determines the mandatory components of $Q_U$ (Table~\ref{tab:roles}). The computational experiment uses the classification role, with mandatory calibration, error detection, selective no-call, and domain-conditional conformal coverage.
+
+\begin{table}[t]
+\caption{Roles of a locked bioinformatics classifier and the corresponding emphasis of $Q_U$.}
+\label{tab:roles}
+\begin{center}
+{\small
+\begin{tabular}{p{2.2cm}p{3.0cm}}
+\toprule
+Role $t$ & Mandatory emphasis of $Q_U$ \\
+\midrule
+Panel search & Error detection; coverage of the critical class \\
+Confirmation & Calibration; low selective false-positive risk \\
+Classification & Calibration; class- or domain-conditional coverage \\
+Prognosis & AUROC and calibration; Brier does not replace discrimination \\
+Monitoring & Stability across batch and time \\
+Companion diagnostic & Calibration, PPV at the target prevalence, no-call route \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\end{table}
+
+\subsection{Observation model}
+
+For call $i$ the record is
+\begin{equation}
+z_i
+=
+\left(
+x_i,y_i,\widehat y_i,
+\widehat{\mathbf p}_i,u_i,
+\pi_i,s_i,h_i,b_i,q_i
+\right),
+\end{equation}
+where $x_i$ is the molecular input, $y_i$ the reference label, $\widehat y_i$ the classifier call, $\widehat{\mathbf p}_i$ class probabilities, $u_i$ an uncertainty or quality score, $\pi_i$ the sample or individual, $s_i$ the laboratory or sequencing centre, $h_i$ a biological stratum (gene, variant type, taxon), $b_i$ the batch or run, and $q_i$ technical quality covariates.
+
+The reference-standard type is declared in advance: an orthogonal laboratory method; a consensus of independent pipelines; a curated database with a documented inclusion rule; or a phenotypic outcome for a prognostic signature. Annotator agreement or a database match is not biological truth. Unverified variants and variants of uncertain significance excluded from $D_{\mathrm{test}}$ induce verification bias. In that case $Se$, $Sp$, and $Q_U$ refer only to the verified subset.
+
+The resampling unit is $\pi_i$, not an individual variant or repeat call. The local-acceptance domain is $s_i$ or $b_i$. A change of reference genome, transcriptome, or major pipeline version makes datasets incomparable without a new protocol.
+
+\subsection{The evaluation map}
+
+The method is the map
+\begin{equation}
+\Phi_U:
+\left(
+M^{(v)},
+t,
+D_{\mathrm{cal}},
+D_{\mathrm{test}}^{\mathrm{frozen}},
+\mathcal U(M),
+\mathcal R_U(t),
+\mathcal B
+\right)
+\longrightarrow
+\left(
+\widehat{\boldsymbol\theta}_U,
+\mathbf{CI}_U,
+\mathbf S_U,
+Q_U,
+\Delta_U,
+\mathcal L_U
+\right).
+\end{equation}
+Here
+\begin{itemize}
+\item $M^{(v)}$ is the locked classifier and pipeline version;
+\item $t$ is the intended role, fixed before analysis;
+\item $D_{\mathrm{cal}}$ is an independent calibration set;
+\item $D_{\mathrm{test}}^{\mathrm{frozen}}$ is a frozen test set not used to choose thresholds;
+\item $\mathcal U(M)$ is the passport of available outputs;
+\item $\mathcal R_U(t)$ is the requirement passport for role $t$;
+\item $\mathcal B$ is the interval and resampling protocol;
+\item $\widehat{\boldsymbol\theta}_U$ is the vector of point estimates;
+\item $\mathbf{CI}_U$ are the corresponding confidence intervals;
+\item $\mathbf S_U$ is the vector of local statuses pass/fail/inconclusive;
+\item $Q_U$ is the composite criterion (conjunction of mandatory pass statuses);
+\item $\Delta_U$ is the three-level decision;
+\item $\mathcal L_U$ records applicability limits and the reason for the decision.
+\end{itemize}
+
+Requirements
+\begin{equation}
+\mathcal R_U(t)
+=
+\left\{
+r_j=
+\left(
+\theta_j,d_j,\theta_{j,\mathrm{req}},\gamma_j,a_j,G_j,b_j
+\right)
+\right\}_{j=1}^{J}
+\end{equation}
+are locked before the test set is inspected. Here $r_j$ is the $j$th requirement, $j=1,\ldots,J$; $\theta_j$ is the estimand; $d_j$ is the acceptance direction (higher-is-better, lower-is-better, or target range); $\theta_{j,\mathrm{req}}$ is the threshold or target range; $\gamma_j$ is the interval confidence level; $a_j\in\{0,1\}$ marks whether the component is mandatory; $G_j$ is the set of mandatory laboratory domains or biological strata; and $b_j$ is the interval rule and resampling unit.
+
+The potential estimand vector is
+\begin{equation}
+\boldsymbol\theta_U
+=
+\left(
+\theta_{\mathrm{cal}},
+\theta_{\mathrm{error}},
+\theta_{\mathrm{selective}},
+\theta_{\mathrm{conformal}},
+\theta_{\mathrm{strata}}
+\right),
+\end{equation}
+where $\theta_{\mathrm{cal}}$ collects calibration summaries (Brier score, calibration slope, ECE), $\theta_{\mathrm{error}}$ measures whether the uncertainty score detects a wrong call ($AUC_{\mathrm{error}}$, $AUPRC_{\mathrm{error}}$), $\theta_{\mathrm{selective}}$ is coverage and risk among automatically accepted calls at threshold $\tau$, $\theta_{\mathrm{conformal}}$ is conformal coverage and set size, and $\theta_{\mathrm{strata}}$ repeats these quantities in mandatory domains. $Risk(\tau)$ is the error rate among automatically accepted calls. $Coverage_{\mathrm{conf}}^{(g)}$ is conformal coverage in laboratory, batch, or gene $g$.
+
+For a higher-is-better estimand with interval $CI_j=[L_j,U_j]$,
+\begin{equation}
+S_j^{\uparrow}
+=
+\begin{cases}
+\mathrm{pass},& L_j\ge\theta_{j,\mathrm{req}},\\
+\mathrm{fail},& U_j<\theta_{j,\mathrm{req}},\\
+\mathrm{inconclusive},& L_j<\theta_{j,\mathrm{req}}\le U_j.
+\end{cases}
+\end{equation}
+Here $S_j^{\uparrow}$ is the status for a higher-is-better metric, $L_j$ and $U_j$ are the lower and upper interval bounds, and $\theta_{j,\mathrm{req}}$ is the prespecified threshold. Pass means the threshold is demonstrated; fail means it is demonstrated to be violated; inconclusive means the interval crosses the threshold. For a lower-is-better estimand $S_j^{\downarrow}$ the inequalities are reversed. For a target range $[l_j,u_j]$, where $l_j$ and $u_j$ are admissible bounds, pass requires $CI_j\subseteq[l_j,u_j]$ and fail requires $CI_j\cap[l_j,u_j]=\varnothing$.
+
+Data readiness is
+\begin{equation}
+Ready_U(t)
+=
+I_{\mathrm{locked}}
+\land I_{\mathrm{independence}}
+\land I_{\mathrm{GT}}
+\land I_{\mathrm{denominator}}
+\land I_{\mathrm{batch}}
+\land I_{\mathrm{reference}}.
+\end{equation}
+$Ready_U(t)\in\{0,1\}$ is the conjunction of six indicators: $I_{\mathrm{locked}}$ (classifier and pipeline version frozen), $I_{\mathrm{independence}}$ ($D_{\mathrm{cal}}$ and $D_{\mathrm{test}}$ independent of training in the declared sense), $I_{\mathrm{GT}}$ (documented reference standard), $I_{\mathrm{denominator}}$ (metric denominators defined and adequate), $I_{\mathrm{batch}}$ (batch or laboratory identifiers available for mandatory domains), and $I_{\mathrm{reference}}$ (genome, annotation, and pipeline versions recorded). If $Ready_U(t)=0$, the status ``conformant'' is forbidden.
+
+Local aggregation over $G_j$ is pessimistic: any local fail yields a global fail; if there is no fail, any inconclusive yields inconclusive. Coverage in a large laboratory does not compensate failure in a smaller one.
+
+The composite criterion and the decision are
+\begin{equation}
+Q_U(t,M)
+=
+\bigwedge_{j\in\mathcal J_U(t,M)}
+\mathbb I(S_j=\mathrm{pass}),
+\end{equation}
+where $Q_U(t,M)\in\{0,1\}$, $\mathcal J_U(t,M)$ is the set of mandatory and technically available components, $\bigwedge$ is conjunction over that set, and $\mathbb I(S_j=\mathrm{pass})$ equals 1 if and only if the local status is pass. Thus $Q_U=1$ only when every mandatory component passes.
+\begin{equation}
+\Delta_U
+=
+\begin{cases}
+\text{non-conformant},&
+Ready_U=1\land \exists j:S_j=\mathrm{fail},\\
+\text{inconclusive},&
+Ready_U=0\lor(\nexists j:S_j=\mathrm{fail}\land \exists j:S_j=\mathrm{inconclusive}),\\
+\text{conformant},&
+Ready_U=1\land \forall j:S_j=\mathrm{pass}.
+\end{cases}
+\end{equation}
+Non-conformant requires a demonstrated fail; inconclusive is the absence of fail with at least one inconclusive status, or $Ready_U=0$; conformant requires $Ready_U=1$ and pass on every mandatory component.
+
+Figure~\ref{fig:protocol} summarises the flow.
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{figure_1_protocol.png}
+\end{center}
+\caption{Role-specific interval protocol $\Phi_U$. Inputs are a locked classifier, independent calibration and test records with sample and batch identifiers, and prespecified requirement passports. Outputs are interval estimates, local statuses, $Q_U$, and $\Delta_U$.}
+\label{fig:protocol}
+\end{figure}
+
+\subsection{No-call as a declared route}
+
+Threshold $\tau$ is chosen on $D_{\mathrm{cal}}$ only. On the test set,
+\begin{equation}
+a_i(\tau)=\mathbb I(u_i\le\tau),
+\end{equation}
+\begin{equation}
+Coverage(\tau)=\frac{\sum_i a_i(\tau)}{N},
+\qquad
+Risk(\tau)=\frac{\sum_i a_i(\tau)e_i}{\sum_i a_i(\tau)},
+\end{equation}
+where $\tau$ is chosen on $D_{\mathrm{cal}}$ only, $u_i$ is the score of call $i$, $\mathbb I(\cdot)$ is the indicator of an event, $a_i(\tau)=1$ if the call is accepted automatically and $0$ for no-call, $N$ is the number of test calls, $Coverage(\tau)$ is the fraction of accepted calls, $e_i=\mathbb I(\widehat y_i\ne y_i)$ is the error indicator relative to the reference $y_i$, and $Risk(\tau)$ is the error rate among accepted calls. Cases with $a_i(\tau)=0$ receive a no-call status and a predeclared route: resequencing, an orthogonal test, or expert interpretation. They must remain in the report. Accuracy recomputed on the accepted subset is not the primary metric.
+
+\subsection{Domain-conditional conformal coverage}
+
+Split conformal coverage is marginal and requires exchangeability~\cite{Angelopoulos2023}. Exchangeability is not assumed across laboratories, batches, or pipeline versions. Acceptance therefore uses the lowest lower confidence bound among mandatory domains, with a tolerance $\varepsilon$:
+\begin{equation}
+\min_{g\in G}
+CI_{\mathrm{low}}\!\left(Coverage_{\mathrm{conf}}^{(g)}\right)
+\ge 1-\alpha-\varepsilon.
+\end{equation}
+Here $G$ is the prespecified set of mandatory domains (laboratory, batch, pipeline version, or biological stratum), $g\in G$ is one domain, $Coverage_{\mathrm{conf}}^{(g)}$ is the fraction of test calls in domain $g$ whose true class lies in the conformal set, $CI_{\mathrm{low}}(\cdot)$ is the lower confidence bound of that fraction, $1-\alpha$ is the nominal coverage level, and $\varepsilon>0$ is a prespecified tolerance. The stricter rule $CI_{\mathrm{low}}\ge 1-\alpha$ without $\varepsilon$ would require beating the nominal level and would reject a correctly calibrated method. If domains are not declared, the conformal criterion is inconclusive.
+
+\section{Experiments}
+
+\subsection{Setup}
+
+The experiment evaluates operating characteristics of $\Phi_U$. It does not evaluate a named production pipeline and must not be read as evidence of biological validity or clinical utility.
+
+The data-generating process is a statistical analogue of a locked binary classifier with optional laboratory-domain shift and optional intra-sample correlation. Domains are interpreted as laboratories or batches; clusters are interpreted as repeated calls from one sample. The generator is not a GATK, DeepVariant, or transcriptomic pipeline.
+
+Seven scenarios were each repeated 1000 times (Table~\ref{tab:scenarios}). Unless stated otherwise, the calibration set had 500 observations and the test set 600, split equally across two laboratory domains. Confidence intervals used level $0.95$. Demonstration thresholds, not universal molecular-diagnostic norms, were Brier score $BS\le 0.20$, calibration slope in $[0.75,1.25]$, $AUC_{\mathrm{error}}\ge 0.60$ (AUROC of the uncertainty score as an error detector), automatic-call coverage $\ge 0.75$, selective risk $\le 0.20$, nominal conformal coverage $1-\alpha=0.90$, and tolerance $\varepsilon=0.05$.
+
+A separate cluster experiment used 120 samples, three calls per sample, target intra-class correlation $0.55$, and true error rate $0.20$. A naive Wilson interval on 360 calls was compared with clustered BCa resampling of samples.
+
+\begin{table}[t]
+\caption{Simulation scenarios and expected decisions $\Delta_U$.}
+\label{tab:scenarios}
+\begin{center}
+{\small
+\begin{tabular}{p{2.4cm}p{2.8cm}}
+\toprule
+Scenario & Expected $\Delta_U$ \\
+\midrule
+Calibrated, informative score & pass or inconclusive \\
+Overconfident probabilities & fail on calibration \\
+Underconfident probabilities & fail on calibration \\
+Random quality score & fail on error detection or no-call \\
+Rare positive class & predominantly inconclusive \\
+Laboratory-domain shift & local fail \\
+Small test set ($n=80$) & inconclusive \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\end{table}
+
+\subsection{Results}
+
+\paragraph{Accuracy does not detect miscalibration.}
+Calibrated and overconfident classifiers shared Accuracy $0.723$ but differed in confidence quality: Brier scores $0.182$ versus $0.210$ and calibration slopes $1.008$ versus $0.335$ (Figure~\ref{fig:calibration}). The underconfident scenario had Brier score $0.196$ and slope $2.233$. Overconfident and underconfident scenarios failed in all 1000 replications. An interval for Accuracy therefore does not detect a broken class-probability.
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{figure_2_calibration.png}
+\end{center}
+\caption{Identical Accuracy can hide broken confidence. Dashed lines mark demonstration thresholds for Brier score and the target range for calibration slope.}
+\label{fig:calibration}
+\end{figure}
+
+\paragraph{A numeric quality score is not a no-call rule.}
+An informative score yielded $AUC_{\mathrm{error}}=0.895$ and selective risk $0.145$ at coverage near $0.80$. A random score yielded $0.501$ and $0.277$ (Figure~\ref{fig:nocall}). The composite criterion rejected the random score in $99.5\%$ of runs. FILTER flags, mapping quality, or model entropy cannot be declared a no-call mechanism without this check.
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{figure_3_nocall.png}
+\end{center}
+\caption{Informative versus random uncertainty scores. Dashed lines mark demonstration thresholds.}
+\label{fig:nocall}
+\end{figure}
+
+\paragraph{Global coverage can hide a failing laboratory.}
+Under domain shift, mean global conformal coverage was $0.929$ and exceeded the nominal $0.90$. Coverage was $1.000$ in the major domain and $0.643$ in the minor domain (Figure~\ref{fig:domain}). The local criterion failed in all 1000 replications; the composite decision failed in 999. Panel-level coverage does not confirm coverage in a minority laboratory or batch.
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{figure_4_domain_coverage.png}
+\end{center}
+\caption{Global conformal coverage under laboratory-domain shift. The dashed line is the nominal level $1-\alpha=0.90$.}
+\label{fig:domain}
+\end{figure}
+
+\paragraph{Three-level decisions separate failure from lack of data.}
+Table~\ref{tab:decisions} and Figure~\ref{fig:decisions} report operating characteristics. In the valid scenario, pass occurred in $11.9\%$ of runs and inconclusive in $87.9\%$. Prespecified violations were detected reliably. Rare class and small-sample settings produced inconclusive rather than fail. The protocol is therefore a procedure for generating evidence, not an automatic certificate of quality. Joint power of $Q_U$ must be planned.
+
+\begin{table}[t]
+\caption{Monte Carlo means and decision rates over 1000 replications.}
+\label{tab:decisions}
+\begin{center}
+{\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lcccccc}
+\toprule
+Scenario & Acc. & Brier & $AUC_{\mathrm{err}}$ & Risk & Cov.\ global/minor & P/F/I \\
+\midrule
+Calibrated & 0.723 & 0.182 & 0.895 & 0.145 & 0.900/0.900 & 0.12/0.00/0.88 \\
+Overconfident & 0.724 & 0.210 & 0.874 & 0.182 & 0.900/0.899 & 0/1/0 \\
+Underconfident & 0.722 & 0.196 & 0.942 & 0.121 & 0.899/0.899 & 0/1/0 \\
+Random score & 0.723 & 0.183 & 0.501 & 0.277 & 0.901/0.900 & 0/1.00/0.01 \\
+Rare class & 0.894 & 0.082 & 0.939 & 0.021 & 0.901/0.901 & 0/0.00/1.00 \\
+Domain shift & 0.724 & 0.182 & 0.896 & 0.145 & 0.929/0.643 & 0/1.00/0.00 \\
+Small sample & 0.724 & 0.182 & 0.894 & 0.145 & 0.900/0.899 & 0/0.01/0.99 \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\end{table}
+
+\begin{figure}[t]
+\begin{center}
+\includegraphics[width=\linewidth]{figure_5_decisions.png}
+\end{center}
+\caption{Rates of conformant, inconclusive, and non-conformant decisions. The valid scenario is often inconclusive at the studied sample size.}
+\label{fig:decisions}
+\end{figure}
+
+\paragraph{Repeated calls from one sample are not independent trials.}
+At intra-class correlation $\mathrm{ICC}=0.55$, naive Wilson coverage on call-level observations was $0.799$ instead of the nominal $0.95$. Clustered BCa (bias-corrected and accelerated bootstrap) on samples reached coverage $0.943$ with a wider interval ($0.119$ versus $0.082$). Several variants from one exome, several amplicons from one sample, or repeat calls from one run are not independent Bernoulli trials.
+
+\section{Discussion}
+
+The novelty is not the Brier score, conformal prediction, or BCa~\cite{Brier1950,Angelopoulos2023,Efron1987}. The contribution is the alignment of those procedures with the role of a bioinformatics classifier, a molecular reference standard, the sample as resampling unit, a laboratory-technical domain, and a declared no-call route.
+
+The first hypothesis is supported: identical Accuracy hid over- and underconfidence. This applies directly to pathogenicity and molecular-subtype classifiers in which a $0.5$ threshold can preserve labels while distorting probabilities.
+
+The second hypothesis is supported: a random quality score did not reduce risk among accepted calls. In practice, a FILTER field or model entropy is not a no-call mechanism until $AUC_{\mathrm{error}}$ and $Risk(\tau)$ are checked.
+
+The third hypothesis is supported by the domain-shift scenario. For NGS this corresponds to a change of laboratory, chemistry, or pipeline version. If the conformal quantile is calibrated in one domain, mixed-set coverage can look acceptable because of a dominant domain.
+
+The fourth hypothesis is supported by the cluster experiment. Intra-sample dependence is the default in variant tables, not an exotic complication.
+
+The fifth hypothesis is only partly supported. False conformity on violated scenarios was almost absent, but a valid classifier was usually inconclusive. That is a feature of interval acceptance at the studied $n$, not a software defect.
+
+\paragraph{Biological significance.}
+The protocol does not discover genes, structures, or mechanisms. Its biological claim is narrower: if an AI classifier is used to assign a molecular class that will be interpreted under ACMG/AMP-style evidence rules or as a locked signature, the confidence of that assignment must be evaluated with the same seriousness as the assignment itself. An overconfident pathogenic call and a silent drop of uncertain variants change downstream interpretation even when Accuracy is unchanged.
+
+\paragraph{Limitations.}
+The experiment is a statistical analogue. It does not reproduce a specific caller or transcriptomic pipeline. Real NGS reference standards are often incomplete; verification bias is typically stronger than in imaging studies. A single probability output does not separate biological from technical uncertainty. Thresholds are demonstrative. Clinical utility of a panel, effect on therapy choice, and robustness to future reagent or reference drift are not established. A subsequent confirmatory study should apply $\Phi_U$ to one locked classifier with documented reference labels, sample and batch identifiers, an independent $D_{\mathrm{cal}}$, and a protocol frozen before test inspection.
+
+\section{Conclusion}
+
+We proposed a role-specific interval protocol for uncertainty evaluation of locked bioinformatics classifiers. The protocol keeps the formal core $\Phi_U$ and $Q_U$ while redefining role, reference standard, independence unit, and heterogeneity domain. A confirmatory simulation showed that the protocol detects overconfidence, uninformative quality scores, local laboratory undercoverage, and illegal call-level resampling of repeated observations from one sample. The resulting status does not prove biological truth beyond the reference standard and does not prove clinical utility. Future work is an application to one locked, versioned classifier rather than an expansion of the formulae.
+
+\subsubsection*{Data and Code Availability}
+The Monte Carlo protocol, random seed $20260925$, scenario definitions, and summary tables sufficient to reproduce the reported operating characteristics are included in the submission archive. An anonymized code repository will be linked in the camera-ready version. No individual genomic records were used.
+
+\subsubsection*{Ethics}
+The study used only simulated labels and scores. No human genetic data were analysed. Application of the protocol to identifiable genomic records will require an appropriate ethics and consent regime.
+
+\subsubsection*{Use of AI tools}
+Large language models were used to assist wording and LaTeX formatting of the manuscript. All methodological claims, numerical results, and citations were specified and checked by the authors. No AI system was used as a classifier under evaluation.
+
+\subsubsection*{Author Contributions}
+To be inserted in the camera-ready copy.
+
+% Acknowledgments omitted in the double-blind version.
+
+\begin{thebibliography}{99}
+
+\bibitem{Richards2015}
+S.~Richards, N.~Aziz, S.~Bale, et~al.
+Standards and guidelines for the interpretation of sequence variants: a joint consensus recommendation of the American College of Medical Genetics and Genomics and the Association for Molecular Pathology.
+\emph{Genetics in Medicine}, 17(5):405--423, 2015.
+
+\bibitem{Collins2024}
+G.~S.~Collins, K.~G.~M.~Moons, P.~Dhiman, et~al.
+TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods.
+\emph{BMJ}, 385:e078378, 2024.
+
+\bibitem{Eraslan2019}
+G.~Eraslan, Z.~Avsec, J.~Gagneur, and F.~J.~Theis.
+Deep learning: new computational modelling techniques for genomics.
+\emph{Nature Reviews Genetics}, 20(7):389--403, 2019.
+
+\bibitem{Guo2017}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger.
+On calibration of modern neural networks.
+In \emph{Proceedings of the 34th International Conference on Machine Learning}, vol.~70, pp.~1321--1330, 2017.
+
+\bibitem{VanCalster2019}
+B.~Van Calster, D.~J.~McLernon, M.~van Smeden, et~al.
+Calibration: the Achilles heel of predictive analytics.
+\emph{BMC Medicine}, 17:230, 2019.
+
+\bibitem{Brier1950}
+G.~W.~Brier.
+Verification of forecasts expressed in terms of probability.
+\emph{Monthly Weather Review}, 78(1):1--3, 1950.
+
+\bibitem{Geifman2017}
+Y.~Geifman and R.~El-Yaniv.
+Selective classification for deep neural networks.
+In \emph{Advances in Neural Information Processing Systems}, vol.~30, pp.~4878--4887, 2017.
+
+\bibitem{Angelopoulos2023}
+A.~N.~Angelopoulos and S.~Bates.
+Conformal prediction: a gentle introduction.
+\emph{Foundations and Trends in Machine Learning}, 16(4):494--591, 2023.
+
+\bibitem{Wilson1927}
+E.~B.~Wilson.
+Probable inference, the law of succession, and statistical inference.
+\emph{Journal of the American Statistical Association}, 22(158):209--212, 1927.
+
+\bibitem{Efron1987}
+B.~Efron.
+Better bootstrap confidence intervals.
+\emph{Journal of the American Statistical Association}, 82(397):171--185, 1987.
+
+\end{thebibliography}
+
+\appendix
+\section{Supplementary detail of the Monte Carlo protocol}
+
+Protocol identifier: \texttt{UNCERTAINTY-ARTICLE-2026-01}. Seed: $20260925$. Replications: $1000$ per scenario. Default laboratory split: $300/300$ on the test set; the domain-shift scenario uses $480/120$. Conformal calibration uses a held-out $D_{\mathrm{cal}}$ that is not reused as $D_{\mathrm{test}}$. Clustered BCa uses $999$ bootstrap replicates of samples.
+
+The probability generator produces latent logits, optional temperature scaling (overconfidence) or shrinkage toward $1/2$ (underconfidence), and an uncertainty score that is either rank-associated with error or independent of error. Discrete calls are held fixed between the calibrated and overconfident scenarios so that Accuracy remains matched while probability quality changes.
+
+These settings are sufficient to reproduce the operating-characteristic claims. They are not a substitute for a locked real-world classifier.
+
+\end{document}

@@ -1,0 +1,193 @@
+{
+  "calibrated": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      }
+    ],
+    "decision": "pass",
+    "tau": 0.8457199391614789,
+    "global_conformal": 0.9033333333333333
+  },
+  "overconfident": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      }
+    ],
+    "decision": "fail",
+    "tau": 0.49660088597337837,
+    "global_conformal": 0.9033333333333333
+  },
+  "underconfident": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      }
+    ],
+    "decision": "fail",
+    "tau": 0.9354298212436454,
+    "global_conformal": 0.9033333333333333
+  },
+  "random_score": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 300,
+        "estimate": 0.9033333333333333,
+        "ci_low": 0.8646182979949961,
+        "ci_high": 0.9318497052009669,
+        "status": "pass",
+        "reason": ""
+      }
+    ],
+    "decision": "fail",
+    "tau": 0.788729194902103,
+    "global_conformal": 0.9033333333333333
+  },
+  "rare_class": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 300,
+        "estimate": 0.8966666666666666,
+        "ci_low": 0.8570598275309694,
+        "ci_high": 0.9262434152815892,
+        "status": "pass",
+        "reason": ""
+      }
+    ],
+    "decision": "inconclusive",
+    "tau": 0.6308321715595115,
+    "global_conformal": 0.8966666666666666
+  },
+  "center_shift": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 480,
+        "estimate": 0.9041666666666667,
+        "ci_low": 0.8745333841786078,
+        "ci_high": 0.9273821873822432,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 120,
+        "estimate": 0.6583333333333333,
+        "ci_low": 0.5697483142464576,
+        "ci_high": 0.7370956163722725,
+        "status": "fail",
+        "reason": ""
+      }
+    ],
+    "decision": "fail",
+    "tau": 0.8412216372231407,
+    "global_conformal": 0.855
+  },
+  "small_sample": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 40,
+        "estimate": 0.975,
+        "ci_low": 0.871186310237795,
+        "ci_high": 0.9955731685023244,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 40,
+        "estimate": 0.925,
+        "ci_low": 0.8013576646267496,
+        "ci_high": 0.974163974245989,
+        "status": "inconclusive",
+        "reason": ""
+      }
+    ],
+    "decision": "inconclusive",
+    "tau": 0.8342607256393588,
+    "global_conformal": 0.95
+  },
+  "center_shift_moderate": {
+    "centers": [
+      {
+        "center": 0,
+        "n": 480,
+        "estimate": 0.925,
+        "ci_low": 0.8979151969958348,
+        "ci_high": 0.9453362287691838,
+        "status": "pass",
+        "reason": ""
+      },
+      {
+        "center": 1,
+        "n": 120,
+        "estimate": 0.7833333333333333,
+        "ci_low": 0.7014563745992625,
+        "ci_high": 0.8476327644026757,
+        "status": "fail",
+        "reason": ""
+      }
+    ],
+    "decision": "fail",
+    "tau": 0.8282753589121926,
+    "global_conformal": 0.8966666666666666
+  }
+}

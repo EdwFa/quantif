@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Реализованная архитектура оценки СИИ",
+    "quality_profile": "showcase",
+    "viewBox": [1360, 560],
+    "views": [
+      {
+        "id": "main-path",
+        "label": "Основной контур",
+        "focus": ["protocol", "ui", "validation", "pipeline", "acceptance", "reports"],
+        "note": "От протокола к формальному статусу и отчетам."
+      },
+      {
+        "id": "uncertainty",
+        "label": "Неопределенность",
+        "focus": ["pipeline", "metrics", "uncertainty"],
+        "note": "Интервалы, калибровка, conformal и сдвиг."
+      },
+      {
+        "id": "decision",
+        "label": "Приемка",
+        "focus": ["comparison", "optimization", "acceptance", "reports"],
+        "note": "План, сравнение и итоговое решение."
+      }
+    ]
+  },
+  "components": [
+    { "id": "protocol", "type": "external", "label": "Протокол", "sublabel": "JSON", "pos": [24, 230], "size": [140, 64] },
+    { "id": "ui", "type": "frontend", "label": "Streamlit", "sublabel": "8 страниц", "pos": [214, 230], "size": [150, 64] },
+    { "id": "domain", "type": "backend", "label": "Модели", "sublabel": "EvaluationRun", "pos": [420, 36], "size": [170, 64] },
+    { "id": "validation", "type": "security", "label": "Проверка", "sublabel": "готовность", "pos": [420, 230], "size": [170, 64] },
+    { "id": "pipeline", "type": "backend", "label": "Конвейер", "sublabel": "pipeline.py", "tag": "основной", "pos": [660, 230], "size": [160, 64] },
+    { "id": "metrics", "type": "backend", "label": "Интервалы", "sublabel": "Wilson, BCa", "pos": [660, 430], "size": [170, 64] },
+    { "id": "uncertainty", "type": "backend", "label": "Uncertainty", "sublabel": "conformal, shift", "pos": [900, 430], "size": [180, 64] },
+    { "id": "comparison", "type": "backend", "label": "Сравнение", "sublabel": "V_SI, центры", "pos": [900, 36], "size": [170, 64] },
+    { "id": "optimization", "type": "backend", "label": "Стоимость", "sublabel": "объем n", "pos": [1140, 36], "size": [160, 64] },
+    { "id": "acceptance", "type": "security", "label": "Приемка", "sublabel": "pass / fail", "pos": [900, 230], "size": [170, 64] },
+    { "id": "reports", "type": "database", "label": "Отчет", "sublabel": "JSON, MD", "pos": [1140, 230], "size": [160, 64] }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Ядро siieval",
+      "wraps": ["domain", "validation", "pipeline", "metrics", "uncertainty", "comparison", "optimization", "acceptance"]
+    }
+  ],
+  "connections": [
+    { "id": "load-protocol", "from": "protocol", "to": "ui", "label": "загрузка", "variant": "emphasis" },
+    { "id": "save-inputs", "from": "ui", "to": "validation", "label": "вход" },
+    { "id": "typed-contract", "from": "domain", "to": "validation", "label": "типы", "fromSide": "bottom", "toSide": "top", "labelAt": [505, 160] },
+    { "id": "ready-data", "from": "validation", "to": "pipeline", "label": "готово", "variant": "emphasis" },
+    { "id": "compute-metrics", "from": "pipeline", "to": "metrics", "label": "метрики", "fromSide": "bottom", "toSide": "top" },
+    { "id": "compute-uncertainty", "from": "metrics", "to": "uncertainty", "label": "scores" },
+    { "id": "compare-models", "from": "acceptance", "to": "comparison", "label": "пары", "fromSide": "top", "toSide": "bottom" },
+    { "id": "plan-cost", "from": "comparison", "to": "optimization", "label": "план" },
+    { "id": "accept-results", "from": "pipeline", "to": "acceptance", "label": "итог", "variant": "emphasis" },
+    { "id": "publish-decision", "from": "acceptance", "to": "reports", "label": "статус", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Интерфейс",
+      "items": ["Паспорт и интервалы", "Сравнение и отказ", "Итоговый отчет"]
+    },
+    {
+      "dot": "emerald",
+      "title": "Методы",
+      "items": ["Wilson и BCa", "V_SI и Ranking-SI", "PSI и conformal"]
+    },
+    {
+      "dot": "amber",
+      "title": "Границы",
+      "items": ["Нет адаптивной остановки", "Нет иерархии центров", "Сдвиг не доказывает точность"]
+    }
+  ]
+}

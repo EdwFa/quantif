@@ -1,0 +1,4 @@
+output,calibration,error_detection,selective,conformal
+Class probabilities,applicable,applicable,applicable,applicable with nonconformity score
+Scalar uncertainty score,not_applicable,applicable,applicable,applicable if calibrated
+Conformal prediction set,not_applicable,not_applicable,not_applicable,applicable

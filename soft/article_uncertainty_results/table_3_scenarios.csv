@@ -1,0 +1,8 @@
+scenario,probability_scale,uncertainty,n_test,prevalence_shift,center_shift
+calibrated_informative,1.0,informative,600,0.0,False
+overconfident_informative,3.0,informative,600,0.0,False
+underconfident_informative,0.45,informative,600,0.0,False
+calibrated_random_uncertainty,1.0,random,600,0.0,False
+rare_positive_class,1.0,informative,300,-2.7,False
+center_shift,1.0,informative,600,0.0,True
+small_sample,1.0,informative,80,0.0,False

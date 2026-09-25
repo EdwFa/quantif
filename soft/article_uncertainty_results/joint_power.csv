@@ -1,0 +1,5 @@
+n_test,n_replications,pass_count,pass_probability
+600,200,41,0.205
+1200,200,121,0.605
+2400,200,178,0.89
+4800,200,186,0.93

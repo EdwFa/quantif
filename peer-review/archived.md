@@ -1,0 +1,12 @@
+- [x] [Classification passport](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/classification-requirements-passport-v1.md) — заданы восемь требований и демонстрационные пороги
+- [x] [Locked decision protocol](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/locked-decision-protocol.md) — зафиксированы readiness, multiplicity, reason codes и P/F/I
+- [x] [Симуляции DA-SCP](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/da-scp-simulation-report.md) — coverage и efficiency проверены в 11 200 репликациях
+- [x] [Reference implementation DA-SCP](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/da-scp-reference/) — 97 тестов и smoke checks прошли
+- [x] [Зафиксированный метод DA-SCP](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/method-freeze-da-scp.md) — утверждены estimand, гарантия, locked-контракт и тесты
+- [x] [Формальная спецификация метода](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/formal-domain-aware-conformal-method.md) — готовы алгоритм, теорема, доказательство и test invariants
+- [x] [Раздел Related Work](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/related-work-conformal.md) — подготовлен англоязычный текст для рукописи
+- [x] [Карта литературы](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/conformal-literature-gap-map.md) — проверены 15 работ и определён узкий научный пробел
+- [x] [Domain-aware conformal метод](https://cursor.com/agents/bc-f1613817-144a-5187-bdf8-c87cbe011068) — определены двухуровневый алгоритм и meta-marginal гарантия
+- [x] [Стратегия научной новизны](https://cursor.com/agents/bc-f1613817-144a-5187-bdf8-c87cbe011068) — определено позиционирование вокруг cluster-aware locked decision protocol
+- [x] [План доработки](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/revision-plan-bioinfo-journal-c901.md) — готов с приоритетами, зависимостями и чек-листом
+- [x] [Рецензия на статью](/cursor/stores/bc-a6f220a0-6486-4f24-baad-bcf1b264b589/docs/review-bioinfo-journal-c901.md) — готова с рекомендацией major revision

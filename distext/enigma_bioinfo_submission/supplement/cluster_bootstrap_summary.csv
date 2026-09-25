@@ -1,0 +1,2 @@
+true_error,patients,observations_per_patient,target_icc,naive_coverage,cluster_bca_coverage,naive_mean_width,cluster_bca_mean_width
+0.2,120,3,0.55,0.799,0.943,0.08173500843206662,0.11866549527182775

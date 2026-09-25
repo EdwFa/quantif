@@ -1,0 +1,78 @@
+{
+  "alpha": 0.1,
+  "replications_per_seed": 400,
+  "seeds": [104729, 130363, 155921, 181081],
+  "scenarios": [
+    {
+      "id": "balanced_reference",
+      "description": "D=20, fixed N=12 and M=4, moderate within-sample dependence",
+      "D": 20,
+      "N": {"mode": "fixed", "value": 12},
+      "M": {"mode": "fixed", "value": 4},
+      "rho": 0.5,
+      "hard_probability": 0.3,
+      "hard_scale": 1.8
+    },
+    {
+      "id": "small_D_infinity",
+      "description": "D=8 makes a finite 90% DA-SCP/HCP threshold impossible",
+      "D": 8,
+      "N": {"mode": "fixed", "value": 12},
+      "M": {"mode": "fixed", "value": 4},
+      "rho": 0.5,
+      "hard_probability": 0.3,
+      "hard_scale": 1.8
+    },
+    {
+      "id": "large_D_unequal_sizes",
+      "description": "D=40 with noninformative unequal N and M",
+      "D": 40,
+      "N": {"mode": "uniform", "low": 4, "high": 24},
+      "M": {"mode": "uniform", "low": 1, "high": 10},
+      "rho": 0.5,
+      "hard_probability": 0.3,
+      "hard_scale": 1.8
+    },
+    {
+      "id": "low_dependence",
+      "description": "D=20, M=12, independent call innovations",
+      "D": 20,
+      "N": {"mode": "fixed", "value": 12},
+      "M": {"mode": "fixed", "value": 12},
+      "rho": 0.0,
+      "hard_probability": 0.3,
+      "hard_scale": 1.8
+    },
+    {
+      "id": "high_dependence",
+      "description": "D=20, M=12, strongly dependent calls",
+      "D": 20,
+      "N": {"mode": "fixed", "value": 12},
+      "M": {"mode": "fixed", "value": 12},
+      "rho": 0.9,
+      "hard_probability": 0.3,
+      "hard_scale": 1.8
+    },
+    {
+      "id": "informative_N_and_M",
+      "description": "Hard domains are small; difficult samples contain more calls",
+      "D": 20,
+      "N": {"mode": "informative", "easy": 30, "hard": 4},
+      "M": {"mode": "informative", "easy": 2, "hard": 10, "sample_hard_probability": 0.35, "sample_hard_scale": 1.5},
+      "rho": 0.6,
+      "hard_probability": 0.5,
+      "hard_scale": 2.2
+    },
+    {
+      "id": "nonexchangeable_target_shift",
+      "description": "Target-domain residual scale is multiplied by 1.8; no conformal guarantee applies",
+      "D": 20,
+      "N": {"mode": "fixed", "value": 12},
+      "M": {"mode": "fixed", "value": 4},
+      "rho": 0.5,
+      "hard_probability": 0.3,
+      "hard_scale": 1.8,
+      "target_scale_multiplier": 1.8
+    }
+  ]
+}

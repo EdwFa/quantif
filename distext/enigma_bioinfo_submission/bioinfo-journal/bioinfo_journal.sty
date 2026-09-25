@@ -1,0 +1,275 @@
+%%%% Bioinformatics & AI Journal Style File
+%%%% Based on MathAI 2026 Conference / ICLR style
+%%%% Adapted for journal publication
+%%%%
+%%%% Usage:
+%%%%   \documentclass{article}
+%%%%   \usepackage{bioinfo_journal,times}
+%%%%
+%%%%   For submission (double-blind, with line numbers):
+%%%%     leave \journalfinalcopy commented out
+%%%%
+%%%%   For camera-ready (published version):
+%%%%     \journalfinalcopy
+
+\usepackage{eso-pic}
+\RequirePackage{fancyhdr}
+\RequirePackage[numbers,sort&compress]{natbib}
+
+% Citation style — numeric [1], [2,3], [4-6]
+\setcitestyle{numbers,square,citesep={,}}
+
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+
+% ── Journal metadata commands ──────────────────────────────────────
+\newcommand{\journalvolume}[1]{\def\@journalvolume{#1}}
+\newcommand{\journalnumber}[1]{\def\@journalnumber{#1}}
+\newcommand{\journalyear}[1]{\def\@journalyear{#1}}
+\newcommand{\journaldoi}[1]{\def\@journaldoi{#1}}
+\newcommand{\journalreceived}[1]{\def\@journalreceived{#1}}
+\newcommand{\journalaccepted}[1]{\def\@journalaccepted{#1}}
+\newcommand{\journalpublished}[1]{\def\@journalpublished{#1}}
+\newcommand{\journalspecialissue}[1]{\def\@journalspecialissue{#1}}
+\newcommand{\journalissn}[1]{\def\@journalissn{#1}}
+
+% Defaults
+\def\@journalvolume{X}
+\def\@journalnumber{X}
+\def\@journalyear{2026}
+\def\@journaldoi{}
+\def\@journalreceived{}
+\def\@journalaccepted{}
+\def\@journalpublished{}
+\def\@journalspecialissue{}
+\def\@journalissn{}
+
+% ── Final/submission toggle ────────────────────────────────────────
+\newif\ifjournfinal
+\journfinalfalse
+\def\journalfinalcopy{\journfinaltrue}
+
+% ── Numbered affiliations ────────────────────────────────────────
+\newcommand{\affiliations}[1]{\def\@affiliations{#1}}
+\newcommand{\emails}[1]{\def\@emails{#1}}
+\def\@affiliations{}
+\def\@emails{}
+\font\bioinfotenhv = phvb at 8pt
+
+% ── Page dimensions (US Letter) ───────────────────────────────────
+\setlength{\paperheight}{11in}
+\setlength{\paperwidth}{8.5in}
+
+\oddsidemargin .5in
+\evensidemargin .5in
+\marginparwidth 0.07 true in
+\topmargin -0.625in
+\addtolength{\headsep}{0.25in}
+\textheight 9.0 true in
+\textwidth 5.5 true in
+\widowpenalty=10000
+\clubpenalty=10000
+
+\flushbottom \sloppy
+
+% No table of contents
+\def\addcontentsline#1#2#3{}
+
+% ── Header configuration ──────────────────────────────────────────
+\usepackage{fancyhdr}
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhead{}
+\fancyfoot{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── First page style (dates in footer) ───────────────────────────
+\AtBeginDocument{%
+\ifjournfinal
+    \fancypagestyle{firstpage}{%
+        \fancyhf{}%
+        \setlength{\headwidth}{\textwidth}%
+        \fancyhead[L]{\parbox{\textwidth}{%
+            {\small\textit{Bioinformatics \& AI}, Vol.~\@journalvolume, No.~\@journalnumber, \@journalyear
+             \hfill
+             \ifx\@journaldoi\empty\else{\scriptsize DOI: \@journaldoi}\fi}%
+            \ifx\@journalspecialissue\empty\else
+                \\[-1pt]{\scriptsize\textit{Special Issue: \@journalspecialissue}}%
+            \fi
+        }}%
+        \renewcommand{\headrulewidth}{0.4pt}%
+        \fancyfoot[L]{\scriptsize%
+            \ifx\@journalreceived\empty\else Received: \@journalreceived\fi
+            \ifx\@journalaccepted\empty\else\quad Accepted: \@journalaccepted\fi
+            \ifx\@journalpublished\empty\else\quad Published: \@journalpublished\fi}%
+        \fancyfoot[R]{\scriptsize\ifx\@journalissn\empty\else eISSN: \@journalissn\fi}%
+        \renewcommand{\footrulewidth}{0.4pt}%
+    }%
+\fi
+}
+
+\def\maketitle{\par
+\begingroup
+   \def\thefootnote{\fnsymbol{footnote}}
+   \def\@makefnmark{\hbox to 0pt{$^{\@thefnmark}$\hss}}
+   \long\def\@makefntext##1{\parindent 1em\noindent
+                            \hbox to1.8em{\hss $\m@th ^{\@thefnmark}$}##1}
+   \@maketitle \@thanks
+\endgroup
+\setcounter{footnote}{0}
+\ifjournfinal\thispagestyle{firstpage}\fi
+\let\maketitle\relax \let\@maketitle\relax
+\gdef\@thanks{}\gdef\@author{}\gdef\@title{}\let\thanks\relax}
+
+% ── Title block (anonymous vs published) ──────────────────────────
+\def\@maketitle{\vbox{\hsize\textwidth
+{\LARGE\sc \@title\par}
+\ifjournfinal
+    \setlength{\headheight}{40pt}
+    \rhead{}
+    \lhead{\parbox{\textwidth}{%
+        {\small\textit{Bioinformatics \& AI}, Vol.~\@journalvolume, No.~\@journalnumber, \@journalyear
+         \hfill
+         \ifx\@journaldoi\empty\else{\scriptsize DOI: \@journaldoi}\fi}%
+        \ifx\@journalspecialissue\empty\else
+            \\[-1pt]{\scriptsize\textit{Special Issue: \@journalspecialissue}}%
+        \fi
+    }}
+    \vskip 0.2in
+    {\centering
+        {\normalsize\bf \@author\par}%
+        \ifx\@affiliations\empty\else
+            \vskip 0.1in
+            {\small\it \@affiliations\par}%
+        \fi
+        \ifx\@emails\empty\else
+            \vskip 0.05in
+            {\small\texttt{\@emails}\par}%
+        \fi
+    }%
+\else
+    \lhead{\small\textit{Under review at Bioinformatics \& AI}}
+    \rhead{}
+    \vskip 0.2in
+    {\centering{\normalsize\bf Anonymous authors\\Paper under double-blind review\par}}%
+\fi
+\vskip 0.3in minus 0.1in}}
+
+% ── Abstract ──────────────────────────────────────────────────────
+\renewenvironment{abstract}{\vskip.075in\centerline{\large\sc
+Abstract}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+
+% ── Sections ──────────────────────────────────────────────────────
+\def\section{\@startsection {section}{1}{\z@}{-2.0ex plus
+    -0.5ex minus -.2ex}{1.5ex plus 0.3ex minus0.2ex}{\large\sc\raggedright}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{-1.8ex plus
+    -0.5ex minus -.2ex}{0.8ex plus .2ex}{\normalsize\sc\raggedright}}
+\def\subsubsection{\@startsection{subsubsection}{3}{\z@}{-1.5ex plus
+    -0.5ex minus -.2ex}{0.5ex plus .2ex}{\normalsize\sc\raggedright}}
+\def\paragraph{\@startsection{paragraph}{4}{\z@}{1.5ex plus
+    0.5ex minus .2ex}{-1em}{\normalsize\bf}}
+\def\subparagraph{\@startsection{subparagraph}{5}{\z@}{1.5ex plus
+    0.5ex minus .2ex}{-1em}{\normalsize\sc}}
+\def\subsubsubsection{\vskip 5pt{\noindent\normalsize\rm\raggedright}}
+
+% ── Footnotes ─────────────────────────────────────────────────────
+\footnotesep 6.65pt
+\skip\footins 9pt plus 4pt minus 2pt
+\def\footnoterule{\kern-3pt \hrule width 12pc \kern 2.6pt}
+\setcounter{footnote}{0}
+
+% ── Lists and paragraphs ─────────────────────────────────────────
+\parindent 0pt
+\topsep 4pt plus 1pt minus 2pt
+\partopsep 1pt plus 0.5pt minus 0.5pt
+\itemsep 2pt plus 1pt minus 0.5pt
+\parsep 2pt plus 1pt minus 0.5pt
+\parskip .5pc
+
+\leftmargin3pc
+\leftmargini\leftmargin \leftmarginii 2em
+\leftmarginiii 1.5em \leftmarginiv 1.0em \leftmarginv .5em
+
+\def\@listi{\leftmargin\leftmargini}
+\def\@listii{\leftmargin\leftmarginii
+   \labelwidth\leftmarginii\advance\labelwidth-\labelsep
+   \topsep 2pt plus 1pt minus 0.5pt
+   \parsep 1pt plus 0.5pt minus 0.5pt
+   \itemsep \parsep}
+\def\@listiii{\leftmargin\leftmarginiii
+    \labelwidth\leftmarginiii\advance\labelwidth-\labelsep
+    \topsep 1pt plus 0.5pt minus 0.5pt
+    \parsep \z@ \partopsep 0.5pt plus 0pt minus 0.5pt
+    \itemsep \topsep}
+\def\@listiv{\leftmargin\leftmarginiv
+     \labelwidth\leftmarginiv\advance\labelwidth-\labelsep}
+\def\@listv{\leftmargin\leftmarginv
+     \labelwidth\leftmarginv\advance\labelwidth-\labelsep}
+\def\@listvi{\leftmargin\leftmarginvi
+     \labelwidth\leftmarginvi\advance\labelwidth-\labelsep}
+
+\abovedisplayskip 7pt plus2pt minus5pt
+\belowdisplayskip \abovedisplayskip
+\abovedisplayshortskip  0pt plus3pt
+\belowdisplayshortskip  4pt plus3pt minus3pt
+
+% ── Font sizes ────────────────────────────────────────────────────
+\def\normalsize{\@setsize\normalsize{11pt}\xpt\@xpt}
+\def\small{\@setsize\small{10pt}\ixpt\@ixpt}
+\def\footnotesize{\@setsize\footnotesize{10pt}\ixpt\@ixpt}
+\def\scriptsize{\@setsize\scriptsize{8pt}\viipt\@viipt}
+\def\tiny{\@setsize\tiny{7pt}\vipt\@vipt}
+\def\large{\@setsize\large{14pt}\xiipt\@xiipt}
+\def\Large{\@setsize\Large{16pt}\xivpt\@xivpt}
+\def\LARGE{\@setsize\LARGE{20pt}\xviipt\@xviipt}
+\def\huge{\@setsize\huge{23pt}\xxpt\@xxpt}
+\def\Huge{\@setsize\Huge{28pt}\xxvpt\@xxvpt}
+
+\def\toptitlebar{\hrule height4pt\vskip .25in\vskip-\parskip}
+\def\bottomtitlebar{\vskip .29in\vskip-\parskip\hrule height1pt\vskip .09in}
+
+% ── Line numbers (for review mode) ───────────────────────────────
+\makeatletter
+\newbox\bioinforulerbox
+\newcount\bioinforulercount
+\newdimen\bioinforuleroffset
+\newdimen\cv@lineheight
+\newdimen\cv@boxheight
+\newbox\cv@tmpbox
+\newcount\cv@refno
+\newcount\cv@tot
+\newcount\cv@tmpc@ \newcount\cv@tmpc
+\def\fillzeros[#1]#2{\cv@tmpc@=#2\relax\ifnum\cv@tmpc@<0\cv@tmpc@=-\cv@tmpc@\fi
+\cv@tmpc=1 %
+\loop\ifnum\cv@tmpc@<10 \else \divide\cv@tmpc@ by 10 \advance\cv@tmpc by 1 \fi
+   \ifnum\cv@tmpc@=10\relax\cv@tmpc@=11\relax\fi \ifnum\cv@tmpc@>10 \repeat
+\ifnum#2<0\advance\cv@tmpc1\relax-\fi
+\loop\ifnum\cv@tmpc<#1\relax0\advance\cv@tmpc1\relax\fi \ifnum\cv@tmpc<#1 \repeat
+\cv@tmpc@=#2\relax\ifnum\cv@tmpc@<0\cv@tmpc@=-\cv@tmpc@\fi \relax\the\cv@tmpc@}%
+\def\makevruler[#1][#2][#3][#4][#5]{\begingroup\offinterlineskip
+\textheight=#5\vbadness=10000\vfuzz=120ex\overfullrule=0pt%
+\global\setbox\bioinforulerbox=\vbox to \textheight{%
+{\parskip=0pt\hfuzz=150em\cv@boxheight=\textheight
+\cv@lineheight=#1\global\bioinforulercount=#2%
+\cv@tot\cv@boxheight\divide\cv@tot\cv@lineheight\advance\cv@tot2%
+\cv@refno1\vskip-\cv@lineheight\vskip1ex%
+\loop\setbox\cv@tmpbox=\hbox to0cm{{\bioinfotenhv\hfil\fillzeros[#4]\bioinforulercount}}%
+\ht\cv@tmpbox\cv@lineheight\dp\cv@tmpbox0pt\box\cv@tmpbox\break
+\advance\cv@refno1\global\advance\bioinforulercount#3\relax
+\ifnum\cv@refno<\cv@tot\repeat}}\endgroup}%
+\makeatother
+
+\def\bioinforuler#1{\makevruler[12pt][#1][1][3][0.993\textheight]\usebox{\bioinforulerbox}}
+\AddToShipoutPicture{%
+\ifjournfinal\else
+\bioinforuleroffset=\textheight
+\advance\bioinforuleroffset by -3.7pt
+  \color[rgb]{.7,.7,.7}
+  \AtTextUpperLeft{%
+    \put(\LenToUnit{-35pt},\LenToUnit{-\bioinforuleroffset}){%
+      \bioinforuler{\bioinforulercount}}
+  }
+\fi
+}

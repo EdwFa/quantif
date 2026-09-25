@@ -1,0 +1,96 @@
+{
+  "protocol_id": "UNCERTAINTY-ARTICLE-2026-01",
+  "registered_before_simulation": true,
+  "seed": 20260925,
+  "monte_carlo_replicates": 1000,
+  "confidence": 0.95,
+  "calibration_size": 500,
+  "test_size": 600,
+  "centers": {
+    "A": 300,
+    "B": 300
+  },
+  "primary_estimands": {
+    "calibration": {
+      "metric": "Brier score",
+      "direction": "lower-is-better",
+      "threshold": 0.20,
+      "interval_rule": "upper confidence bound <= threshold",
+      "slope_target_range": [
+        0.75,
+        1.25
+      ]
+    },
+    "error_detection": {
+      "metric": "error AUROC",
+      "direction": "higher-is-better",
+      "threshold": 0.60,
+      "interval_rule": "lower confidence bound >= threshold"
+    },
+    "selective_classification": {
+      "coverage": 0.80,
+      "minimum_coverage": 0.75,
+      "maximum_selective_risk": 0.20,
+      "threshold_source": "calibration set"
+    },
+    "conformal_prediction": {
+      "alpha": 0.10,
+      "tolerance": 0.05,
+      "minimum_center_coverage": 0.85,
+      "interval": "Wilson",
+      "rule": "pass if every center lower bound >= 0.85; fail if any center upper bound < 0.85; otherwise inconclusive"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "calibrated_informative",
+      "description": "Calibrated probabilities and informative uncertainty score"
+    },
+    {
+      "id": "overconfident_informative",
+      "description": "Same class decisions as baseline, overconfident probabilities"
+    },
+    {
+      "id": "underconfident_informative",
+      "description": "Same class decisions as baseline, probabilities shrunk toward 0.5"
+    },
+    {
+      "id": "calibrated_random_uncertainty",
+      "description": "Calibrated probabilities and random uncertainty score"
+    },
+    {
+      "id": "rare_positive_class",
+      "description": "Prevalence approximately 0.10"
+    },
+    {
+      "id": "center_shift",
+      "description": "Global conformal coverage masks undercoverage in smaller center B (480/120 cases)"
+    },
+    {
+      "id": "small_sample",
+      "description": "Only 80 test observations, producing inconclusive intervals"
+    }
+  ],
+  "cluster_experiment": {
+    "patients": 120,
+    "observations_per_patient": 3,
+    "intraclass_correlation_target": 0.55,
+    "bootstrap_replicates": 999,
+    "monte_carlo_replicates": 1000,
+    "comparison": [
+      "naive Wilson interval treating observations as independent",
+      "clustered BCa interval resampling patients"
+    ]
+  },
+  "decision_order": [
+    "fail if at least one mandatory component has status fail",
+    "inconclusive if no component fails and at least one is inconclusive",
+    "pass otherwise"
+  ],
+  "exclusions": [
+    "No clinical utility endpoint",
+    "No claim of safety in deployment",
+    "No claim of robustness to future drift",
+    "No clinical dataset is used in this article draft"
+  ]
+}

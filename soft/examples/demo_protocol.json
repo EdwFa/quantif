@@ -1,0 +1,52 @@
+{
+  "passport": {
+    "protocol_id": "demo-protocol",
+    "role": "диагностика",
+    "requirements": [
+      {
+        "name": "Sensitivity",
+        "threshold": 0.6,
+        "direction": "higher-is-better",
+        "confidence": 0.95,
+        "expected_value": 0.8,
+        "max_half_width": 0.05
+      },
+      {
+        "name": "Specificity",
+        "threshold": 0.6,
+        "direction": "higher-is-better",
+        "confidence": 0.95,
+        "expected_value": 0.8,
+        "max_half_width": 0.05
+      }
+    ]
+  },
+  "cases": [
+    {"case_id": "c1", "patient_id": "p1", "true_label": "positive", "center": "A"},
+    {"case_id": "c2", "patient_id": "p2", "true_label": "positive", "center": "A"},
+    {"case_id": "c3", "patient_id": "p3", "true_label": "negative", "center": "B"},
+    {"case_id": "c4", "patient_id": "p4", "true_label": "negative", "center": "B"},
+    {"case_id": "c5", "patient_id": "p5", "true_label": "negative", "center": "A"},
+    {"case_id": "c6", "patient_id": "p6", "true_label": "positive", "center": "B"}
+  ],
+  "ground_truth": [
+    {"case_id": "c1", "label": "positive", "source": "consensus"},
+    {"case_id": "c2", "label": "positive", "source": "consensus"},
+    {"case_id": "c3", "label": "negative", "source": "consensus"},
+    {"case_id": "c4", "label": "negative", "source": "consensus"},
+    {"case_id": "c5", "label": "negative", "source": "consensus"},
+    {"case_id": "c6", "label": "positive", "source": "consensus"}
+  ],
+  "evaluation": {
+    "model_id": "demo-model",
+    "model_version": "1.0",
+    "predictions": {
+      "c1": "positive",
+      "c2": "negative",
+      "c3": "negative",
+      "c4": "negative",
+      "c5": "positive",
+      "c6": "positive"
+    }
+  }
+}

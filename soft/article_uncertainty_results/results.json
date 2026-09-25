@@ -1,0 +1,842 @@
+{
+  "protocol_id": "UNCERTAINTY-ARTICLE-2026-01",
+  "mode": "full",
+  "n_replications": 1000,
+  "bca_replicates": 999,
+  "auc_bootstrap_replicates": 999,
+  "prediction_identity": {
+    "overconfident_matches": true,
+    "underconfident_matches": true,
+    "score_depends_on_label": false
+  },
+  "score_ignores_label": true,
+  "scenarios": {
+    "calibrated": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.7920166666666598,
+        "brier": 0.1429624447884405,
+        "slope": 1.0048730459234745,
+        "auc_error": 0.7560606171550966,
+        "average_precision": 0.413040109205959,
+        "selective_coverage": 0.79962333333333,
+        "selective_risk": 0.15178715845458354,
+        "global_conformal": 0.8998033333333237
+      },
+      "decisions": {
+        "pass": 0.196,
+        "fail": 0.002,
+        "inconclusive": 0.802
+      },
+      "decision_counts": {
+        "pass": 196,
+        "fail": 2,
+        "inconclusive": 802
+      },
+      "components": {
+        "brier": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "slope": {
+          "pass": 0.742,
+          "fail": 0.0,
+          "inconclusive": 0.258
+        },
+        "auc_error": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "selective_coverage": {
+          "pass": 0.732,
+          "fail": 0.002,
+          "inconclusive": 0.266
+        },
+        "selective_risk": {
+          "pass": 0.786,
+          "fail": 0.0,
+          "inconclusive": 0.214
+        },
+        "conformal": {
+          "pass": 0.471,
+          "fail": 0.0,
+          "inconclusive": 0.529
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "slope": {
+          "pass": 742,
+          "fail": 0,
+          "inconclusive": 258
+        },
+        "auc_error": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "selective_coverage": {
+          "pass": 732,
+          "fail": 2,
+          "inconclusive": 266
+        },
+        "selective_risk": {
+          "pass": 786,
+          "fail": 0,
+          "inconclusive": 214
+        },
+        "conformal": {
+          "pass": 471,
+          "fail": 0,
+          "inconclusive": 529
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        }
+      },
+      "center_coverage": {
+        "0": 0.900586666666658,
+        "1": 0.8990199999999917
+      },
+      "violations": 0,
+      "identical_predictions_rep0": null
+    },
+    "overconfident": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.7920166666666598,
+        "brier": 0.16425819000954395,
+        "slope": 0.3349576979023238,
+        "auc_error": 0.7560606171550966,
+        "average_precision": 0.413040109205959,
+        "selective_coverage": 0.7996249999999968,
+        "selective_risk": 0.15178885839062556,
+        "global_conformal": 0.8998033333333237
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 1.0,
+        "inconclusive": 0.0
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 1000,
+        "inconclusive": 0
+      },
+      "components": {
+        "brier": {
+          "pass": 0.779,
+          "fail": 0.0,
+          "inconclusive": 0.221
+        },
+        "slope": {
+          "pass": 0.0,
+          "fail": 1.0,
+          "inconclusive": 0.0
+        },
+        "auc_error": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "selective_coverage": {
+          "pass": 0.732,
+          "fail": 0.002,
+          "inconclusive": 0.266
+        },
+        "selective_risk": {
+          "pass": 0.786,
+          "fail": 0.0,
+          "inconclusive": 0.214
+        },
+        "conformal": {
+          "pass": 0.471,
+          "fail": 0.0,
+          "inconclusive": 0.529
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 779,
+          "fail": 0,
+          "inconclusive": 221
+        },
+        "slope": {
+          "pass": 0,
+          "fail": 1000,
+          "inconclusive": 0
+        },
+        "auc_error": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "selective_coverage": {
+          "pass": 732,
+          "fail": 2,
+          "inconclusive": 266
+        },
+        "selective_risk": {
+          "pass": 786,
+          "fail": 0,
+          "inconclusive": 214
+        },
+        "conformal": {
+          "pass": 471,
+          "fail": 0,
+          "inconclusive": 529
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        }
+      },
+      "center_coverage": {
+        "0": 0.900586666666658,
+        "1": 0.8990199999999917
+      },
+      "violations": 0,
+      "identical_predictions_rep0": 1
+    },
+    "underconfident": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.7920166666666598,
+        "brier": 0.15945454959306882,
+        "slope": 2.233051213163276,
+        "auc_error": 0.7560606171550966,
+        "average_precision": 0.413040109205959,
+        "selective_coverage": 0.79962333333333,
+        "selective_risk": 0.15178715845458354,
+        "global_conformal": 0.8998033333333237
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 1.0,
+        "inconclusive": 0.0
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 1000,
+        "inconclusive": 0
+      },
+      "components": {
+        "brier": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "slope": {
+          "pass": 0.0,
+          "fail": 1.0,
+          "inconclusive": 0.0
+        },
+        "auc_error": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "selective_coverage": {
+          "pass": 0.732,
+          "fail": 0.002,
+          "inconclusive": 0.266
+        },
+        "selective_risk": {
+          "pass": 0.786,
+          "fail": 0.0,
+          "inconclusive": 0.214
+        },
+        "conformal": {
+          "pass": 0.471,
+          "fail": 0.0,
+          "inconclusive": 0.529
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "slope": {
+          "pass": 0,
+          "fail": 1000,
+          "inconclusive": 0
+        },
+        "auc_error": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "selective_coverage": {
+          "pass": 732,
+          "fail": 2,
+          "inconclusive": 266
+        },
+        "selective_risk": {
+          "pass": 786,
+          "fail": 0,
+          "inconclusive": 214
+        },
+        "conformal": {
+          "pass": 471,
+          "fail": 0,
+          "inconclusive": 529
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        }
+      },
+      "center_coverage": {
+        "0": 0.900586666666658,
+        "1": 0.8990199999999917
+      },
+      "violations": 0,
+      "identical_predictions_rep0": 1
+    },
+    "random_score": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.7920166666666598,
+        "brier": 0.1429624447884405,
+        "slope": 1.0048730459234745,
+        "auc_error": 0.49908442987868523,
+        "average_precision": 0.2151803417945261,
+        "selective_coverage": 0.7989249999999963,
+        "selective_risk": 0.2079567687613424,
+        "global_conformal": 0.8998033333333237
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 0.954,
+        "inconclusive": 0.046
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 954,
+        "inconclusive": 46
+      },
+      "components": {
+        "brier": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "slope": {
+          "pass": 0.742,
+          "fail": 0.0,
+          "inconclusive": 0.258
+        },
+        "auc_error": {
+          "pass": 0.0,
+          "fail": 0.954,
+          "inconclusive": 0.046
+        },
+        "selective_coverage": {
+          "pass": 0.729,
+          "fail": 0.0,
+          "inconclusive": 0.271
+        },
+        "selective_risk": {
+          "pass": 0.006,
+          "fail": 0.059,
+          "inconclusive": 0.935
+        },
+        "conformal": {
+          "pass": 0.471,
+          "fail": 0.0,
+          "inconclusive": 0.529
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "slope": {
+          "pass": 742,
+          "fail": 0,
+          "inconclusive": 258
+        },
+        "auc_error": {
+          "pass": 0,
+          "fail": 954,
+          "inconclusive": 46
+        },
+        "selective_coverage": {
+          "pass": 729,
+          "fail": 0,
+          "inconclusive": 271
+        },
+        "selective_risk": {
+          "pass": 6,
+          "fail": 59,
+          "inconclusive": 935
+        },
+        "conformal": {
+          "pass": 471,
+          "fail": 0,
+          "inconclusive": 529
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        }
+      },
+      "center_coverage": {
+        "0": 0.900586666666658,
+        "1": 0.8990199999999917
+      },
+      "violations": 0,
+      "identical_predictions_rep0": null
+    },
+    "rare_class": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.8787166666666647,
+        "brier": 0.0880777311613644,
+        "slope": 1.027264910341228,
+        "auc_error": 0.8332007891616118,
+        "average_precision": 0.4045662100333709,
+        "selective_coverage": 0.7997766666666654,
+        "selective_risk": 0.061833484611304966,
+        "global_conformal": 0.9019799999999906
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 0.001,
+        "inconclusive": 0.999
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 1,
+        "inconclusive": 999
+      },
+      "components": {
+        "brier": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "slope": {
+          "pass": 0.0,
+          "fail": 0.001,
+          "inconclusive": 0.999
+        },
+        "auc_error": {
+          "pass": 0.894,
+          "fail": 0.0,
+          "inconclusive": 0.106
+        },
+        "selective_coverage": {
+          "pass": 0.512,
+          "fail": 0.0,
+          "inconclusive": 0.488
+        },
+        "selective_risk": {
+          "pass": 1.0,
+          "fail": 0.0,
+          "inconclusive": 0.0
+        },
+        "conformal": {
+          "pass": 0.699,
+          "fail": 0.0,
+          "inconclusive": 0.301
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "slope": {
+          "pass": 0,
+          "fail": 1,
+          "inconclusive": 999
+        },
+        "auc_error": {
+          "pass": 894,
+          "fail": 0,
+          "inconclusive": 106
+        },
+        "selective_coverage": {
+          "pass": 512,
+          "fail": 0,
+          "inconclusive": 488
+        },
+        "selective_risk": {
+          "pass": 1000,
+          "fail": 0,
+          "inconclusive": 0
+        },
+        "conformal": {
+          "pass": 699,
+          "fail": 0,
+          "inconclusive": 301
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        },
+        "auc_error": {
+          "insufficient_class_count": 106
+        }
+      },
+      "center_coverage": {
+        "0": 0.9019799999999906
+      },
+      "violations": 0,
+      "identical_predictions_rep0": null
+    },
+    "center_shift": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.7389566666666705,
+        "brier": 0.18156315868145545,
+        "slope": 0.6533622703511688,
+        "auc_error": 0.6809880326904938,
+        "average_precision": 0.4114734771524665,
+        "selective_coverage": 0.798923333333329,
+        "selective_risk": 0.21501942694162957,
+        "global_conformal": 0.850713333333341
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 0.997,
+        "inconclusive": 0.003
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 997,
+        "inconclusive": 3
+      },
+      "components": {
+        "brier": {
+          "pass": 0.413,
+          "fail": 0.0,
+          "inconclusive": 0.587
+        },
+        "slope": {
+          "pass": 0.0,
+          "fail": 0.415,
+          "inconclusive": 0.585
+        },
+        "auc_error": {
+          "pass": 0.892,
+          "fail": 0.0,
+          "inconclusive": 0.108
+        },
+        "selective_coverage": {
+          "pass": 0.759,
+          "fail": 0.0,
+          "inconclusive": 0.241
+        },
+        "selective_risk": {
+          "pass": 0.003,
+          "fail": 0.142,
+          "inconclusive": 0.855
+        },
+        "conformal": {
+          "pass": 0.0,
+          "fail": 0.997,
+          "inconclusive": 0.003
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 413,
+          "fail": 0,
+          "inconclusive": 587
+        },
+        "slope": {
+          "pass": 0,
+          "fail": 415,
+          "inconclusive": 585
+        },
+        "auc_error": {
+          "pass": 892,
+          "fail": 0,
+          "inconclusive": 108
+        },
+        "selective_coverage": {
+          "pass": 759,
+          "fail": 0,
+          "inconclusive": 241
+        },
+        "selective_risk": {
+          "pass": 3,
+          "fail": 142,
+          "inconclusive": 855
+        },
+        "conformal": {
+          "pass": 0,
+          "fail": 997,
+          "inconclusive": 3
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        }
+      },
+      "center_coverage": {
+        "0": 0.8987291666666658,
+        "1": 0.6586500000000007
+      },
+      "violations": 0,
+      "identical_predictions_rep0": null
+    },
+    "small_sample": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.789549999999999,
+        "brier": 0.14380325436436303,
+        "slope": 1.0557517834078085,
+        "auc_error": 0.7586666666666667,
+        "average_precision": 0.6615304033216006,
+        "selective_coverage": 0.7983500000000004,
+        "selective_risk": 0.15250014708656306,
+        "global_conformal": 0.9009749999999994
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 0.009,
+        "inconclusive": 0.991
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 9,
+        "inconclusive": 991
+      },
+      "components": {
+        "brier": {
+          "pass": 0.574,
+          "fail": 0.0,
+          "inconclusive": 0.426
+        },
+        "slope": {
+          "pass": 0.0,
+          "fail": 0.002,
+          "inconclusive": 0.998
+        },
+        "auc_error": {
+          "pass": 0.001,
+          "fail": 0.0,
+          "inconclusive": 0.999
+        },
+        "selective_coverage": {
+          "pass": 0.16,
+          "fail": 0.004,
+          "inconclusive": 0.836
+        },
+        "selective_risk": {
+          "pass": 0.126,
+          "fail": 0.0,
+          "inconclusive": 0.874
+        },
+        "conformal": {
+          "pass": 0.009,
+          "fail": 0.003,
+          "inconclusive": 0.988
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 574,
+          "fail": 0,
+          "inconclusive": 426
+        },
+        "slope": {
+          "pass": 0,
+          "fail": 2,
+          "inconclusive": 998
+        },
+        "auc_error": {
+          "pass": 1,
+          "fail": 0,
+          "inconclusive": 999
+        },
+        "selective_coverage": {
+          "pass": 160,
+          "fail": 4,
+          "inconclusive": 836
+        },
+        "selective_risk": {
+          "pass": 126,
+          "fail": 0,
+          "inconclusive": 874
+        },
+        "conformal": {
+          "pass": 9,
+          "fail": 3,
+          "inconclusive": 988
+        }
+      },
+      "reasons": {
+        "auc_error": {
+          "insufficient_class_count": 999
+        },
+        "conformal": {
+          "local_aggregate": 1000
+        },
+        "slope": {
+          "insufficient_class_count": 15
+        }
+      },
+      "center_coverage": {
+        "0": 0.9003499999999995,
+        "1": 0.9015999999999986
+      },
+      "violations": 0,
+      "identical_predictions_rep0": null
+    },
+    "center_shift_moderate": {
+      "n": 1000,
+      "means": {
+        "accuracy": 0.7595966666666637,
+        "brier": 0.16565661535692913,
+        "slope": 0.7800185995839635,
+        "auc_error": 0.7125529763795363,
+        "average_precision": 0.41235613540337684,
+        "selective_coverage": 0.7982283333333298,
+        "selective_risk": 0.18972783327761733,
+        "global_conformal": 0.870130000000002
+      },
+      "decisions": {
+        "pass": 0.0,
+        "fail": 0.768,
+        "inconclusive": 0.232
+      },
+      "decision_counts": {
+        "pass": 0,
+        "fail": 768,
+        "inconclusive": 232
+      },
+      "components": {
+        "brier": {
+          "pass": 0.924,
+          "fail": 0.0,
+          "inconclusive": 0.076
+        },
+        "slope": {
+          "pass": 0.049,
+          "fail": 0.011,
+          "inconclusive": 0.94
+        },
+        "auc_error": {
+          "pass": 0.997,
+          "fail": 0.0,
+          "inconclusive": 0.003
+        },
+        "selective_coverage": {
+          "pass": 0.713,
+          "fail": 0.003,
+          "inconclusive": 0.284
+        },
+        "selective_risk": {
+          "pass": 0.079,
+          "fail": 0.009,
+          "inconclusive": 0.912
+        },
+        "conformal": {
+          "pass": 0.001,
+          "fail": 0.766,
+          "inconclusive": 0.233
+        }
+      },
+      "component_counts": {
+        "brier": {
+          "pass": 924,
+          "fail": 0,
+          "inconclusive": 76
+        },
+        "slope": {
+          "pass": 49,
+          "fail": 11,
+          "inconclusive": 940
+        },
+        "auc_error": {
+          "pass": 997,
+          "fail": 0,
+          "inconclusive": 3
+        },
+        "selective_coverage": {
+          "pass": 713,
+          "fail": 3,
+          "inconclusive": 284
+        },
+        "selective_risk": {
+          "pass": 79,
+          "fail": 9,
+          "inconclusive": 912
+        },
+        "conformal": {
+          "pass": 1,
+          "fail": 766,
+          "inconclusive": 233
+        }
+      },
+      "reasons": {
+        "conformal": {
+          "local_aggregate": 1000
+        }
+      },
+      "center_coverage": {
+        "0": 0.8991354166666676,
+        "1": 0.754108333333333
+      },
+      "violations": 0,
+      "identical_predictions_rep0": null
+    }
+  },
+  "cluster": {
+    "alpha": 0.16363636363636364,
+    "beta": 0.6545454545454545,
+    "wilson_coverage": 0.819,
+    "bca_coverage": 0.953,
+    "wilson_mean_width": 0.0822067090502858,
+    "bca_mean_width": 0.11877265739987238,
+    "n_replications": 1000
+  },
+  "joint_power": [
+    {
+      "n_test": 600,
+      "n_replications": 200,
+      "pass_probability": 0.205,
+      "pass_count": 41
+    },
+    {
+      "n_test": 1200,
+      "n_replications": 200,
+      "pass_probability": 0.605,
+      "pass_count": 121
+    },
+    {
+      "n_test": 2400,
+      "n_replications": 200,
+      "pass_probability": 0.89,
+      "pass_count": 178
+    },
+    {
+      "n_test": 4800,
+      "n_replications": 200,
+      "pass_probability": 0.93,
+      "pass_count": 186
+    }
+  ]
+}

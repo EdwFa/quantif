@@ -1,0 +1,50 @@
+\section{Методика формирования выборки нужного размера и показателей для диагностических тестов нужного качества}
+
+Формирование тестовой выборки является связующим звеном между технической инфраструктурой сбора данных (ЕГИСЗ) и статистической оценкой качества СИИ. Согласно авторской методике, выборка должна обладать свойством репрезентативности относительно целевой популяции и сложности диагностической задачи.
+
+\subsection{Алгоритм отбора случаев (Inclusion/Exclusion Criteria)}
+
+Процесс формирования выборки из массива данных HL7 CDA/СЭМД включает:
+\begin{enumerate}
+    \item \textbf{Первичная фильтрация по признакам (Queries):} поиск релевантных случаев на основе кодов МКБ-10.
+    \item \textbf{Проверка полноты (Data Completeness):} исключение записей с отсутствующими обязательными полями.
+    \item \textbf{Верификация «Золотого стандарта»:} обязательное наличие задокументированного эталонного диагноза.
+\end{enumerate}
+
+\subsection{Стратификация выборки}
+
+Для исключения переобучения предусмотрена обязательная стратификация выборки:
+\begin{itemize}
+    \item \textbf{Демографические:} пол, возрастные группы.
+    \item \textbf{Нозологические:} стадия заболевания, коморбидность.
+    \item \textbf{Технические:} тип оборудования.
+\end{itemize}
+
+$$ N_{\text{тест}} = \sum_{k=1}^m n_k $$
+
+\subsection{Балансировка и учет распространенности (Prevalence)}
+
+\begin{enumerate}
+    \item \textbf{Обогащенная выборка (Enriched Sample):} искусственное повышение доли патологических случаев (до 50/50) для минимизации погрешности чувствительности ($Se$).
+    \item \textbf{Потоковая выборка (Consecutive Sample):} отражение естественной распространенности для адекватной оценки $PPV$ и $NPV$.
+\end{enumerate}
+
+\subsection{Оценка качества данных в выборке (Data Quality Assessment)}
+
+Для каждого набора вычисляется «индекс достоверности выборки» ($I_{DQ}$):
+$$ I_{DQ} = \frac{N_{\text{verified}}}{N_{\text{total}}} \cdot \frac{M_{\text{filled}}}{M_{\text{total}}} $$
+
+\subsection{Алгоритм формирования выборки (Sample-Form-SI)}
+
+\begin{verbatim}
+алгоритм Generate_Test_Sample(data_source, target_nosology, n_min, stratas):
+    selected_cases = []
+    potential_cases = data_source.query(target_nosology.icd10)
+    для каждого case в potential_cases:
+        если не case.has_ground_truth_label(): пропустить
+        если case.completeness_ratio() < 0.85: пропустить
+        selected_cases.append(case)
+    stratified_sample = apply_stratification(selected_cases, stratas)
+    final_sample = balance_prevalence(stratified_sample, scenario="Screening")
+    вернуть final_sample
+\end{verbatim}

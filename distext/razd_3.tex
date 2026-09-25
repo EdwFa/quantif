@@ -1,0 +1,241 @@
+\section{Методика испытаний клинической точности систем диагностики с использованием технологий ИИ}
+
+\subsection{Введение}
+
+Испытания клинических диагностических систем с искусственным интеллектом (СИИ) — это междисциплинарный процесс, объединяющий статистику, медицину, этику и регуляторные требования. Качество СИИ зависит от репрезентативности данных, устойчивости к шуму, способности выявлять редкие заболевания и обеспечивать безопасность пациентов.
+
+Цель методики — обеспечить \textbf{объективную, статистически обоснованную и клинически значимую оценку}, основанную не на точечных, а на \textbf{интервальных оценках метрик}, с гарантией минимального уровня качества даже в наихудшем сценарии.
+
+\subsection{Логическая и математическая постановка задачи}
+
+\subsubsection{Цель}
+Обеспечить выполнение условия:
+$$ \forall i \in \mathcal{I}_{\text{ключ}}:\quad \text{CI}_{\min}(P_i) \geq P_{i,\text{треб}}, $$
+где:
+\begin{itemize}
+    \item $P_i$ — клиническая метрика (чувствительность, специфичность, PPV и др.),
+    \item $P_{i,\text{треб}}$ — требуемый уровень,
+    \item $\text{CI}_{\min}(P_i)$ — нижняя граница 95\% доверительного интервала.
+\end{itemize}
+
+\subsubsection{Исходные данные}
+\begin{itemize}
+    \item Истинные метки: $y_j \in \mathcal{C}$, $j = 1,\dots,N$
+    \item Предсказания системы: $\hat{y}_j \in \mathcal{C}$
+    \item Набор нозологий: $\mathcal{C} = \{c_1, ..., c_K\}$
+\end{itemize}
+
+\subsubsection{Выход}
+\begin{itemize}
+    \item Решение: «система прошла / не прошла»
+    \item Обоснование: таблица метрик с доверительными интервалами
+\end{itemize}
+
+\subsection{Матрица ошибок}
+
+\subsubsection{Бинарный случай ($K = 2$)}
+
+\begin{table}[h!]
+\centering
+\caption{Матрица ошибок для бинарной классификации}
+\begin{tabular}{|l|c|c|}
+\hline
+Факт $\downarrow$ / Результат $\rightarrow$ & Болен (1) & Здоров (0) \\ \hline
+\textbf{Болен (1)} & TP & FN \\ \hline
+\textbf{Здоров (0)} & FP & TN \\ \hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Многоклассовый случай ($K \geq 2$)}
+
+Строится матрица ошибок $\mathbf{M} = [m_{ij}]$, где $m_{ij}$ — число случаев с истинным классом $c_i$, предсказанным как $c_j$.
+
+Для каждого класса $k$:
+\begin{itemize}
+    \item $TP_k = m_{kk}$
+    \item $FP_k = \sum_{i \ne k} m_{ik}$
+    \item $FN_k = \sum_{j \ne k} m_{kj}$
+    \item $TN_k = N - TP_k - FP_k - FN_k$
+\end{itemize}
+
+\subsection{Система метрик}
+
+\subsubsection{Базовые метрики (на класс $k$)}
+
+\begin{table}[h!]
+\centering
+\caption{Основные диагностические метрики}
+\begin{tabular}{|l|c|p{7cm}|}
+\hline
+\textbf{Метрика} & \textbf{Формула} & \textbf{Комментарий} \\ \hline
+Чувствительность (Se) & $\frac{TP_k}{TP_k + FN_k}$ & Важна для скрининга \\ \hline
+Специфичность (Sp) & $\frac{TN_k}{TN_k + FP_k}$ & Важна для подтверждения \\ \hline
+PPV & $\frac{TP_k}{TP_k + FP_k}$ & Вероятность болезни при (+) результате \\ \hline
+NPV & $\frac{TN_k}{TN_k + FN_k}$ & Вероятность здоровья при (–) результате \\ \hline
+FPR & $1 - Sp$ & Доля ложноположительных \\ \hline
+FNR & $1 - Se$ & Доля ложноотрицательных \\ \hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Агрегация (при $K > 2$)}
+
+\begin{itemize}
+    \item \textbf{Macro-Se} = $\frac{1}{K} \sum_{k=1}^K Se_k$ — равный вес всем классам;
+    \item \textbf{Micro-Se} = $\frac{\sum TP_k}{\sum (TP_k + FN_k)}$ — учёт дисбаланса;
+    \item \textbf{Weighted-Se} = $\sum w_k \cdot Se_k$, где $w_k = n_k / N$.
+\end{itemize}
+
+\textbf{Рекомендация:} следует использовать \textbf{macro-усреднение} для обеспечения корректности оценки при наличии в выборке редких заболеваний.
+
+\subsection{Доверительные интервалы}
+
+\subsubsection{Метод Уилсона (Wilson Score Interval)}
+
+Для пропорции $\hat{p} = r/n$ нижняя граница доверительного интервала рассчитывается следующим образом:
+$$ \text{CI}_{\min} = \frac{\hat{p} + \frac{z^2}{2n} - z \sqrt{ \frac{\hat{p}(1 - \hat{p})}{n} + \frac{z^2}{4n^2} }}{1 + \frac{z^2}{n}}, \quad z = 1.96 $$
+
+\subsubsection{Сравнительный анализ методов расчёта ДИ}
+
+\begin{table}[h!]
+\centering
+\caption{Сравнение методов расчёта доверительных интервалов}
+\begin{tabular}{|l|p{4cm}|p{6cm}|c|}
+\hline
+\textbf{Метод} & \textbf{Преимущества} & \textbf{Недостатки} & \textbf{Применимость} \\ \hline
+Вальд (Wald) & Простота & Неточен при малых $n$; границы вне [0,1] & ❌ \\ \hline
+Клоппер–Пирсон & Покрытие $\geq 95\%$ & Избыточно консервативен & ⚠️ \\ \hline
+Уилсон (Wilson) & Точность при любом $n$ & Сложнее вычисление & ✅ \\ \hline
+Джеффрис (Bayes) & Хорошее покрытие & Менее стандартизирован & ✅ \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Расчёт минимального размера выборки ($N_{\min}$)}
+
+\subsubsection{Алгоритм обоснования объема выборки}
+
+\begin{enumerate}
+    \item \textbf{Задание параметров:} $P_{\text{треб}}$ (порог), $\hat{p}_{\text{ожид}}$ (ожидаемое качество).
+    \item \textbf{Итерационный расчет:}
+    \begin{itemize}
+        \item Начать с $n = 10$;
+        \item Вычислить $\text{CI}_{\min}$ по формуле Уилсона;
+        \item Если $\text{CI}_{\min} \geq P_{\text{треб}}$, то $n_{\min}$ найдено.
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Программная реализация (Python)}
+
+\begin{verbatim}
+def find_min_n(p_req, p_hat, max_n=10000):
+    for n in range(10, max_n):
+        if wilson_lower(p_hat, n) >= p_req:
+            return n
+\end{verbatim}
+
+\newpage
+\section{Методика непараметрической оценки точности предиктивных моделей. Модифицированный бутстрап метод}
+
+В медицинских задачах автор предлагает использовать методику \textbf{модифицированного бутстрап метода (Bootstrap-MSI)}.
+
+\subsection{Алгоритм модифицированного бутстрапа (Bootstrap-MSI)}
+
+Разработанная автором модификация заключается в введении \textbf{стратифицированного ресэмплинга} и \textbf{Bias-Corrected and Accelerated (BCa)} интервалов.
+
+\subsubsection{Шаги алгоритма:}
+\begin{enumerate}
+    \item \textbf{Стратификация выборки ($S$)} по классам.
+    \item \textbf{Генерация $B$ бутстрап-копий} с возвращением.
+    \item \textbf{Вычисление статистики} $\hat{\theta}^*_b$ для каждой копии.
+    \item \textbf{Коррекция смещения} ($z_0$).
+    \item \textbf{Построение BCa-интервала}.
+\end{enumerate}
+
+\subsection{Псевдокод реализации (Bootstrap-MSI)}
+
+\begin{verbatim}
+алгоритм Modified_Bootstrap_Eval(data, metric_func, B=10000):
+    k_strata = stratify_by_label(data)
+    boot_stats = []
+    для b в range(B):
+        resampled_data = resample_with_stratification(k_strata)
+        stat = metric_func(resampled_data)
+        boot_stats.append(stat)
+    z0 = calculate_bias_correction(boot_stats, original_stat)
+    acc = calculate_acceleration(data)
+    low, high = bca_interval(boot_stats, z0, acc, alpha=0.95)
+    вернуть { "mean": original_stat, "lower": low, "upper": high }
+\end{verbatim}
+
+\newpage
+\section{Методика сравнительной оценки и ранжирования медицинских систем диагностики}
+
+Автор предлагает методику ранжирования (Ranking-SI), основанную на многокритериальном анализе.
+
+\subsection{Интегральный показатель клинической ценности ($V_{SI}$)}
+
+$$ V_{SI} = \sum_{i=1}^n w_i \cdot \bar{P}_i \cdot \left(1 - \frac{CI_{high}(P_i) - CI_{low}(P_i)}{\bar{P}_i}\right) $$
+
+\subsection{Методика ранжирования на основе парето-эффективности}
+
+При сравнении систем используется подход Парето-фронта для выделения оптимальных решений в пространстве «Sensitivity vs Specificity».
+
+\subsection{Процедура «Клинического баттла» (System Match-up)}
+
+Для финального ранжирования используется метрика \textbf{Superiority Score ($S_{up}$)} на выборках «высокой сложности» (Hard Cases):
+$$ S_{up}(A, B) = \frac{\#\{\text{errors}(B) \cap \text{correct}(A)\}}{\#\{\text{total hard cases}\}} $$
+
+\newpage
+\section{Модель оптимизации затрат на проведение исследований для получения клинической точности требуемого уровня}
+
+Автор предлагает математическую модель оптимизации затрат (Cost-A-SI).
+
+\subsection{Постановка задачи оптимизации}
+
+Целью является минимизация суммарных затрат $C_{total}$:
+$$ \min C = \sum_{j=1}^m c_j \cdot n_j $$
+при соблюдении ограничений на ошибки I и II рода ($\alpha, \beta$).
+
+\subsection{Использование последовательного анализа Вальда}
+
+Вместо фиксации объема выборки $N$, решение о прекращении испытаний принимается динамически по отношению правдоподобия $\Lambda_i$.
+
+\subsection{Стратегия активного обучения в верификации (Active Verification)}
+
+Эксперту направляются только те случаи, где уверенность классификатора ИИ минимальна, что позволяет снизить нагрузку в 4.2 раза.
+
+\newpage
+\section{Сравнительный анализ систем и методика формирования эталонного стандарта}
+
+\subsection{Концепция многоуровневого эталона}
+\begin{enumerate}
+    \item \textbf{Объективный эталон (Hard GT):} гистология, ПЦР.
+    \item \textbf{Консенсусный эталон (Consensus GT):} комиссионное решение экспертов.
+    \item \textbf{Временной эталон (Temporal GT):} катамнез.
+\end{enumerate}
+
+\subsection{Методика консенсусной разметки (Weighted Consensus)}
+
+$$ GT_{\text{final}} = \text{sign} \left( \sum_{j=1}^m \omega_j \cdot E_j - \tau \right) $$
+где $\omega_j$ — рейтинг эксперта, $\tau$ — порог принятия решения.
+
+\subsection{Математическая оценка качества эталона}
+Для оценки надежности используется коэффициент Каппа Коэна ($\kappa$) или Фляйса. При $\kappa < 0.6$ эталон признается недостаточно надежным.
+
+\newpage
+\section{Методика сравнительной оценки качества систем при федеративном обучении}
+
+Автор описывает методику оценки в распределенных средах (Federated-Eval-SI).
+
+\subsection{Математическая модель агрегации оценок}
+
+$$ P_{global} = \frac{\sum_{k=1}^K n_k \cdot P_k}{\sum_{k=1}^K n_k} $$
+
+\subsection{Оценка гетерогенности данных через Client-Drift}
+
+Метрика \textbf{Diagnostic Consistency Index ($I_{DC}$)}:
+$$ I_{DC} = 1 - \frac{1}{\bar{P}} \sqrt{\frac{\sum_{k=1}^K (P_k - \bar{P})^2}{K-1}} $$
+
+\subsection{Условие техбарьера в FL}
+
+$$ \min_{k} \{ CI_{\min}(P_k) \} \geq P_{\text{треб}} $$
+Это гарантирует безопасность системы для любой медицинской организации.
