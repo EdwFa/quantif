@@ -61,10 +61,49 @@
     "bca_replicates": 999
   },
   "design_note": "The latent signal is 2.2, chosen before the confirmatory run. At signal 1.4 the Bayes selective risk at the prespecified 80th-percentile abstention is about 0.25, above the demonstration threshold 0.20, so a leak-free score would be rejected at every sample size. Signal 2.2 puts that risk near 0.16. Temperature scenarios remain paired on the same latent sample, and the calibration slope target remains 1/lambda.",
+  "screening_passport": {
+    "status": "demonstration run, separate from the eight-scenario confirmatory cycle",
+    "seed": 20260930,
+    "intercept": -4.65,
+    "n_cal": 4000,
+    "n_test": 12000,
+    "centers": [6000, 6000],
+    "target_sensitivity": 0.90,
+    "prevalence": "about 0.05 at intercept -4.65 and signal 2.2; fixed before the run",
+    "operating_point": "largest t on D_cal such that empirical sensitivity is at least 0.90; if none, the aggregate protocol is inconclusive",
+    "hard_call": "refer if p_hat >= t, otherwise do not refer",
+    "automatic_closure": "do not refer and u <= tau; tau is the 80th percentile of u on D_cal",
+    "aggregate_outside_delta_u": {
+      "sensitivity_wilson_lower_min": 0.80,
+      "npv_wilson_lower_min": 0.95
+    },
+    "delta_u": {
+      "slope_range": [0.75, 1.25],
+      "auc_false_negative_lower_min": 0.60,
+      "closure_risk_upper_max": 0.05,
+      "per_center_coverage_lower_min": 0.85
+    },
+    "min_false_negatives": 30,
+    "systems": ["calibrated", "overconfident", "random_score"],
+    "note": "Closure risk 0.05 matches 1 - 0.95. Thresholds are demonstration parameters. Pooled positive-class coverage is reported and is not an acceptance component: at low prevalence the pooled quantile is carried by the healthy majority, and a positive-class quantile at the same 0.90 level repeats the sensitivity threshold. The three systems share one latent sample."
+  },
   "joint_power": {
     "n_test_grid": [600, 1200, 2400, 4800],
     "n_replications": 200,
     "n_cal": 500,
     "target_pass_probability": 0.8
+  },
+  "supplement": {
+    "n_replications": 200,
+    "bca_replicates": 199,
+    "auc_bootstrap_replicates": 199,
+    "quality_accuracy_min": 0.75,
+    "intercept_range": [-0.25, 0.25],
+    "logit_shift": 1.0,
+    "center_counts": [2, 5, 10],
+    "signal_low": 1.4,
+    "signal_n_test": [600, 2400],
+    "seed_offset": 17000003,
+    "note": "Sensitivity checks. They do not replace the locked confirmatory cycle of eight scenarios."
   }
 }

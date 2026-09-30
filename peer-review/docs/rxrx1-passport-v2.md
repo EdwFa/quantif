@@ -94,23 +94,17 @@ Until these fields are populated, `READY_LOCKED=0` and every global decision is 
 
 ## 4. Score and sets
 
-For softmax probability \(p_k(x)\),
-\[
-A(x,y)=1-p_y(x).
-\]
+For softmax probability $p_k(x)$,
+$$A(x,y)=1-p_y(x).$$
 
-For threshold \(q\),
-\[
-C_q(x)=\{k:1-p_k(x)\le q\}.
-\]
+For threshold $q$,
+$$C_q(x)=\{k:1-p_k(x)\le q\}.$$
 
-For well \(i\) in experiment \(d\),
-\[
-R_{di}=\max_{j\in\{1,2\}}A(X_{dij},Y_{dij}).
-\]
+For well $i$ in experiment $d$,
+$$R_{di}=\max_{j\in\{1,2\}}A(X_{dij},Y_{dij}).$$
 
 The primary threshold is
-\[
+$$
 \widehat q_{0.10}
 =Q_{0.90}\!\left[
 \frac1{11}\delta_{+\infty}
@@ -118,7 +112,7 @@ The primary threshold is
 \sum_{d=1}^{10}\sum_{i=1}^{N_d}
 \frac1{11N_d}\delta_{R_{di}}
 \right].
-\]
+$$
 
 Boundary labels are included. Ties are not jittered. Experiment and well weights are equal at their respective levels.
 
@@ -130,7 +124,7 @@ Boundary labels are included. Ties are not jittered. Experiment and well weights
 | `READY_SPLIT` | Experiment assignments exactly match the data manifest |
 | `READY_MODEL` | All model-manifest fields are present and hashes verify |
 | `READY_CLASS_ORDER` | Probability columns map bijectively to `sirna_id` 0–1138 |
-| `READY_PROBABILITIES` | Every analyzed site has 1,139 finite probabilities summing to one within \(10^{-6}\) |
+| `READY_PROBABILITIES` | Every analyzed site has 1,139 finite probabilities summing to one within $10^{-6}$ |
 | `READY_SAMPLE_STRUCTURE` | Every analyzed `well_id` has exactly sites 1 and 2 |
 | `READY_LABELS` | Both reference labels are present and equal within each well |
 | `READY_DENOMINATORS` | Every required test domain has at least 1,000 wells |
@@ -140,11 +134,11 @@ Any failure produces `inconclusive` with the corresponding reason code and prese
 
 ## 6. Mandatory requirement 1: simultaneous well coverage
 
-\[
+$$
 \theta_{\mathrm{well}}
 =
 \Pr\{Y_{i1}\in C(X_{i1}),Y_{i2}\in C(X_{i2})\}.
-\]
+$$
 
 ```yaml
 id: RXRX1_WELL_SIMULTANEOUS_COVERAGE
@@ -163,13 +157,13 @@ The meta-marginal DA-SCP theorem is reported separately from empirical frozen-te
 
 ## 7. Mandatory requirement 2: path-weighted site coverage
 
-\[
+$$
 \theta_{\mathrm{site}}
 =
 \mathbb E_d\mathbb E_{i\mid d}
 \left[\frac12\sum_{j=1}^2
 \mathbf1\{Y_{dij}\in C(X_{dij})\}\right].
-\]
+$$
 
 ```yaml
 id: RXRX1_PATH_SITE_COVERAGE
@@ -193,10 +187,8 @@ The prespecified primary empirical family contains 16 local tests:
 - eight experiment-specific simultaneous-well coverage tests;
 - eight experiment-specific path-site coverage tests.
 
-Bonferroni allocates \(0.05/16=0.003125\) to each one-sided local bound. Thus each local lower bound has confidence level
-\[
-1-0.003125=0.996875.
-\]
+Bonferroni allocates $0.05/16=0.003125$ to each one-sided local bound. Thus each local lower bound has confidence level
+$$1-0.003125=0.996875.$$
 
 Unadjusted 95% intervals are descriptive. Holm-adjusted statuses are a sensitivity analysis and do not replace the primary decision.
 
@@ -249,19 +241,17 @@ The following do not drive the global decision in version 2.0:
 
 ### Multiclass Brier score
 
-\[
+$$
 B_{dij}=\sum_{k=1}^{1139}
 \left(p_k(X_{dij})-\mathbf1\{Y_{dij}=k\}\right)^2.
-\]
+$$
 
 Report equal-experiment/equal-well/equal-site and pooled-site versions. Do not apply the binary passport threshold of 0.15.
 
 ### Error detection
 
 Define
-\[
-u(x)=1-\max_kp_k(x)
-\]
+$$u(x)=1-\max_kp_k(x)$$
 and error as an incorrect top-1 prediction. Report AUROC, AUPRC, error prevalence, and well-cluster bootstrap intervals. No acceptance threshold is assigned.
 
 ### Operational route

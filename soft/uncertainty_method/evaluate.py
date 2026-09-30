@@ -17,6 +17,7 @@ from uncertainty_method.intervals import (
     average_precision,
     bc_bootstrap_auc,
     bca_mean,
+    calibration_intercept,
     calibration_slope,
     conformal_quantile,
     wilson_interval,
@@ -69,9 +70,11 @@ def evaluate_dataset(data: dict, protocol: dict, rng: np.random.Generator, ready
     n_neg = n - n_pos
     if min(n_pos, n_neg) < min_class:
         slope = slope_lo = slope_hi = math.nan
+        intercept = intercept_lo = intercept_hi = math.nan
         slope_status, slope_reason = "inconclusive", "insufficient_class_count"
     else:
         slope, slope_lo, slope_hi = calibration_slope(y, p_hat, float(protocol["probability_clip"]))
+        intercept, intercept_lo, intercept_hi = calibration_intercept(y, p_hat, float(protocol["probability_clip"]))
         if _finite_pair(slope_lo, slope_hi):
             slope_status = accept_range(slope_lo, slope_hi, thresholds["slope_low"], thresholds["slope_high"])
             slope_reason = ""
@@ -155,8 +158,12 @@ def evaluate_dataset(data: dict, protocol: dict, rng: np.random.Generator, ready
     violation = conformal_status == "fail" and decision != "fail"
     return {
         "accuracy": float(np.mean(y_hat == y)),
+        "accuracy_successes": int(np.sum(y_hat == y)),
+        "n": n,
         "brier": brier,
         "slope": slope,
+        "intercept": intercept,
+        "intercept_ci": (intercept_lo, intercept_hi),
         "auc_error": auc,
         "average_precision": ap,
         "selective_coverage": coverage,

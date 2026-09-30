@@ -104,6 +104,16 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(math.isfinite(slope))
         self.assertAlmostEqual(slope, 1.0 / 3.0, delta=0.05)
 
+    def test_intercept_target_is_negative_logit_shift(self):
+        from uncertainty_method.intervals import calibration_intercept, calibration_slope
+
+        rng = np.random.default_rng(9)
+        y, p_hat, _ = sample_binary(rng, 12000, 2.2, 0.0, 1.0, 1e-12, logit_shift=1.0)
+        intercept, _, _ = calibration_intercept(y, p_hat)
+        slope, _, _ = calibration_slope(y, p_hat)
+        self.assertAlmostEqual(slope, 1.0, delta=0.08)
+        self.assertAlmostEqual(intercept, -1.0, delta=0.08)
+
 
 if __name__ == "__main__":
     unittest.main()

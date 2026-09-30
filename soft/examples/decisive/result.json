@@ -1,0 +1,192 @@
+{
+  "design": {
+    "purpose": "Данные, при которых корректная квантификация получает «соответствует», а испорченная — «не соответствует».",
+    "signal": 2.2,
+    "n_cal": 500,
+    "n_test": 2400,
+    "centers": [
+      1200,
+      1200
+    ],
+    "selective_percentile": 80,
+    "seed": 20260925,
+    "why": "При 600 пациентах и центрах по 300 нижняя граница Уилсона для покрытия около 0,90 чаще пересекает порог 0,85, а верхняя граница селективного риска около 0,16 чаще пересекает 0,20. Итог остаётся «неопределённо» даже у корректной системы. Два центра по 1200 закрывают эти интервалы."
+  },
+  "runs": [
+    {
+      "scenario": "calibrated",
+      "label": "корректная",
+      "decision": "pass",
+      "reasons": [],
+      "n_test": 2400,
+      "n_cal": 500,
+      "centers": [
+        1200,
+        1200
+      ],
+      "accuracy": 0.7916666666666666,
+      "components": [
+        {
+          "name": "brier",
+          "estimate": 0.1412,
+          "ci_low": 0.1337,
+          "ci_high": 0.149,
+          "status": "pass"
+        },
+        {
+          "name": "slope",
+          "estimate": 1.0175,
+          "ci_low": 0.9356,
+          "ci_high": 1.0994,
+          "status": "pass"
+        },
+        {
+          "name": "auc_error",
+          "estimate": 0.7692,
+          "ci_low": 0.7465,
+          "ci_high": 0.7886,
+          "status": "pass"
+        },
+        {
+          "name": "selective_coverage",
+          "estimate": 0.8121,
+          "ci_low": 0.796,
+          "ci_high": 0.8272,
+          "status": "pass"
+        },
+        {
+          "name": "selective_risk",
+          "estimate": 0.156,
+          "ci_low": 0.1405,
+          "ci_high": 0.1728,
+          "status": "pass"
+        },
+        {
+          "name": "conformal",
+          "estimate": 0.9025,
+          "ci_low": null,
+          "ci_high": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "scenario": "overconfident",
+      "label": "переуверенная",
+      "decision": "fail",
+      "reasons": [
+        "fail:slope"
+      ],
+      "n_test": 2400,
+      "n_cal": 500,
+      "centers": [
+        1200,
+        1200
+      ],
+      "accuracy": 0.7725,
+      "components": [
+        {
+          "name": "brier",
+          "estimate": 0.1795,
+          "ci_low": 0.1673,
+          "ci_high": 0.192,
+          "status": "pass"
+        },
+        {
+          "name": "slope",
+          "estimate": 0.3072,
+          "ci_low": 0.2821,
+          "ci_high": 0.3324,
+          "status": "fail"
+        },
+        {
+          "name": "auc_error",
+          "estimate": 0.7491,
+          "ci_low": 0.7281,
+          "ci_high": 0.7698,
+          "status": "pass"
+        },
+        {
+          "name": "selective_coverage",
+          "estimate": 0.8008,
+          "ci_low": 0.7844,
+          "ci_high": 0.8163,
+          "status": "pass"
+        },
+        {
+          "name": "selective_risk",
+          "estimate": 0.1701,
+          "ci_low": 0.154,
+          "ci_high": 0.1876,
+          "status": "pass"
+        },
+        {
+          "name": "conformal",
+          "estimate": 0.8754,
+          "ci_low": null,
+          "ci_high": null,
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "scenario": "random_score",
+      "label": "случайный показатель",
+      "decision": "fail",
+      "reasons": [
+        "fail:auc_error"
+      ],
+      "n_test": 2400,
+      "n_cal": 500,
+      "centers": [
+        1200,
+        1200
+      ],
+      "accuracy": 0.7891666666666667,
+      "components": [
+        {
+          "name": "brier",
+          "estimate": 0.1485,
+          "ci_low": 0.1404,
+          "ci_high": 0.1567,
+          "status": "pass"
+        },
+        {
+          "name": "slope",
+          "estimate": 0.9449,
+          "ci_low": 0.8688,
+          "ci_high": 1.0209,
+          "status": "pass"
+        },
+        {
+          "name": "auc_error",
+          "estimate": 0.4862,
+          "ci_low": 0.4559,
+          "ci_high": 0.5126,
+          "status": "fail"
+        },
+        {
+          "name": "selective_coverage",
+          "estimate": 0.8313,
+          "ci_low": 0.8157,
+          "ci_high": 0.8457,
+          "status": "pass"
+        },
+        {
+          "name": "selective_risk",
+          "estimate": 0.217,
+          "ci_low": 0.1995,
+          "ci_high": 0.2357,
+          "status": "inconclusive"
+        },
+        {
+          "name": "conformal",
+          "estimate": 0.905,
+          "ci_low": null,
+          "ci_high": null,
+          "status": "pass"
+        }
+      ]
+    }
+  ]
+}

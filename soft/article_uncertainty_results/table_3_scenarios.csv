@@ -1,8 +1,9 @@
-scenario,probability_scale,uncertainty,n_test,prevalence_shift,center_shift
-calibrated_informative,1.0,informative,600,0.0,False
-overconfident_informative,3.0,informative,600,0.0,False
-underconfident_informative,0.45,informative,600,0.0,False
-calibrated_random_uncertainty,1.0,random,600,0.0,False
-rare_positive_class,1.0,informative,300,-2.7,False
-center_shift,1.0,informative,600,0.0,True
-small_sample,1.0,informative,80,0.0,False
+scenario,lambda,uncertainty,n_test,prevalence_intercept,centers
+calibrated,1.0,informative,600,0.0,300/300
+overconfident,3.0,informative,600,0.0,300/300
+underconfident,0.45,informative,600,0.0,300/300
+random_score,1.0,random,600,0.0,300/300
+rare_class,1.0,informative,300,-2.7,300
+center_shift,1.0,informative,600,0.0,"480/120, B signal 0.15"
+center_shift_moderate,1.0,informative,600,0.0,"480/120, B signal 0.70"
+small_sample,1.0,informative,80,0.0,40/40

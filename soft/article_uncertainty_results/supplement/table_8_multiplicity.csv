@@ -1,0 +1,4 @@
+n_centers,n_test,n_replications,conformal_fail,conformal_inconclusive,delta_fail,delta_inconclusive,delta_pass
+2,600,200,0.0,0.54,0.005,0.835,0.16
+5,600,200,0.0,0.96,0.0,0.995,0.005
+10,600,200,0.01,0.99,0.01,0.99,0.0

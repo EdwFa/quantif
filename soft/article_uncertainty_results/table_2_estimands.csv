@@ -1,5 +1,7 @@
 estimand,direction,acceptance,interval,unit
-Brier score,lower,upper CI <= 0.20,BCa; mean CI in mass simulation,patient
-Error AUROC,higher,lower CI >= 0.60,BCa; Hanley-McNeil in mass simulation,patient
-Selective risk at calibrated threshold,lower,upper Wilson CI <= 0.20,Wilson,patient
-Center conformal coverage,higher,lower Wilson CI >= 0.85,Wilson,patient within center
+Brier score,lower,upper CI <= 0.20,"BCa of mean squared error, 999 replicates",patient
+Calibration slope,range,"CI inside [0.75, 1.25]","Wald, y on logit(p_hat)",patient
+Error AUROC,higher,lower CI >= 0.60,"bias-corrected bootstrap, acceleration 0",patient
+Selective coverage,higher,lower Wilson CI >= 0.75,"Wilson, all test patients",patient
+Selective risk,lower,upper Wilson CI <= 0.20,"Wilson, accepted patients",accepted patient
+Center conformal coverage,higher,lower Wilson CI >= 0.85,Wilson within center,patient within center

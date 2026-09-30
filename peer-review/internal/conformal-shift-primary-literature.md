@@ -20,12 +20,12 @@ cursor:
 
 **Библиография.** Ryan J. Tibshirani, Rina Foygel Barber, Emmanuel J. Candès, Aaditya Ramdas. “Conformal Prediction Under Covariate Shift.” *Advances in Neural Information Processing Systems 32* (NeurIPS 2019), 2530–2540. [Официальная страница NeurIPS/PDF](https://proceedings.neurips.cc/paper/2019/hash/8fb21ee7a2207526da55a679f0332de2-Abstract.html); [arXiv:1904.06019](https://arxiv.org/abs/1904.06019). У конференционной статьи отдельный publisher DOI не указан; `10.48550/arXiv.1904.06019` — DOI репозитория arXiv, а не DOI proceedings.
 
-- **Target unit:** один новый объект \((X_{n+1},Y_{n+1})\); в демонстрации — одна строка Airfoil, регрессионный интервал.
-- **Known/new domain:** целевое распределение может отличаться от source, но должно быть связано с ним известным \(w(x)=d\widetilde P_X/dP_X\); practically авторы оценивают \(w\) по немаркированным target covariates. Это новый target population, но не неизвестный без доступа к его выборке.
-- **Guarantee:** конечновыборочное marginal coverage \(P\{Y_{n+1}\in C(X_{n+1})\}\ge 1-\alpha\), если (i) \(P_{Y|X}\) одинаково, (ii) target абсолютно непрерывен относительно source, (iii) likelihood ratio точен. Для **оценённых** весов статья показывает эмпирический результат, но Corollary 1 не даёт той же точной гарантии.
+- **Target unit:** один новый объект $(X_{n+1},Y_{n+1})$; в демонстрации — одна строка Airfoil, регрессионный интервал.
+- **Known/new domain:** целевое распределение может отличаться от source, но должно быть связано с ним известным $w(x)=d\widetilde P_X/dP_X$; practically авторы оценивают $w$ по немаркированным target covariates. Это новый target population, но не неизвестный без доступа к его выборке.
+- **Guarantee:** конечновыборочное marginal coverage $P\{Y_{n+1}\in C(X_{n+1})\}\ge 1-\alpha$, если (i) $P_{Y|X}$ одинаково, (ii) target абсолютно непрерывен относительно source, (iii) likelihood ratio точен. Для **оценённых** весов статья показывает эмпирический результат, но Corollary 1 не даёт той же точной гарантии.
 - **Sample → calls:** нет; наблюдения считаются независимыми объектами. Иерархии «образец → несколько вызовов» нет.
 - **Unequal group sizes:** нет доменного meta-estimand и нет коррекции информативного размера кластера. Importance weighting меняет целевую популяцию объектов, но не решает кластерное взвешивание.
-- **Locked pipeline:** split-вариант условно фиксирует обученную модель; target covariates и конкретный \(x\) меняют weighted quantile. То есть labels target не используются, но порог не полностью locked до поступления target batch/query.
+- **Locked pipeline:** split-вариант условно фиксирует обученную модель; target covariates и конкретный $x$ меняют weighted quantile. То есть labels target не используются, но порог не полностью locked до поступления target batch/query.
 - **Ограничения:** чистый covariate shift, overlap, точность density-ratio estimation и marginal, а не domain-conditional, coverage. При больших весах эффективный размер выборки падает; метод может вернуть неинформативный бесконечный интервал.
 
 ### 2. Yilmaz & Heckel (2022/2023): test-time recalibration на невидимом домене
@@ -34,7 +34,7 @@ cursor:
 
 - **Target unit:** одно изображение и его multiclass label; prediction set TPS/APS/RAPS. Coverage усредняется по объектам target distribution.
 - **Known/new domain:** classifier и source calibration фиксированы; новый target domain не размечен, но немаркированный target batch доступен при test time. Эксперименты: ImageNetV2, ImageNet-Sketch, ImageNet-R, BREEDS и DomainNet.
-- **Guarantee:** общей distribution-free гарантии нет — авторы прямо называют задачу по unlabeled target data ill-posed. Доказана асимптотическая сходимость к \(1-\alpha\) с high probability только для специальной бинарной logistic-regression модели с invariant и spuriously correlated признаками. Результаты на natural shifts эмпирические.
+- **Guarantee:** общей distribution-free гарантии нет — авторы прямо называют задачу по unlabeled target data ill-posed. Доказана асимптотическая сходимость к $1-\alpha$ с high probability только для специальной бинарной logistic-regression модели с invariant и spuriously correlated признаками. Результаты на natural shifts эмпирические.
 - **Sample → calls:** нет; изображения — независимые target units.
 - **Unequal group sizes:** BREEDS моделирует смену смеси субпопуляций, но метод не задаёт равный вес группам и не учитывает clusters/calls. QTC работает с распределением confidence по всему target batch.
 - **Locked pipeline:** base classifier и score locked, но conformal threshold **переоценивается** для каждого target batch по его немаркированным данным. Это test-time adaptation, не полностью locked protocol.
@@ -46,10 +46,10 @@ cursor:
 
 - **Target unit:** одна спроектированная protein sequence и её real-valued fitness; interval/set относится к fitness конкретной последовательности, marginal probability берётся также по случайности training data и design algorithm.
 - **Known/new domain:** test sequence distribution является новым и **зависит от training data/model**. Оно процедурно известно через заранее заданный design algorithm; рассматриваются fluorescence landscapes и AAV capsid packaging.
-- **Guarantee:** конечновыборочное marginal coverage \(\ge 1-\alpha\) для одного designed test point при feedback covariate shift, для любого regression model/design mapping, если \(P_{Y|X}\) неизменно, design mapping permutation-invariant и induced target distribution абсолютно непрерывно относительно source. Randomized version даёт exact marginal coverage. Это не conditional-on-sequence и не simultaneous guarantee для партии designs.
+- **Guarantee:** конечновыборочное marginal coverage $\ge 1-\alpha$ для одного designed test point при feedback covariate shift, для любого regression model/design mapping, если $P_{Y|X}$ неизменно, design mapping permutation-invariant и induced target distribution абсолютно непрерывно относительно source. Randomized version даёт exact marginal coverage. Это не conditional-on-sequence и не simultaneous guarantee для партии designs.
 - **Sample → calls:** нет иерархии «биообразец → calls». Каждая sequence — unit; несколько design draws не превращаются в cluster-aware joint guarantee.
 - **Unequal group sizes:** нет sample-weighting или equal-domain meta-average. Размеры training sets варьируются между сценариями, но это не метод коррекции cluster size.
-- **Locked pipeline:** для теоремы design algorithm и его induced distribution должны быть заданы как mapping; split-вариант фиксирует модель до calibration. В experiments hyperparameter \(\lambda\) сравнивается/выбирается по trade-off, поэтому статья не является confirmatory locked acceptance protocol.
+- **Locked pipeline:** для теоремы design algorithm и его induced distribution должны быть заданы как mapping; split-вариант фиксирует модель до calibration. В experiments hyperparameter $\lambda$ сравнивается/выбирается по trade-off, поэтому статья не является confirmatory locked acceptance protocol.
 - **Ограничения:** требуется вычислять/оценивать data-dependent likelihood ratios и overlap; при сильном extrapolation интервалы становятся полными/бесконечными. Нет лабораторных доменов, повторных calls, pass/fail passport или проверки нескольких обязательных доменов.
 
 ### 4. Olsson et al. (2022): prostate pathology, внешние scanner/lab и atypical tissue
@@ -84,7 +84,7 @@ cursor:
 - **Known/new domain:** source model переносится в другую hospital; target labels не нужны для построения sets, но доступны немаркированные covariates target hospital для density-ratio estimator. В eICU рассмотрены 16/7/15 hospitals в зависимости от task.
 - **Guarantee:** используется theorem WCP при чистом covariate shift, exact density ratio и overlap. В реальном pipeline ratio оценён random forest/classifier; точная guarantee на estimated weights не доказана. Эмпирически weighted procedure всё ещё не достигает 90% в 5%, 27% и 10% hospital-pair evaluations по трём задачам.
 - **Sample → calls:** cohort ограничен уникальными пациентами/одной admission, поэтому repeated-admission clusters устранены. В multilabel task восемь phenotype outputs на пациента зависимы; основной текст не устанавливает simultaneous patient-level guarantee для всей восьмёрки.
-- **Unequal group sizes:** hospitals отобраны по разным minimum \(n\), но procedure patient-weighted внутри каждой пары; equal-hospital meta-marginal target и коррекция размера домена отсутствуют.
+- **Unequal group sizes:** hospitals отобраны по разным minimum $n$, но procedure patient-weighted внутри каждой пары; equal-hospital meta-marginal target и коррекция размера домена отсутствуют.
 - **Locked pipeline:** source model фиксирован, но weighted threshold зависит от немаркированной target hospital sample. Для исследования сделано 100 случайных train/calibration splits, то есть это не один заранее frozen deployment audit.
 - **Ограничения:** только covariate, не concept/label shift; retrospective eICU; улучшение UQ не улучшает accuracy. Phenotyping часто даёт почти полный label space; subgroup analysis описательный и не даёт group-conditional guarantee.
 

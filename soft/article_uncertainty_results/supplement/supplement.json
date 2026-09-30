@@ -1,0 +1,324 @@
+{
+  "protocol_id": "UNCERTAINTY-ARTICLE-2026-01",
+  "quality_rules": [
+    {
+      "scenario": "calibrated",
+      "n_replications": 1000,
+      "accuracy_mean": 0.7920166666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.995,
+        "fail": 0.005,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.693,
+        "fail": 0.0,
+        "inconclusive": 0.307
+      },
+      "delta_u": {
+        "pass": 0.196,
+        "fail": 0.002,
+        "inconclusive": 0.802
+      }
+    },
+    {
+      "scenario": "overconfident",
+      "n_replications": 1000,
+      "accuracy_mean": 0.7920166666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.995,
+        "fail": 0.005,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.693,
+        "fail": 0.0,
+        "inconclusive": 0.307
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 1.0,
+        "inconclusive": 0.0
+      }
+    },
+    {
+      "scenario": "underconfident",
+      "n_replications": 1000,
+      "accuracy_mean": 0.7920166666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.995,
+        "fail": 0.005,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.693,
+        "fail": 0.0,
+        "inconclusive": 0.307
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 1.0,
+        "inconclusive": 0.0
+      }
+    },
+    {
+      "scenario": "random_score",
+      "n_replications": 1000,
+      "accuracy_mean": 0.7920166666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.995,
+        "fail": 0.005,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.693,
+        "fail": 0.0,
+        "inconclusive": 0.307
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.954,
+        "inconclusive": 0.046
+      }
+    },
+    {
+      "scenario": "rare_class",
+      "n_replications": 1000,
+      "accuracy_mean": 0.8787166666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 1.0,
+        "fail": 0.0,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 1.0,
+        "fail": 0.0,
+        "inconclusive": 0.0
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.001,
+        "inconclusive": 0.999
+      }
+    },
+    {
+      "scenario": "center_shift",
+      "n_replications": 1000,
+      "accuracy_mean": 0.7389566666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.285,
+        "fail": 0.715,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.005,
+        "fail": 0.096,
+        "inconclusive": 0.899
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.997,
+        "inconclusive": 0.003
+      }
+    },
+    {
+      "scenario": "small_sample",
+      "n_replications": 1000,
+      "accuracy_mean": 0.78955,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.847,
+        "fail": 0.153,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.107,
+        "fail": 0.003,
+        "inconclusive": 0.89
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.009,
+        "inconclusive": 0.991
+      }
+    },
+    {
+      "scenario": "center_shift_moderate",
+      "n_replications": 1000,
+      "accuracy_mean": 0.7595966666666667,
+      "quality_threshold": 0.75,
+      "point": {
+        "pass": 0.728,
+        "fail": 0.272,
+        "inconclusive": 0.0
+      },
+      "interval": {
+        "pass": 0.077,
+        "fail": 0.011,
+        "inconclusive": 0.912
+      },
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.768,
+        "inconclusive": 0.232
+      }
+    }
+  ],
+  "logit_shift": {
+    "n_replications": 200,
+    "accuracy": 0.7486166666666668,
+    "slope": 0.9924751796170811,
+    "intercept": -0.9893090949990789,
+    "selective_risk": 0.1993976478798141,
+    "delta_u": {
+      "pass": 0.005,
+      "fail": 0.035,
+      "inconclusive": 0.96
+    },
+    "conformal": {
+      "pass": 0.485,
+      "fail": 0.0,
+      "inconclusive": 0.515
+    },
+    "intercept_status": {
+      "pass": 0.0,
+      "fail": 1.0,
+      "inconclusive": 0.0
+    },
+    "logit_shift": 1.0,
+    "intercept_range": [
+      -0.25,
+      0.25
+    ]
+  },
+  "multiplicity": [
+    {
+      "n_replications": 200,
+      "accuracy": 0.7909416666666667,
+      "slope": 1.0065182700074726,
+      "intercept": 0.0039963977687710005,
+      "selective_risk": 0.15069513801414833,
+      "delta_u": {
+        "pass": 0.16,
+        "fail": 0.005,
+        "inconclusive": 0.835
+      },
+      "conformal": {
+        "pass": 0.46,
+        "fail": 0.0,
+        "inconclusive": 0.54
+      },
+      "intercept_status": {
+        "pass": 0.325,
+        "fail": 0.0,
+        "inconclusive": 0.675
+      },
+      "n_centers": 2,
+      "n_test": 600
+    },
+    {
+      "n_replications": 200,
+      "accuracy": 0.7925333333333333,
+      "slope": 1.0103044868251478,
+      "intercept": 0.008502644169917197,
+      "selective_risk": 0.1506146169658491,
+      "delta_u": {
+        "pass": 0.005,
+        "fail": 0.0,
+        "inconclusive": 0.995
+      },
+      "conformal": {
+        "pass": 0.04,
+        "fail": 0.0,
+        "inconclusive": 0.96
+      },
+      "intercept_status": {
+        "pass": 0.29,
+        "fail": 0.0,
+        "inconclusive": 0.71
+      },
+      "n_centers": 5,
+      "n_test": 600
+    },
+    {
+      "n_replications": 200,
+      "accuracy": 0.791825,
+      "slope": 1.0092058022185306,
+      "intercept": 0.010289447145278937,
+      "selective_risk": 0.15112664506074563,
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.01,
+        "inconclusive": 0.99
+      },
+      "conformal": {
+        "pass": 0.0,
+        "fail": 0.01,
+        "inconclusive": 0.99
+      },
+      "intercept_status": {
+        "pass": 0.305,
+        "fail": 0.0,
+        "inconclusive": 0.695
+      },
+      "n_centers": 10,
+      "n_test": 600
+    }
+  ],
+  "signal_boundary": [
+    {
+      "n_replications": 200,
+      "accuracy": 0.727,
+      "slope": 1.0193603895023013,
+      "intercept": -0.004117389516623872,
+      "selective_risk": 0.22896789416578883,
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.34,
+        "inconclusive": 0.66
+      },
+      "conformal": {
+        "pass": 0.475,
+        "fail": 0.0,
+        "inconclusive": 0.525
+      },
+      "intercept_status": {
+        "pass": 0.505,
+        "fail": 0.0,
+        "inconclusive": 0.495
+      },
+      "signal": 1.4,
+      "n_test": 600
+    },
+    {
+      "n_replications": 200,
+      "accuracy": 0.7232979166666667,
+      "slope": 1.0012490559681355,
+      "intercept": 0.0011943686647052382,
+      "selective_risk": 0.23052910721168957,
+      "delta_u": {
+        "pass": 0.0,
+        "fail": 0.89,
+        "inconclusive": 0.11
+      },
+      "conformal": {
+        "pass": 0.965,
+        "fail": 0.0,
+        "inconclusive": 0.035
+      },
+      "intercept_status": {
+        "pass": 1.0,
+        "fail": 0.0,
+        "inconclusive": 0.0
+      },
+      "signal": 1.4,
+      "n_test": 2400
+    }
+  ]
+}

@@ -117,8 +117,8 @@ def bc_bootstrap_auc(
     return point, float(np.quantile(finite, low_level)), float(np.quantile(finite, high_level))
 
 
-def calibration_slope(y: np.ndarray, p_hat: np.ndarray, clip: float = 1e-12) -> tuple[float, float, float]:
-    """Wald interval for the slope in logit P(Y=1) = a + b logit(p_hat)."""
+def _calibration_fit(y: np.ndarray, p_hat: np.ndarray, clip: float = 1e-12):
+    """IRLS for logit P(Y=1) = a + b logit(p_hat). Returns (beta, covariance) or (None, None)."""
     y = np.asarray(y, dtype=float)
     p_hat = np.clip(np.asarray(p_hat, dtype=float), clip, 1.0 - clip)
     eta = np.log(p_hat / (1.0 - p_hat))
@@ -135,7 +135,7 @@ def calibration_slope(y: np.ndarray, p_hat: np.ndarray, clip: float = 1e-12) -> 
         try:
             beta_new = np.linalg.solve(hessian, design.T @ (weight * working))
         except np.linalg.LinAlgError:
-            return math.nan, math.nan, math.nan
+            return None, None
         if float(np.max(np.abs(beta_new - beta))) < 1e-10:
             beta = beta_new
             break
@@ -143,12 +143,31 @@ def calibration_slope(y: np.ndarray, p_hat: np.ndarray, clip: float = 1e-12) -> 
     try:
         covariance = np.linalg.inv(hessian)
     except np.linalg.LinAlgError:
-        return math.nan, math.nan, math.nan
-    slope = float(beta[1])
-    se = float(np.sqrt(max(covariance[1, 1], 0.0)))
+        return None, None
+    return beta, covariance
+
+
+def _wald(estimate: float, variance: float) -> tuple[float, float, float]:
+    se = float(np.sqrt(max(variance, 0.0)))
     if not math.isfinite(se) or se > 10.0:
-        return slope, math.nan, math.nan
-    return slope, slope - Z_95 * se, slope + Z_95 * se
+        return estimate, math.nan, math.nan
+    return estimate, estimate - Z_95 * se, estimate + Z_95 * se
+
+
+def calibration_slope(y: np.ndarray, p_hat: np.ndarray, clip: float = 1e-12) -> tuple[float, float, float]:
+    """Wald interval for the slope in logit P(Y=1) = a + b logit(p_hat)."""
+    beta, covariance = _calibration_fit(y, p_hat, clip)
+    if beta is None or covariance is None:
+        return math.nan, math.nan, math.nan
+    return _wald(float(beta[1]), float(covariance[1, 1]))
+
+
+def calibration_intercept(y: np.ndarray, p_hat: np.ndarray, clip: float = 1e-12) -> tuple[float, float, float]:
+    """Wald interval for the intercept in logit P(Y=1) = a + b logit(p_hat)."""
+    beta, covariance = _calibration_fit(y, p_hat, clip)
+    if beta is None or covariance is None:
+        return math.nan, math.nan, math.nan
+    return _wald(float(beta[0]), float(covariance[0, 0]))
 
 
 def conformal_quantile(scores: np.ndarray, alpha: float) -> float:

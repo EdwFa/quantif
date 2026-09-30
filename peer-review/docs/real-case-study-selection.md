@@ -80,7 +80,7 @@ The canonical experiment ID is the exact UTF-8 string in the official metadata w
 
 This split deliberately differs from WILDS' model-selection validation split. It is a new prespecified analysis partition and must not be described as the untouched official WILDS test.
 
-With \(D=10\) calibration domains and \(\alpha=0.10\), the DA-SCP infinity-atom constraint permits a finite threshold. The threshold can still equal the largest observed sample score and may be inefficient.
+With $D=10$ calibration domains and $\alpha=0.10$, the DA-SCP infinity-atom constraint permits a finite threshold. The threshold can still equal the largest observed sample score and may be inefficient.
 
 ## Locked classifier
 
@@ -107,20 +107,14 @@ The official downloadable embeddings contain 128 features per image, as verified
 
 ## Multiclass DA-SCP adaptation
 
-For \(K=1139\) classes and locked softmax vector \(p(x)\), use
-\[
-A(x,y)=1-p_y(x).
-\]
+For $K=1139$ classes and locked softmax vector $p(x)$, use
+$$A(x,y)=1-p_y(x).$$
 
-For threshold \(q\),
-\[
-C_q(x)=\{y\in\{1,\ldots,K\}:1-p_y(x)\le q\}.
-\]
+For threshold $q$,
+$$C_q(x)=\{y\in\{1,\ldots,K\}:1-p_y(x)\le q\}.$$
 
 The well-level score is
-\[
-R_{di}=\max_{j\in\mathrm{sites}(d,i)}A(X_{dij},Y_{dij}).
-\]
+$$R_{di}=\max_{j\in\mathrm{sites}(d,i)}A(X_{dij},Y_{dij}).$$
 
 The domain-balanced DA-SCP threshold is computed exactly as in method version 1.0. Missing one expected site does not invalidate the well automatically, but site missingness and its reason must be reported; the guarantee concerns the realized call family.
 
@@ -137,13 +131,13 @@ Mandatory for RxRx1:
 5. empty-set rate;
 6. top-1 accuracy as a descriptive comparator;
 7. sample-weighted multiclass Brier score;
-8. error-detection AUROC based on \(u(x)=1-\max_kp_k(x)\);
+8. error-detection AUROC based on $u(x)=1-\max_kp_k(x)$;
 9. required per-experiment empirical coverage with multiplicity adjustment;
 10. complete readiness and audit output.
 
 Do not carry over the binary intercept/slope requirements without a prespecified multiclass calibration model. They should be replaced by a defensible multiclass calibration analysis or marked non-mandatory in version 2.
 
-The demonstration thresholds \(0.15\) for binary Brier score and \([-0.10,0.10]\)/\([0.80,1.20]\) for binary intercept/slope do not transfer to this task.
+The demonstration thresholds $0.15$ for binary Brier score and $[-0.10,0.10]$/$[0.80,1.20]$ for binary intercept/slope do not transfer to this task.
 
 ## Comparisons
 
@@ -211,4 +205,4 @@ If full probabilities cannot be reproduced, do not approximate them from hard la
 
 ## Why Camelyon17 is the fallback, not the primary choice
 
-Camelyon17-WILDS is binary and has natural patch→slide/patient clustering, hospital metadata, and a CC0 license. However, it contains only five hospitals. A new-hospital DA-SCP analysis at \(\alpha=0.10\) cannot obtain a finite domain-balanced threshold from the usual three source hospitals because \(\alpha<1/(D+1)\). It remains a useful demonstration of empirical external-domain failure and clustering, but it is a poor primary demonstration of the proposed finite-domain conformal algorithm.
+Camelyon17-WILDS is binary and has natural patch→slide/patient clustering, hospital metadata, and a CC0 license. However, it contains only five hospitals. A new-hospital DA-SCP analysis at $\alpha=0.10$ cannot obtain a finite domain-balanced threshold from the usual three source hospitals because $\alpha<1/(D+1)$. It remains a useful demonstration of empirical external-domain failure and clustering, but it is a poor primary demonstration of the proposed finite-domain conformal algorithm.
