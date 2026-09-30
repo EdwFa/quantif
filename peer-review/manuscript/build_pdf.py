@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a journal-style PDF from uncertainty-method-revised.md."""
+"""Build a journal-style PDF from uncertainty-method-ver4.md."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MD = ROOT / "uncertainty-method-revised.md"
-TEX = ROOT / "uncertainty-method-revised.tex"
-PDF = ROOT / "uncertainty-method-revised.pdf"
+MD = ROOT / "uncertainty-method-ver4.md"
+TEX = ROOT / "uncertainty-method-ver4.tex"
+PDF = ROOT / "uncertainty-method-ver4.pdf"
 FIGURES = ROOT.parents[1] / "soft" / "article_uncertainty_results"
 
 PREAMBLE = r"""
@@ -27,6 +27,8 @@ PREAMBLE = r"""
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{rotating}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \usepackage{float}
 \usepackage{caption}
 \captionsetup{labelformat=empty,skip=4pt}
@@ -42,8 +44,11 @@ PREAMBLE = r"""
 \sloppy
 \hyphenation{con-for-mal pre-dic-tion in-ter-cept boot-strap non-con-form-ity Wil-son Mond-rian}
 \setlist[enumerate]{leftmargin=1.6em,itemsep=0.25em}
-\graphicspath{{%s/}}
-""" % FIGURES.as_posix().replace("\\", "/")
+\graphicspath{{%s/}{%s/screening/}}
+""" % (
+    FIGURES.as_posix().replace("\\", "/"),
+    FIGURES.as_posix().replace("\\", "/"),
+)
 
 
 ENGLISH_PHRASES = (
@@ -111,37 +116,38 @@ def parse_table(lines: list[str]) -> tuple[list[str], list[list[str]]]:
 
 def table_tex(caption: str, header: list[str], body: list[list[str]]) -> str:
     n = len(header)
-    wide = n >= 6 or any(len(cell) > 70 for row in [header, *body] for cell in row)
-    colspec = "X" * n if n <= 3 else ("l" + "X" * (n - 1) if n <= 5 else "l" * n)
-    env = "tabularx" if n <= 5 else "tabular"
-    width = r"{\textwidth}" if env == "tabularx" else ""
+    sideways = n >= 8
+    if n == 10:
+        weights = (1.45, 0.68, 0.64, 0.64, 0.78, 0.64, 1.22, 1.20, 1.45, 1.30)
+        colspec = "".join(r">{\hsize=%.2f\hsize\raggedright\arraybackslash}X" % w for w in weights)
+    else:
+        colspec = "Y" * n
     head = " & ".join(r"\textbf{%s}" % inline(cell) for cell in header) + r" \\"
     data = []
     for row in body:
         row = (row + [""] * n)[:n]
         data.append(" & ".join(inline(cell) for cell in row) + r" \\")
-    tabular = "\n".join(
-        [
-            r"\begin{table}[H]",
+    env = "sidewaystable" if sideways else "table"
+    size = r"\footnotesize" if sideways else (r"\small" if n >= 4 else "")
+    return "\n".join(
+        line
+        for line in [
+            r"\begin{%s}%s" % (env, "" if sideways else "[H]"),
             r"\centering",
-            r"\small" if wide else "",
+            size,
+            r"\setlength{\tabcolsep}{3pt}",
             r"\caption{%s}" % inline(caption),
-            r"\begin{%s}%s{%s}" % (env, width, colspec),
+            r"\begin{tabularx}{%s}{%s}" % (r"\textheight" if sideways else r"\linewidth", colspec),
             r"\toprule",
             head,
             r"\midrule",
             *data,
             r"\bottomrule",
+            r"\end{tabularx}",
             r"\end{%s}" % env,
-            r"\end{table}",
         ]
+        if line
     )
-    if n >= 8:
-        tabular = tabular.replace(
-            r"\begin{tabular}{%s}" % colspec,
-            r"\resizebox{\textwidth}{!}{\begin{tabular}{%s}" % colspec,
-        ).replace(r"\end{tabular}", r"\end{tabular}}")
-    return tabular
 
 
 def convert(md: str) -> str:
@@ -174,6 +180,9 @@ def convert(md: str) -> str:
         line = lines[i]
         stripped = line.strip()
 
+        if stripped.startswith("Версия "):
+            i += 1
+            continue
         if stripped.startswith("# ") and not title:
             title = stripped[2:].strip()
             i += 1
@@ -245,7 +254,7 @@ def convert(md: str) -> str:
             match = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", stripped)
             path = Path(match.group(2)) if match else Path()
             name = path.name
-            width = "0.98" if "figure_1" in name or "figure_s1" in name else "0.92"
+            width = "0.98" if name.startswith("figure_") else "0.92"
             chunks.append(
                 "\n".join(
                     [
