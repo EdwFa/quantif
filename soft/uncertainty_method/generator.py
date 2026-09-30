@@ -31,11 +31,12 @@ def sample_binary(
     intercept: float,
     lam: float,
     clip: float,
+    logit_shift: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     x = rng.normal(size=n)
     probability = expit(signal * x + intercept)
     y = rng.binomial(1, probability)
-    p_hat = expit(lam * logit(probability, clip))
+    p_hat = expit(lam * logit(probability, clip) + logit_shift)
     return y.astype(int), p_hat, (p_hat >= 0.5).astype(int)
 
 
@@ -61,11 +62,19 @@ def make_scenario(
     n_test = int(spec["n_test"])
     centers = [int(count) for count in spec["centers"]]
 
+    logit_shift = float(spec.get("logit_shift", 0.0))
+
     if spec["cal_from"] == "center_A":
-        y_cal, p_cal, yhat_cal = sample_binary(rng, n_cal, signal, intercept, 1.0, clip)
-        y_a, p_a, yhat_a = sample_binary(rng, centers[0], signal, intercept, 1.0, clip)
+        y_cal, p_cal, yhat_cal = sample_binary(rng, n_cal, signal, intercept, 1.0, clip, logit_shift)
+        y_a, p_a, yhat_a = sample_binary(rng, centers[0], signal, intercept, 1.0, clip, logit_shift)
         y_b, p_b, yhat_b = sample_binary(
-            rng, centers[1], float(spec["center_b_signal"]), intercept, signal / float(spec["center_b_signal"]), clip
+            rng,
+            centers[1],
+            float(spec["center_b_signal"]),
+            intercept,
+            signal / float(spec["center_b_signal"]),
+            clip,
+            logit_shift,
         )
         # The locked model always emits expit(signal * x). Center B's truth uses a weaker signal,
         # which is the same numerical map as applying λ = signal / center_b_signal to the true probability.
@@ -77,8 +86,8 @@ def make_scenario(
             np.ones(centers[1], dtype=int),
         ])
     else:
-        y_cal, p_cal, yhat_cal = sample_binary(rng, n_cal, signal, intercept, lam, clip)
-        y, p_hat, y_hat = sample_binary(rng, n_test, signal, intercept, lam, clip)
+        y_cal, p_cal, yhat_cal = sample_binary(rng, n_cal, signal, intercept, lam, clip, logit_shift)
+        y, p_hat, y_hat = sample_binary(rng, n_test, signal, intercept, lam, clip, logit_shift)
         center = assign_centers(rng, n_test, centers)
 
     if spec["score"] == "informative":

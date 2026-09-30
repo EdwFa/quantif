@@ -2,8 +2,10 @@
 """Reproduce the locked uncertainty-protocol simulation.
 
 Run from the repository root:
+  PYTHONPATH=soft python3 soft/experiment_uncertainty_article.py --mode figures
+  PYTHONPATH=soft python3 soft/experiment_uncertainty_article.py --mode supplement
   PYTHONPATH=soft python3 soft/experiment_uncertainty_article.py --mode smoke
-  PYTHONPATH=soft python3 soft/experiment_uncertainty_article.py --mode full
+  PYTHONPATH=soft python3 soft/experiment_uncertainty_article.py --mode full --overwrite
 """
 
 from __future__ import annotations
@@ -23,7 +25,9 @@ from uncertainty_method.experiment import (
     run_scenarios,
     score_does_not_read_label,
 )
-from uncertainty_method.figures import write_figures
+from uncertainty_method.figures import rebuild_figure_payload, write_figures
+from uncertainty_method.supplement import run_supplement, write_supplement_tables
+from uncertainty_method.tables import load_results, write_locked_tables
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL_PATH = ROOT / "soft" / "uncertainty_article_protocol.json"
@@ -32,13 +36,51 @@ RESULTS_DIR = ROOT / "soft" / "article_uncertainty_results"
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("smoke", "full"), default="smoke")
+    parser.add_argument("--mode", choices=("smoke", "full", "figures", "supplement"), default="smoke")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Allow smoke/full to replace the locked confirmatory results.json",
+    )
     return parser.parse_args()
+
+
+def _locked_results_present() -> bool:
+    results_path = RESULTS_DIR / "results.json"
+    digest_path = RESULTS_DIR / "results.sha256"
+    if not results_path.exists() or not digest_path.exists():
+        return False
+    recorded = digest_path.read_text(encoding="utf-8").strip()
+    actual = hashlib.sha256(results_path.read_bytes()).hexdigest()
+    return recorded == actual
+
+
+def write_figures_from_artifacts() -> None:
+    results_path = RESULTS_DIR / "results.json"
+    payload = load_results(results_path)
+    figure_payload = rebuild_figure_payload(RESULTS_DIR / "replication0.npz", RESULTS_DIR / "replication0_meta.json")
+    write_figures(payload, figure_payload, RESULTS_DIR)
+    write_locked_tables(payload, RESULTS_DIR)
+    print("figures and locked tables written", flush=True)
 
 
 def main() -> None:
     args = parse_args()
     protocol = load_protocol(PROTOCOL_PATH)
+    if args.mode == "figures":
+        write_figures_from_artifacts()
+        return
+    if args.mode == "supplement":
+        locked = load_results(RESULTS_DIR / "results.json")
+        payload = run_supplement(protocol, locked)
+        write_supplement_tables(payload, RESULTS_DIR / "supplement")
+        print("supplement written", flush=True)
+        return
+    if args.mode in {"smoke", "full"} and _locked_results_present() and not args.overwrite:
+        raise SystemExit(
+            "Locked confirmatory results.json is present. "
+            "Use --mode figures or --mode supplement, or pass --overwrite."
+        )
     if args.mode == "smoke":
         n_replications = 5
         bca_replicates = 99

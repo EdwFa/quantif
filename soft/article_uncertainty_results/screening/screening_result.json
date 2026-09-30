@@ -1,0 +1,445 @@
+{
+  "seed": 20260930,
+  "intercept": -4.65,
+  "n_cal": 4000,
+  "n_test": 12000,
+  "centers": [
+    6000,
+    6000
+  ],
+  "systems": [
+    {
+      "system": "calibrated",
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 0.032972414072702634,
+      "false_negatives": 61,
+      "n_closed": 8547,
+      "nomenclature": [
+        {
+          "id": "sensitivity",
+          "role": "clinical_task",
+          "title": "Чувствительность",
+          "event": "целевые случаи",
+          "requirement": "нижняя граница ≥ 0,80"
+        },
+        {
+          "id": "npv",
+          "role": "clinical_task",
+          "title": "Прогностичность отрицательного результата",
+          "event": "результат «не направлять»",
+          "requirement": "нижняя граница ≥ 0,95"
+        },
+        {
+          "id": "slope",
+          "role": "uncertainty",
+          "title": "Наклон калибровки",
+          "event": "регрессия метки на логит вероятности",
+          "requirement": "интервал внутри [0,75; 1,25]"
+        },
+        {
+          "id": "auc_miss",
+          "role": "uncertainty",
+          "title": "AUC по пропускам",
+          "event": "целевое состояние среди результатов «не направлять»",
+          "requirement": "нижняя граница ≥ 0,60"
+        },
+        {
+          "id": "closure_risk",
+          "role": "uncertainty",
+          "title": "Риск закрытия",
+          "event": "целевое состояние среди автоматически закрытых",
+          "requirement": "верхняя граница ≤ 0,05"
+        },
+        {
+          "id": "center_0",
+          "role": "uncertainty",
+          "title": "Покрытие центра 0",
+          "event": "заранее указанный центр",
+          "requirement": "нижняя граница ≥ 0,85"
+        },
+        {
+          "id": "center_1",
+          "role": "uncertainty",
+          "title": "Покрытие центра 1",
+          "event": "заранее указанный центр",
+          "requirement": "нижняя граница ≥ 0,85"
+        }
+      ],
+      "point_estimates": {
+        "sensitivity": 0.9028662420382165,
+        "npv": 0.9928629928629928,
+        "slope": 1.0192485697694427,
+        "auc_miss": 0.8334634093569737,
+        "closure_risk": 0.007137007137007137,
+        "center_0": 0.898,
+        "center_1": 0.888
+      },
+      "interval_estimates": {
+        "sensitivity": [
+          0.8771964621635356,
+          0.9236373434234982
+        ],
+        "npv": [
+          0.9908436764474366,
+          0.9944394726516517
+        ],
+        "slope": [
+          0.9558391639514955,
+          1.08265797558739
+        ],
+        "auc_miss": [
+          0.7940397887308501,
+          0.8674809590101462
+        ],
+        "closure_risk": [
+          0.005560527348348247,
+          0.009156323552563284
+        ],
+        "center_0": [
+          0.890085644138674,
+          0.90540504840423
+        ],
+        "center_1": [
+          0.879770710199449,
+          0.8957327790132312
+        ]
+      },
+      "uncertainty_quantification": {
+        "by_metric": {
+          "sensitivity": "pass",
+          "npv": "pass",
+          "slope": "pass",
+          "auc_miss": "pass",
+          "closure_risk": "pass",
+          "center_0": "pass",
+          "center_1": "pass"
+        },
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "point": 0.898,
+            "interval": [
+              0.890085644138674,
+              0.90540504840423
+            ],
+            "uncertainty": "pass"
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "point": 0.888,
+            "interval": [
+              0.879770710199449,
+              0.8957327790132312
+            ],
+            "uncertainty": "pass"
+          }
+        ],
+        "clinical_task": "pass",
+        "clinical_reasons": [],
+        "delta_u": "pass",
+        "delta_reasons": []
+      },
+      "pooled_positive_coverage": {
+        "point": 0.044585987261146494,
+        "interval": [
+          0.031025279823467925,
+          0.06368433125205905
+        ],
+        "in_decision": false
+      }
+    },
+    {
+      "system": "overconfident",
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 3.9638611277948475e-05,
+      "false_negatives": 61,
+      "n_closed": 8547,
+      "nomenclature": [
+        {
+          "id": "sensitivity",
+          "role": "clinical_task",
+          "title": "Чувствительность",
+          "event": "целевые случаи",
+          "requirement": "нижняя граница ≥ 0,80"
+        },
+        {
+          "id": "npv",
+          "role": "clinical_task",
+          "title": "Прогностичность отрицательного результата",
+          "event": "результат «не направлять»",
+          "requirement": "нижняя граница ≥ 0,95"
+        },
+        {
+          "id": "slope",
+          "role": "uncertainty",
+          "title": "Наклон калибровки",
+          "event": "регрессия метки на логит вероятности",
+          "requirement": "интервал внутри [0,75; 1,25]"
+        },
+        {
+          "id": "auc_miss",
+          "role": "uncertainty",
+          "title": "AUC по пропускам",
+          "event": "целевое состояние среди результатов «не направлять»",
+          "requirement": "нижняя граница ≥ 0,60"
+        },
+        {
+          "id": "closure_risk",
+          "role": "uncertainty",
+          "title": "Риск закрытия",
+          "event": "целевое состояние среди автоматически закрытых",
+          "requirement": "верхняя граница ≤ 0,05"
+        },
+        {
+          "id": "center_0",
+          "role": "uncertainty",
+          "title": "Покрытие центра 0",
+          "event": "заранее указанный центр",
+          "requirement": "нижняя граница ≥ 0,85"
+        },
+        {
+          "id": "center_1",
+          "role": "uncertainty",
+          "title": "Покрытие центра 1",
+          "event": "заранее указанный центр",
+          "requirement": "нижняя граница ≥ 0,85"
+        }
+      ],
+      "point_estimates": {
+        "sensitivity": 0.9028662420382165,
+        "npv": 0.9928629928629928,
+        "slope": 0.3397697914526169,
+        "auc_miss": 0.8334634093569737,
+        "closure_risk": 0.007137007137007137,
+        "center_0": 0.898,
+        "center_1": 0.888
+      },
+      "interval_estimates": {
+        "sensitivity": [
+          0.8771964621635356,
+          0.9236373434234982
+        ],
+        "npv": [
+          0.9908436764474366,
+          0.9944394726516517
+        ],
+        "slope": [
+          0.31863643318009327,
+          0.3609031497251405
+        ],
+        "auc_miss": [
+          0.7944163089862231,
+          0.8687231438106124
+        ],
+        "closure_risk": [
+          0.005560527348348247,
+          0.009156323552563284
+        ],
+        "center_0": [
+          0.890085644138674,
+          0.90540504840423
+        ],
+        "center_1": [
+          0.879770710199449,
+          0.8957327790132312
+        ]
+      },
+      "uncertainty_quantification": {
+        "by_metric": {
+          "sensitivity": "pass",
+          "npv": "pass",
+          "slope": "fail",
+          "auc_miss": "pass",
+          "closure_risk": "pass",
+          "center_0": "pass",
+          "center_1": "pass"
+        },
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "point": 0.898,
+            "interval": [
+              0.890085644138674,
+              0.90540504840423
+            ],
+            "uncertainty": "pass"
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "point": 0.888,
+            "interval": [
+              0.879770710199449,
+              0.8957327790132312
+            ],
+            "uncertainty": "pass"
+          }
+        ],
+        "clinical_task": "pass",
+        "clinical_reasons": [],
+        "delta_u": "fail",
+        "delta_reasons": [
+          "fail:slope"
+        ]
+      },
+      "pooled_positive_coverage": {
+        "point": 0.044585987261146494,
+        "interval": [
+          0.031025279823467925,
+          0.06368433125205905
+        ],
+        "in_decision": false
+      }
+    },
+    {
+      "system": "random_score",
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 0.032972414072702634,
+      "false_negatives": 61,
+      "n_closed": 6803,
+      "nomenclature": [
+        {
+          "id": "sensitivity",
+          "role": "clinical_task",
+          "title": "Чувствительность",
+          "event": "целевые случаи",
+          "requirement": "нижняя граница ≥ 0,80"
+        },
+        {
+          "id": "npv",
+          "role": "clinical_task",
+          "title": "Прогностичность отрицательного результата",
+          "event": "результат «не направлять»",
+          "requirement": "нижняя граница ≥ 0,95"
+        },
+        {
+          "id": "slope",
+          "role": "uncertainty",
+          "title": "Наклон калибровки",
+          "event": "регрессия метки на логит вероятности",
+          "requirement": "интервал внутри [0,75; 1,25]"
+        },
+        {
+          "id": "auc_miss",
+          "role": "uncertainty",
+          "title": "AUC по пропускам",
+          "event": "целевое состояние среди результатов «не направлять»",
+          "requirement": "нижняя граница ≥ 0,60"
+        },
+        {
+          "id": "closure_risk",
+          "role": "uncertainty",
+          "title": "Риск закрытия",
+          "event": "целевое состояние среди автоматически закрытых",
+          "requirement": "верхняя граница ≤ 0,05"
+        },
+        {
+          "id": "center_0",
+          "role": "uncertainty",
+          "title": "Покрытие центра 0",
+          "event": "заранее указанный центр",
+          "requirement": "нижняя граница ≥ 0,85"
+        },
+        {
+          "id": "center_1",
+          "role": "uncertainty",
+          "title": "Покрытие центра 1",
+          "event": "заранее указанный центр",
+          "requirement": "нижняя граница ≥ 0,85"
+        }
+      ],
+      "point_estimates": {
+        "sensitivity": 0.9028662420382165,
+        "npv": 0.9928629928629928,
+        "slope": 1.0192485697694427,
+        "auc_miss": 0.4746564254335975,
+        "closure_risk": 0.007349698662354844,
+        "center_0": 0.898,
+        "center_1": 0.888
+      },
+      "interval_estimates": {
+        "sensitivity": [
+          0.8771964621635356,
+          0.9236373434234982
+        ],
+        "npv": [
+          0.9908436764474366,
+          0.9944394726516517
+        ],
+        "slope": [
+          0.9558391639514955,
+          1.08265797558739
+        ],
+        "auc_miss": [
+          0.3956799814914961,
+          0.5508961392962957
+        ],
+        "closure_risk": [
+          0.005579646021935848,
+          0.009675808281650138
+        ],
+        "center_0": [
+          0.890085644138674,
+          0.90540504840423
+        ],
+        "center_1": [
+          0.879770710199449,
+          0.8957327790132312
+        ]
+      },
+      "uncertainty_quantification": {
+        "by_metric": {
+          "sensitivity": "pass",
+          "npv": "pass",
+          "slope": "pass",
+          "auc_miss": "fail",
+          "closure_risk": "pass",
+          "center_0": "pass",
+          "center_1": "pass"
+        },
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "point": 0.898,
+            "interval": [
+              0.890085644138674,
+              0.90540504840423
+            ],
+            "uncertainty": "pass"
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "point": 0.888,
+            "interval": [
+              0.879770710199449,
+              0.8957327790132312
+            ],
+            "uncertainty": "pass"
+          }
+        ],
+        "clinical_task": "pass",
+        "clinical_reasons": [],
+        "delta_u": "fail",
+        "delta_reasons": [
+          "fail:auc_miss"
+        ]
+      },
+      "pooled_positive_coverage": {
+        "point": 0.044585987261146494,
+        "interval": [
+          0.031025279823467925,
+          0.06368433125205905
+        ],
+        "in_decision": false
+      }
+    }
+  ]
+}

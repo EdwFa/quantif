@@ -1,0 +1,3 @@
+signal,n_test,n_replications,selective_risk,delta_pass,delta_fail,delta_inconclusive
+1.4,600,200,0.22896789416578883,0.0,0.34,0.66
+1.4,2400,200,0.23052910721168957,0.0,0.89,0.11
