@@ -2,7 +2,7 @@
 
 Версия 5. Предыдущий текст сохранён в `uncertainty-method-ver4.md`. English title: Same Accuracy, Different Trust: Uncertainty Quantification in AI Diagnostic Systems.
 
-**Авторы:** Фартушный Э.¹, Лебедев Г.¹
+**Авторы:** Фартушный Э.¹, Лебедев Г.¹, Орлов Ю.¹
 
 **Аффилиация:** ¹ Сеченовский Университет, Москва. ORCID и адрес автора для переписки: [заполнить].
 
