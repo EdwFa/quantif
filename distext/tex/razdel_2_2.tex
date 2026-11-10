@@ -229,7 +229,7 @@ h_i
 P_i\in\mathbf{P}_{\mathrm{primary}}(t).
 \]
 
-\textbf{Таблица 2.1. Связь клинической роли с показателями и требованиями к выборке}
+\needspace{14\baselineskip}\noindent Таблица 2.1 --- Связь клинической роли с показателями и требованиями к выборке\nopagebreak
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
@@ -1132,22 +1132,12 @@ I_{\mathrm{independence}}.
   перечень ограничений.
 \end{verbatim}
 
-\begin{verbatim}
-flowchart TD
-    A["Протокол, роль t и набор метрик"] --> B["Формирование D_frame"]
-    B --> C["Удаление дублей и утечек"]
-    C --> D["Критерии включения и исключения"]
-    D --> E{"Надежный Ground Truth?"}
-    E -- "Нет" --> F["Исключение или неопределенная группа"]
-    E -- "Да" --> G["Базовый расчет n_pos и n_neg"]
-    G --> H["Расширение объема по основным метрикам роли"]
-    H --> I["Стратификация и отбор"]
-    I --> J{"Ready_plan(t) выполнен?"}
-    J -- "Нет" --> K["Дополнение дефицитных страт или смена дизайна"]
-    K --> I
-    J -- "Да" --> L["Паспорт и D_candidate"]
-    L --> M["GT, техническая верификация и freeze"]
-\end{verbatim}
+Схема алгоритма приведена на рисунке 2.3.
+
+\begin{center}
+\includegraphics[width=410.9pt]{fig_73a4427f39.pdf}\\[6pt]
+Рисунок 2.3 — Схема алгоритма формирования бинарной выборки
+\end{center}
 
 \hypertarget{ux447ux430ux441ux442ux44c-ii.-ux440ux430ux441ux448ux438ux440ux435ux43dux438ux435-ux43cux435ux442ux43eux434ux430-ux43dux430-ux43cux443ux43bux44cux442ux438ux43aux43bux430ux441ux441ux43eux432ux443ux44e-ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44e}{%
 \section{Часть II. Расширение метода на мультиклассовую классификацию}\label{ux447ux430ux441ux442ux44c-ii.-ux440ux430ux441ux448ux438ux440ux435ux43dux438ux435-ux43cux435ux442ux43eux434ux430-ux43dux430-ux43cux443ux43bux44cux442ux438ux43aux43bux430ux441ux441ux43eux432ux443ux44e-ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44e}}

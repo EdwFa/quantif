@@ -26,8 +26,69 @@ def ascii_name(stem):
     s = "".join(tr.get(c.lower(), c) for c in stem)
     return re.sub(r"[^A-Za-z0-9_]+", "_", s)
 
+# Схемы mermaid: подбирается ширина переноса подписей узлов, дающая самый крупный шрифт
+# на странице (поле набора 16,5 x 25,7 см), и итоговый размер шрифта ограничивается ~10 pt.
+TEXT_W, TEXT_H = 468.0, 0.90 * 728.0   # pt
+FONT_PX = 22                            # размер шрифта схемы, px (1 px = 0,75 pt)
+MAX_FONT_PT = 10.0
+
+def _mermaid_cfg(wrap):
+    import json
+    return json.dumps({"theme": "neutral",
+                       "themeVariables": {"fontFamily": "DejaVu Sans", "fontSize": f"{FONT_PX}px"},
+                       "flowchart": {"htmlLabels": True, "useMaxWidth": False, "nodeSpacing": 20,
+                                     "rankSpacing": 22, "padding": 6, "wrappingWidth": wrap}})
+
+def _pdf_size(path):
+    info = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True).stdout
+    m = re.search(r"Page size:\s+([\d.]+) x ([\d.]+)", info)
+    return float(m.group(1)), float(m.group(2))
+
+def render_mermaid(code):
+    """Рисует схему в PDF (нужны mmdc из @mermaid-js/mermaid-cli и pdfinfo); кэш по хешу текста.
+    Возвращает имя файла и ширину рисунка на странице, pt."""
+    import hashlib, tempfile, shutil
+    h = hashlib.sha1(code.encode("utf-8")).hexdigest()[:10]
+    name = f"fig_{h}.pdf"
+    best = None
+    if not (out / name).exists():
+        with tempfile.TemporaryDirectory() as d:
+            variants = [code]
+            if re.match(r"\s*flowchart TD", code):   # пробуется и горизонтальная ориентация
+                variants.append(re.sub(r"flowchart TD", "flowchart LR", code, count=1))
+            for k, (wrap, var) in enumerate((w_, v_) for v_ in variants for w_ in (180, 260, 360, 520)):
+                mmd = pathlib.Path(d) / f"f{k}.mmd"
+                mmd.write_text(var, encoding="utf-8")
+                cfg = pathlib.Path(d) / "c.json"
+                cfg.write_text(_mermaid_cfg(wrap), encoding="utf-8")
+                pdf = pathlib.Path(d) / f"f{k}.pdf"
+                subprocess.run(["mmdc", "-i", str(mmd), "-o", str(pdf), "-f", "-c", str(cfg), "-b", "white"],
+                               check=True, capture_output=True)
+                w, hh = _pdf_size(pdf)
+                s = min(TEXT_W / w, TEXT_H / hh)
+                if best is None or s > best[0]:
+                    best = (s, pdf)
+            shutil.copy(best[1], out / name)
+    w, hh = _pdf_size(out / name)
+    s = min(TEXT_W / w, TEXT_H / hh, MAX_FONT_PT / (FONT_PX * 0.75))
+    return name, w * s
+
+def figures_and_captions(md):
+    # схема mermaid + следующая за ней подпись «Рисунок N.M — …» -> рисунок по центру с подписью под ним
+    def fig(m):
+        name, width = render_mermaid(m.group(1))
+        cap = m.group(2)
+        return ("```{=latex}\n\\begin{center}\n"
+                f"\\includegraphics[width={width:.1f}pt]{{{name}}}\\\\[6pt]\n"
+                f"{cap}\n\\end{{center}}\n```")
+    md = re.sub(r"(?ms)^```mermaid\n(.*?)^```\s*\n(?:\s*\n)*(Рисунок \d+\.\d+ — [^\n]*)", fig, md)
+    # подпись таблицы по ГОСТ: слева над таблицей, без абзацного отступа
+    md = re.sub(r"(?m)^(Таблица \d+\.\d+ — [^\n]*)$", r"\\needspace{14\\baselineskip}\\noindent \1\\nopagebreak", md)
+    return md
+
 def convert(stem, unnumbered):
     md = (src / f"{stem}.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+    md = figures_and_captions(md)
     # первый заголовок файла станет \chapter в главном файле — убираем его для разделов-«глав»
     if unnumbered:
         md = re.sub(r"\A#\s[^\n]*\n", "", md)
@@ -58,6 +119,7 @@ main = r"""\documentclass[12pt,a4paper]{report}
 \usepackage[margin=2cm,left=3cm,right=1.5cm]{geometry}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyvrb}
+\usepackage{needspace}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \def\LTcaptype{none}
 \newcommand{\real}[1]{#1}

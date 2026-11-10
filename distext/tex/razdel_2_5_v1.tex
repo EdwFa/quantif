@@ -361,37 +361,12 @@ D_{\mathrm{candidate}},\,
 \hypertarget{ux430ux440ux445ux438ux442ux435ux43aux442ux443ux440ux43dux430ux44f-ux441ux445ux435ux43cux430}{%
 \subsection{2.5.6. Архитектурная схема}\label{ux430ux440ux445ux438ux442ux435ux43aux442ux443ux440ux43dux430ux44f-ux441ux445ux435ux43cux430}}
 
-\begin{verbatim}
-flowchart LR
-    A["Нормативные и клинические источники"] --> B["Requirement Service"]
-    B --> R["RequirementPassport R(t)"]
-    C["СЭМД / МИС / PACS / лаборатория"] --> D["Source Adapters"]
-    D --> E["Ingestion Gateway"]
-    E --> F["Canonical Case Store"]
-    F --> G["L1/L2 Verification Service"]
-    R --> K["Sampling Service"]
-    G --> K
-    K --> H["D_candidate"]
-    H --> I["GT Service / Build_Ground_Truth"]
-    I --> J["GTRecord"]
-    G --> L["QualityReport"]
-    H --> M["Freeze / Readiness Service"]
-    J --> M
-    L --> M
-    M --> N["TestSetManifest"]
-    N --> O{"Ready(t)?"}
-    O -- "Нет" --> P["not_ready / research_only"]
-    O -- "Да" --> Q["Frozen D_test"]
-    Q --> R2["Evaluation Interface"]
-    R2 --> S["Analytics Core / Глава 3"]
-    S --> U["EvaluationRun и отчет"]
-    F --> T["Provenance & Audit"]
-    G --> T
-    I --> T
-    K --> T
-    M --> T
-    R2 --> T
-\end{verbatim}
+Компоненты архитектуры и потоки данных между ними показаны на рисунке 2.6.
+
+\begin{center}
+\includegraphics[width=399.9pt]{fig_be8f4bb66a.pdf}\\[6pt]
+Рисунок 2.6 — Архитектура прослеживаемой подготовки данных
+\end{center}
 
 \hypertarget{ux43aux43eux43dux442ux440ux43eux43bux44c-ux431ux435ux437ux43eux43fux430ux441ux43dux43eux441ux442ux438-ux438-ux434ux43eux441ux442ux443ux43fux430}{%
 \subsection{2.5.7. Контроль безопасности и доступа}\label{ux43aux43eux43dux442ux440ux43eux43bux44c-ux431ux435ux437ux43eux43fux430ux441ux43dux43eux441ux442ux438-ux438-ux434ux43eux441ux442ux443ux43fux430}}

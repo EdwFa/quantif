@@ -8,6 +8,8 @@
 
 \textbf{Правило выбора интервальной процедуры.} Процедура выбирается до получения прогнозов по типу показателя и структуре данных:
 
+\needspace{14\baselineskip}\noindent Таблица 3.9 --- Правило выбора интервальной процедуры\nopagebreak
+
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -479,27 +481,12 @@ Input:
 \hypertarget{ux441ux445ux435ux43cux430-ux43cux435ux442ux43eux434ux430}{%
 \subsection{3.2.11. Схема метода}\label{ux441ux445ux435ux43cux430-ux43cux435ux442ux43eux434ux430}}
 
-\begin{verbatim}
-flowchart TD
-    A["D_test_frozen и R(t)"] --> B["Фиксация estimand, страт и единицы"]
-    B --> C{"Зависимость наблюдений?"}
-    C -- "Нет" --> D["Case-level bootstrap"]
-    C -- "Пациент / центр" --> E["Cluster bootstrap"]
-    C -- "Иерархическая" --> F["Hierarchical bootstrap"]
-    D --> G["Стратифицированные репликации"]
-    E --> G
-    F --> G
-    G --> H{"Репликация допустима?"}
-    H -- "Нет" --> I["Degenerate + причина"]
-    H -- "Да" --> J["theta*"]
-    I --> K{"B_valid и rho допустимы?"}
-    J --> K
-    K -- "Нет" --> L["Uncertain"]
-    K -- "Да" --> M["z0, jackknife, acceleration"]
-    M --> N["BCa interval + Monte Carlo error"]
-    N --> O["Accept_i по направлению метрики"]
-    O --> P["Delta: соответствует / не соответствует / неопределенно"]
-\end{verbatim}
+Последовательность шагов метода приведена на рисунке 3.2.
+
+\begin{center}
+\includegraphics[width=288.6pt]{fig_be52a5ce7b.pdf}\\[6pt]
+Рисунок 3.2 — Схема метода интервальной оценки на основе стратифицированного BCa-бутстрапа
+\end{center}
 
 \hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}{%
 \subsection{3.2.12. Экспериментальная проверка}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}}
