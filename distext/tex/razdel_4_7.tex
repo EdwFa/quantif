@@ -36,8 +36,60 @@
 
 Для вероятностных прогнозов дополнительно проверяется отсутствие систематической межцентровой переуверенности и деградации селективного риска.
 
+\hypertarget{ux432ux44bux447ux438ux441ux43bux438ux442ux435ux43bux44cux43dux44bux439-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442-ux43bux43eux43aux430ux43bux44cux43dux430ux44f-ux43fux440ux438ux435ux43cux43aux430}{%
+\subsection{4.7.3. Вычислительный эксперимент: локальная приемка}\label{ux432ux44bux447ux438ux441ux43bux438ux442ux435ux43bux44cux43dux44bux439-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442-ux43bux43eux43aux430ux43bux44cux43dux430ux44f-ux43fux440ux438ux435ux43cux43aux430}}
+
+Моделируются три подтверждающих центра по \(n_c\) положительных случаев; требование \(Se\ge0{,}90\) проверяется по объединенным данным и в каждом центре (\(k_R=4\); условие \(\operatorname{Accept}\) --- интервал Уилсона 95\%, условие \(\operatorname{Reject}\) --- интервал Клоппера --- Пирсона уровня \(1-0{,}05/k_R\)). Сравниваются правило, проверяющее только объединенную оценку, и правило 3.7.9 с локальной приемкой (40 000 повторений на сценарий).
+
+\textbf{Таблица 4.14. Итог при локальной деградации в одном центре, \% С / НС / НО}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4762}}
+  >{\centering\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0794}}
+  >{\centering\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2222}}
+  >{\centering\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2222}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Истинная \(Se\) центров A, B / C
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\(n_c\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Только объединенная оценка
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Правило 3.7.9 с локальной приемкой
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0,95, 0,95 / 0,95 (однородные) & 85 & 85,3 / 0 / 14,7 & 5,3 / 0 / 94,7 \\
+0,95, 0,95 / 0,95 (однородные) & 255 & 100 / 0 / 0 & 63,3 / 0 / 36,7 \\
+0,975, 0,975 / 0,90 (C на пороге) & 255 & 100 / 0 / 0 & 2,5 / 0,5 / 97,0 \\
+0,975, 0,975 / 0,85 & 85 & 45,9 / 0 / 54,1 & 0,1 / 12,7 / 87,2 \\
+0,975, 0,975 / 0,85 & 255 & 91,8 / 0 / 8,2 & 0 / 47,9 / 52,1 \\
+0,99, 0,99 / 0,80 & 255 & 74,2 / 0 / 25,8 & 0 / 97,9 / 2,1 \\
+0,99, 0,99 / 0,75 & 255 & 12,7 / 0 / 87,3 & 0 / 100 / 0 \\
+\end{longtable}
+
+С --- «соответствует», НС --- «не соответствует», НО --- «неопределенно».
+
+Результаты:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Объединенная оценка скрывает локальный провал: система с чувствительностью 0,85 в одном из трех центров признается соответствующей в 91,8\% испытаний (\(n_c=255\)), с чувствительностью 0,80 --- в 74,2\%. Правило с локальной приемкой не признает такую систему соответствующей ни разу (0--0,1\%) и доказывает нарушение в 47,9\% и 97,9\% испытаний соответственно.
+\item
+  Если центр находится на пороге, ошибочное «соответствует» --- 2,5\%, ошибочное «не соответствует» --- 0,5\%, т. е. в пределах номинала утверждения 3.1.
+\item
+  Цена локальной приемки --- мощность: для однородной системы с \(Se=0{,}95\) она составляет 63,3\% при 255 случаях в центре и 5,3\% при 85. Требование доказанного соответствия в каждом подтверждающем центре должно учитываться при планировании объема по центрам (раздел 3.5); при недостаточном объеме центра итог --- «неопределенно», а не «не соответствует».
+\end{enumerate}
+
+Программный код: \texttt{расчеты\textbackslash{}ch4\textbackslash{}sim47\_centers.py} (начальное значение генератора 47), результаты --- \texttt{res47\_centers.txt}.
+
 \hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux438ux441ux441ux43bux435ux434ux43eux432ux430ux43dux438ux44f}{%
-\subsection{4.7.3. Ограничения исследования}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux438ux441ux441ux43bux435ux434ux43eux432ux430ux43dux438ux44f}}
+\subsection{4.7.4. Ограничения исследования}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux438ux441ux441ux43bux435ux434ux43eux432ux430ux43dux438ux44f}}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -59,7 +111,7 @@
 \end{enumerate}
 
 \hypertarget{ux438ux442ux43eux433ux43eux432ux430ux44f-ux442ux440ux430ux441ux441ux438ux440ux43eux432ux43aux430-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}{%
-\subsection{4.7.4. Итоговая трассировка результатов}\label{ux438ux442ux43eux433ux43eux432ux430ux44f-ux442ux440ux430ux441ux441ux438ux440ux43eux432ux43aux430-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}}
+\subsection{4.7.5. Итоговая трассировка результатов}\label{ux438ux442ux43eux433ux43eux432ux430ux44f-ux442ux440ux430ux441ux441ux438ux440ux43eux432ux43aux430-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}}
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
