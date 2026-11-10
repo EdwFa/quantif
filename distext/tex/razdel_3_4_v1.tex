@@ -562,31 +562,7 @@ Ready(t)=1\land Q_U(t,M)=\text{inconclusive}.
 \hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}{%
 \subsection{3.4.13. Формальный алгоритм}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}}
 
-\begin{verbatim}
-Algorithm Evaluate_Uncertainty_Quality
-
-Input:
-  D_test_frozen
-  D_cal
-  locked model M
-  capability passport U(M)
-  requirement passport R(t)
-  required estimands and thresholds
-  resampling protocol from Section 3.2
-
-1. Validate D_cal, D_test_frozen, model version and absence of leakage.
-2. Determine applicable and required components from U(M) and R(t).
-3. Freeze calibration parameters, tau, bins and conformal quantiles.
-4. Validate probabilities, uncertainty orientation and class definitions.
-5. Evaluate calibration estimands and intervals.
-6. Evaluate error-detection estimands and intervals.
-7. Evaluate selective criteria at pre-specified tau values.
-8. If applicable, evaluate conformal coverage and set size.
-9. Repeat required estimands for critical strata and clusters.
-10. Register undefined, not_applicable and insufficient_data statuses.
-11. Calculate Q_U(t,M) from mandatory components only.
-12. Return intervals, diagnostics, provenance, Q_U and Delta_U.
-\end{verbatim}
+Алгоритм \texttt{Evaluate\_Uncertainty\_Quality} проверяет отсутствие утечки между \(D_{\mathrm{cal}}\) и \(D_{\mathrm{test}}^{\mathrm{frozen}}\), определяет применимые и обязательные компоненты по паспортам возможностей и требований, фиксирует параметры калибровки и конформные квантили, затем оценивает калибровку (с обязательной CITL для ролей «прогноз» и СППВР), выявление ошибок, селективные критерии и конформное покрытие по центрам и критическим классам. Статус \(Q_U\) рассчитывается только по обязательным компонентам. Псевдокод приведен в приложении А (листинг А.7).
 
 \hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}{%
 \subsection{3.4.14. Экспериментальная проверка}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}}

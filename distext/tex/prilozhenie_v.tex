@@ -1,0 +1,60 @@
+Приведенная функция реализует расчет подраздела 3.1.6: интервал Уилсона, точную мощность правила приемки по биномиальному распределению, минимальный объем, при котором мощность не ниже заданной, и распределение совместной мощности между независимыми проверками. Код воспроизводит значения таблицы 3.7 (254 и 315 положительных случаев для \(Se_{\mathrm{exp}}=0{,}95\), \(Se_{\mathrm{req}}=0{,}90\)). В программном комплексе \texttt{siieval} 0.2.0 эта функция пока не реализована (раздел 4.1.1).
+
+\needspace{14\baselineskip}\noindent Листинг В.1 --- Расчет объема выборки по мощности правила приемки (Python)\nopagebreak
+
+\begin{verbatim}
+from math import sqrt
+from scipy.stats import binom, norm
+
+
+def wilson_interval(r, n, alpha=0.05):
+    """Двусторонний интервал Уилсона уровня 1 - alpha для r успехов из n."""
+    if n == 0:
+        return (0.0, 1.0)
+    z = norm.ppf(1 - alpha / 2)
+    p = r / n
+    denom = 1 + z**2 / n
+    center = p + z**2 / (2 * n)
+    spread = z * sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
+    return ((center - spread) / denom, (center + spread) / denom)
+
+
+def min_successes(n, p_req, alpha=0.05):
+    """Наименьшее r, при котором нижняя граница Уилсона >= p_req."""
+    for r in range(n + 1):
+        if wilson_interval(r, n, alpha)[0] >= p_req:
+            return r
+    return None
+
+
+def power_accept(n, p_true, p_req, alpha=0.05):
+    """Вероятность статуса pass при истинном значении p_true."""
+    r_star = min_successes(n, p_req, alpha)
+    if r_star is None:
+        return 0.0
+    return binom.sf(r_star - 1, n, p_true)  # P(R >= r_star)
+
+
+def find_min_n(p_req, p_exp, power=0.80, alpha=0.05,
+               n_start=10, n_max=20000, window=30):
+    """Минимальный n, при котором мощность >= power для этого n
+    и для следующих window значений (защита от немонотонности мощности)."""
+    if p_exp <= p_req:
+        raise ValueError("Ожидаемое значение не выше порога: план infeasible")
+    for n in range(n_start, n_max + 1):
+        if all(power_accept(m, p_exp, p_req, alpha) >= power
+               for m in range(n, n + window)):
+            return n
+    raise ValueError("Требуемая мощность недостижима при n <= n_max")
+
+
+def per_metric_power(joint_power, m):
+    """Мощность каждого из m независимых обязательных показателей
+    для совместной мощности joint_power."""
+    return joint_power ** (1 / m)
+
+
+# Пример: Se_exp = 0,95, Se_req = 0,90
+# find_min_n(0.90, 0.95, 0.80)                       -> 254
+# find_min_n(0.90, 0.95, per_metric_power(0.80, 2))  -> 315
+\end{verbatim}

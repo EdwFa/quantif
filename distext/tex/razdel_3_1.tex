@@ -606,62 +606,7 @@ DEFF=1+(\bar m-1)\rho,
 \hypertarget{ux43fux440ux43eux433ux440ux430ux43cux43cux43dux430ux44f-ux440ux435ux430ux43bux438ux437ux430ux446ux438ux44f}{%
 \subsubsection{3.1.6.7. Программная реализация}\label{ux43fux440ux43eux433ux440ux430ux43cux43cux43dux430ux44f-ux440ux435ux430ux43bux438ux437ux430ux446ux438ux44f}}
 
-\begin{verbatim}
-from math import sqrt
-from scipy.stats import binom, norm
-
-
-def wilson_interval(r, n, alpha=0.05):
-    """Двусторонний интервал Уилсона уровня 1 - alpha для r успехов из n."""
-    if n == 0:
-        return (0.0, 1.0)
-    z = norm.ppf(1 - alpha / 2)
-    p = r / n
-    denom = 1 + z**2 / n
-    center = p + z**2 / (2 * n)
-    spread = z * sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
-    return ((center - spread) / denom, (center + spread) / denom)
-
-
-def min_successes(n, p_req, alpha=0.05):
-    """Наименьшее r, при котором нижняя граница Уилсона >= p_req."""
-    for r in range(n + 1):
-        if wilson_interval(r, n, alpha)[0] >= p_req:
-            return r
-    return None
-
-
-def power_accept(n, p_true, p_req, alpha=0.05):
-    """Вероятность статуса pass при истинном значении p_true."""
-    r_star = min_successes(n, p_req, alpha)
-    if r_star is None:
-        return 0.0
-    return binom.sf(r_star - 1, n, p_true)  # P(R >= r_star)
-
-
-def find_min_n(p_req, p_exp, power=0.80, alpha=0.05,
-               n_start=10, n_max=20000, window=30):
-    """Минимальный n, при котором мощность >= power для этого n
-    и для следующих window значений (защита от немонотонности мощности)."""
-    if p_exp <= p_req:
-        raise ValueError("Ожидаемое значение не выше порога: план infeasible")
-    for n in range(n_start, n_max + 1):
-        if all(power_accept(m, p_exp, p_req, alpha) >= power
-               for m in range(n, n + window)):
-            return n
-    raise ValueError("Требуемая мощность недостижима при n <= n_max")
-
-
-def per_metric_power(joint_power, m):
-    """Мощность каждого из m независимых обязательных показателей
-    для совместной мощности joint_power."""
-    return joint_power ** (1 / m)
-
-
-# Пример: Se_exp = 0,95, Se_req = 0,90
-# find_min_n(0.90, 0.95, 0.80)                       -> 254
-# find_min_n(0.90, 0.95, per_metric_power(0.80, 2))  -> 315
-\end{verbatim}
+Расчет реализован функциями на языке Python: интервал Уилсона, точная мощность правила приемки по биномиальному распределению, поиск минимального объема с мощностью не ниже \(1-\beta\) и распределение совместной мощности между независимыми проверками. Код приведен в приложении В (листинг В.1); он воспроизводит значения таблицы 3.7.
 
 \hypertarget{ux43cux43eux434ux435ux43bux44c-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux44f-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}{%
 \subsection{3.1.7. Модель представления результатов}\label{ux43cux43eux434ux435ux43bux44c-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux44f-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}}

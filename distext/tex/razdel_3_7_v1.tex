@@ -529,52 +529,7 @@ S_{\mathrm{sens}},
 \hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}{%
 \subsection{3.7.11. Формальный алгоритм}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}}
 
-\begin{verbatim}
-Algorithm Decide_Conformity
-
-Input:
-  requirement passport R(t)
-  frozen dataset manifest M_D
-  D_test_frozen
-  GT and Quality reports
-  locked model predictions
-  TrialDesignPassport T
-  uncertainty capability passport U
-  center-stability results
-
-1. Validate versions, provenance, independence and frozen status.
-2. Calculate I_ready and I_feasible.
-3. If I_ready = 0 or I_feasible = 0:
-     return Inconclusive with reasons.
-4. Calculate primary metrics and both interval bounds (Sections 3.1-3.2).
-5. For every mandatory metric:
-     Accept_i, Reject_i -> S_i in {pass, fail, inconclusive}.
-6. S_acc = fail if any S_i = fail;
-         pass if all S_i = pass;
-         inconclusive otherwise.
-7. If Q_U is mandatory:
-     S_U = Q_U(t, M) from Section 3.4 (three-valued).
-   Else if not_applicable is allowed by R(t):
-     S_U = pass (recorded as not_applicable).
-   Else:
-     S_U = fail (mandatory output is missing).
-8. Evaluate center statuses and Delta_center (Section 3.6);
-   map to S_center in {pass, fail, inconclusive}.
-9. If multiple systems:
-     run paired comparison and conditional ranking (Section 3.3).
-10. Delta_core(sigma_0) = priority order on the primary scenario:
-      any of S_acc, S_U, S_center = fail -> NonCompliant;
-      all of S_acc, S_U, S_center = pass -> Compliant;
-      otherwise -> Inconclusive.
-10a. For every admissible scenario sigma in Sigma_adm:
-      repeat steps 4-8 under sigma and compute Delta_core(sigma).
-      If Delta_core(sigma) != Delta_core(sigma_0):
-          S_sens = unstable; record sigma.
-10b. If S_sens = unstable: Delta = Inconclusive;
-     else Delta = Delta_core(sigma_0).
-11. Create DecisionRecord with all evidence, statuses and limitations.
-12. Return Delta and the complete auditable report.
-\end{verbatim}
+Алгоритм \texttt{Decide\_Conformity} реализует правило 3.7.9. Сначала проверяются версии, происхождение, \(I_{\mathrm{ready}}\) и \(I_{\mathrm{feasible}}\) (строка 1). Затем по обеим границам интервалов формируются статусы \(S_{\mathrm{acc}}\), \(S_U\) и \(S_{\mathrm{center}}\) и частное решение \(\Delta_{\mathrm{core}}(\sigma_0)\); то же решение рассчитывается в каждом допустимом сценарии \(\sigma\in\Sigma_{\mathrm{adm}}\), и при расхождении итог --- «неопределенно» (строка 2), иначе \(\Delta=\Delta_{\mathrm{core}}(\sigma_0)\) (строка 3). Результат записывается в \texttt{DecisionRecord}. Псевдокод приведен в приложении А (листинг А.10).
 
 \hypertarget{ux441ux445ux435ux43cux430-ux430ux43bux433ux43eux440ux438ux442ux43cux430}{%
 \subsection{3.7.12. Схема алгоритма}\label{ux441ux445ux435ux43cux430-ux430ux43bux433ux43eux440ux438ux442ux43cux430}}

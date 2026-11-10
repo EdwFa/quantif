@@ -680,52 +680,7 @@ Active verification может использовать метод 3.4 для п
 \hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}{%
 \subsection{3.5.11. Формальный алгоритм}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}}
 
-\begin{verbatim}
-Algorithm Optimize_Trial_Design
-
-Input:
-  clinical role t
-  requirement passport R(t)
-  sampling frame D_frame
-  expected metrics and clinical margins
-  alpha, beta and multiplicity rules
-  cost model C
-  dependency structure U
-  design mode: fixed, adaptive or sequential
-
-1. Extract primary metrics, directions and estimands from R(t).
-2. For every mandatory check j compute the power function
-   pi_j(n) of its acceptance rule at P_exp (exact for Wilson,
-   simulation otherwise) and the actual alpha at P_req.
-3. Allocate the type II error between checks so that
-   prod_j (1 - beta_j) >= 1 - beta (joint power);
-   derive n_pos, n_neg, n_cal, n_repeat, n_strata,
-   n_centers and n_clusters from pi_j and beta_j.
-4. Build the feasible set using Ready_plan, GT,
-   representation and independence constraints.
-5. Calculate total cost for every feasible candidate design
-   (candidate = vector n together with allocation beta_j).
-6. Select the least-cost design satisfying all constraints,
-   including joint power >= 1 - beta.
-7. If mode = fixed:
-     freeze n and create D_candidate.
-8. If mode = adaptive:
-     register permitted re-estimation rule and error control.
-9. If mode = sequential:
-     register interim looks n(1) < ... < n(R) = n_max;
-     Accept boundaries U (spending alpha_i/2),
-     Reject boundaries L (spending alpha_i/(2 k_R)),
-     non-binding futility threshold eta;
-     at each look: any fail -> stop "does not conform";
-     all pass -> stop "conforms"; futility -> stop "inconclusive";
-     at n_max -> final rule 3.7.9.
-10. Simulate operating characteristics under null,
-    alternative, imbalance, clustering and order scenarios;
-    report joint power and actual alpha.
-11. Reject the design if alpha, joint power, coverage or
-    feasibility constraints are not satisfied.
-12. Return TrialDesignPassport and limitations.
-\end{verbatim}
+Алгоритм \texttt{Optimize\_Trial\_Design} рассчитывает функции мощности правил приемки всех обязательных проверок, распределяет ошибку II рода так, чтобы совместная мощность с учетом контроля эталона была не ниже \(1-\beta\), строит допустимое множество дизайнов и выбирает дизайн наименьшей стоимости. Для последовательного режима регистрируются просмотры, границы \(U_{i,r}\) и \(L_{i,r}\) и необязывающий порог бесперспективности \(\eta\). Операционные характеристики проверяются моделированием; дизайн отклоняется при невыполнении ограничений. Псевдокод приведен в приложении А (листинг А.8).
 
 \hypertarget{trialdesignpassport}{%
 \subsection{\texorpdfstring{3.5.12. \texttt{TrialDesignPassport}}{3.5.12. TrialDesignPassport}}\label{trialdesignpassport}}

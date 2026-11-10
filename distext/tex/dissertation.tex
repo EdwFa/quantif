@@ -9,6 +9,9 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyvrb}
 \usepackage{needspace}
+\setlength{\emergencystretch}{2em}
+\sloppy
+\makeatletter\def\verbatim@font{\small\ttfamily}\makeatother
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \def\LTcaptype{none}
 \newcommand{\real}[1]{#1}
@@ -53,4 +56,10 @@
 \input{spisok_sokrascheniy_i_uslovnyh_oboznacheniy.tex}
 \chapter*{Список литературы}\addcontentsline{toc}{chapter}{Список литературы}
 \input{spisok_literatury.tex}
+\chapter*{Приложение А. Псевдокод алгоритмов глав 2 и 3}\addcontentsline{toc}{chapter}{Приложение А. Псевдокод алгоритмов глав 2 и 3}
+\input{prilozhenie_a.tex}
+\chapter*{Приложение Б. Расширение метода формирования выборки на мультиклассовую классификацию}\addcontentsline{toc}{chapter}{Приложение Б. Расширение метода формирования выборки на мультиклассовую классификацию}
+\input{prilozhenie_b.tex}
+\chapter*{Приложение В. Программная реализация расчета объема выборки по мощности правила приемки}\addcontentsline{toc}{chapter}{Приложение В. Программная реализация расчета объема выборки по мощности правила приемки}
+\input{prilozhenie_v.tex}
 \end{document}

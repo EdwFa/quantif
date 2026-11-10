@@ -18,6 +18,9 @@ CHAPTERS = [
     ("Заключение", ["Заключение"], True),
     ("Список сокращений и условных обозначений", ["Список сокращений и условных обозначений"], True),
     ("Список литературы", ["Список литературы"], True),
+    ("Приложение А. Псевдокод алгоритмов глав 2 и 3", ["Приложение_А"], True),
+    ("Приложение Б. Расширение метода формирования выборки на мультиклассовую классификацию", ["Приложение_Б"], True),
+    ("Приложение В. Программная реализация расчета объема выборки по мощности правила приемки", ["Приложение_В"], True),
 ]
 
 def ascii_name(stem):
@@ -83,7 +86,7 @@ def figures_and_captions(md):
                 f"{cap}\n\\end{{center}}\n```")
     md = re.sub(r"(?ms)^```mermaid\n(.*?)^```\s*\n(?:\s*\n)*(Рисунок \d+\.\d+ — [^\n]*)", fig, md)
     # подпись таблицы по ГОСТ: слева над таблицей, без абзацного отступа
-    md = re.sub(r"(?m)^(Таблица \d+\.\d+ — [^\n]*)$", r"\\needspace{14\\baselineskip}\\noindent \1\\nopagebreak", md)
+    md = re.sub(r"(?m)^((?:Таблица|Листинг) [\dА-Я]+\.\d+ — [^\n]*)$", r"\\needspace{14\\baselineskip}\\noindent \1\\nopagebreak", md)
     return md
 
 def convert(stem, unnumbered):
@@ -120,6 +123,9 @@ main = r"""\documentclass[12pt,a4paper]{report}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyvrb}
 \usepackage{needspace}
+\setlength{\emergencystretch}{2em}
+\sloppy
+\makeatletter\def\verbatim@font{\small\ttfamily}\makeatother
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \def\LTcaptype{none}
 \newcommand{\real}[1]{#1}
