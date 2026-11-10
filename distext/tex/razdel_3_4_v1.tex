@@ -1,0 +1,651 @@
+\hypertarget{ux43cux435ux442ux43eux434-ux43eux446ux435ux43dux43aux438-ux43aux430ux447ux435ux441ux442ux432ux430-ux43aux432ux430ux43dux442ux438ux444ux438ux43aux430ux446ux438ux438-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux435ux43dux43dux43eux441ux442ux438-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux438ux445-ux43fux440ux43eux433ux43dux43eux437ux43eux432-ux441ux438ux438}{%
+\section{3.4. Метод оценки качества квантификации неопределенности диагностических прогнозов СИИ}\label{ux43cux435ux442ux43eux434-ux43eux446ux435ux43dux43aux438-ux43aux430ux447ux435ux441ux442ux432ux430-ux43aux432ux430ux43dux442ux438ux444ux438ux43aux430ux446ux438ux438-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux435ux43dux43dux43eux441ux442ux438-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux438ux445-ux43fux440ux43eux433ux43dux43eux437ux43eux432-ux441ux438ux438}}
+
+\hypertarget{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux438-ux433ux440ux430ux43dux438ux446ux44b-ux43cux435ux442ux43eux434ux430}{%
+\subsection{3.4.1. Назначение и границы метода}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux438-ux433ux440ux430ux43dux438ux446ux44b-ux43cux435ux442ux43eux434ux430}}
+
+Метод предназначен для оценки того, насколько вероятностные прогнозы и механизмы отказа диагностической СИИ отражают неопределенность ее решений. Он применяется к уже разработанной и заблокированной системе и не изменяет ее внутреннюю архитектуру.
+
+Метод не объявляет энтропию, Brier Score, конформное прогнозирование, selective classification или bootstrap самостоятельными изобретениями. Научный результат состоит в формализации протокола, который связывает доступные выходы конкретной СИИ с клинической ролью, требованиями, интервальной оценкой и итоговым статусом приемки.
+
+Оцениваются только те компоненты неопределенности, которые действительно доступны в выходе СИИ:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  вероятностная уверенность;
+\item
+  scalar uncertainty score;
+\item
+  ансамблевая или MC Dropout-вариативность;
+\item
+  селективный отказ;
+\item
+  conformal prediction set.
+\end{enumerate}
+
+Энтропия и margin характеризуют форму вероятностного выхода, но сами по себе не доказывают наличие или корректность оценки эпистемической неопределенности.
+
+\hypertarget{ux43fux430ux441ux43fux43eux440ux442-ux432ux43eux437ux43cux43eux436ux43dux43eux441ux442ux435ux439-ux441ux438ux438}{%
+\subsection{3.4.2. Паспорт возможностей СИИ}\label{ux43fux430ux441ux43fux43eux440ux442-ux432ux43eux437ux43cux43eux436ux43dux43eux441ux442ux435ux439-ux441ux438ux438}}
+
+До начала оценки формируется \texttt{UncertaintyCapabilityPassport}:
+
+\[
+\mathcal U(M)=
+\left(
+I_{\mathrm{prob}},
+I_{\mathrm{score}},
+I_{\mathrm{ensemble}},
+I_{\mathrm{abstain}},
+I_{\mathrm{conformal}},
+\mathrm{version}
+\right),
+\]
+
+где индикаторы показывают наличие:
+
+\begin{itemize}
+\tightlist
+\item
+  \(I_{\mathrm{prob}}\) --- вероятностного вектора;
+\item
+  \(I_{\mathrm{score}}\) --- отдельной оценки неопределенности;
+\item
+  \(I_{\mathrm{ensemble}}\) --- нескольких прогнозов или ансамблевой дисперсии;
+\item
+  \(I_{\mathrm{abstain}}\) --- механизма отказа;
+\item
+  \(I_{\mathrm{conformal}}\) --- conformal-множества прогнозов.
+\end{itemize}
+
+Отсутствие компонента не считается ошибкой СИИ автоматически. Оно означает, что соответствующий критерий имеет статус \texttt{not\_applicable}, если он не включен в паспорт требований для выбранной роли \(t\).
+
+\hypertarget{ux432ux44bux431ux43eux440ux43aux438-ux438-ux437ux430ux43fux440ux435ux442-ux443ux442ux435ux447ux43aux438}{%
+\subsection{3.4.3. Выборки и запрет утечки}\label{ux432ux44bux431ux43eux440ux43aux438-ux438-ux437ux430ux43fux440ux435ux442-ux443ux442ux435ux447ux43aux438}}
+
+Используются три логически независимых контура:
+
+\[
+D_{\mathrm{train}}
+\cap D_{\mathrm{cal}}
+\cap D_{\mathrm{test}}^{\mathrm{frozen}}
+=
+\varnothing.
+\]
+
+На \(D_{\mathrm{cal}}\) разрешается:
+
+\begin{itemize}
+\tightlist
+\item
+  температурное масштабирование;
+\item
+  настройка calibration intercept и slope;
+\item
+  выбор порога отказа \(\tau\);
+\item
+  настройка conformal-квантили;
+\item
+  выбор binning protocol для ECE;
+\item
+  настройка параметров selective classification.
+\end{itemize}
+
+\textbf{Кто выполняет настройку.} Перечисленные параметры являются частью испытываемой версии СИИ. Возможны два варианта, выбор между которыми фиксируется в \(\mathcal R(t)\) до испытания:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{Настройка разработчиком.} Калибровка, порог отказа и конформная квантиль определяются разработчиком на его калибровочной выборке и передаются вместе с заблокированной версией. Испытатель не изменяет их и проверяет на \(D_{\mathrm{test}}^{\mathrm{frozen}}\) именно эту конфигурацию. Это основной вариант: решение относится к той версии, которая будет применяться.
+\item
+  \emph{Настройка по протоколу испытателя.} Если разработчик передает только нескалиброванные оценки, настройка выполняется испытателем на независимой \(D_{\mathrm{cal}}\) по заранее опубликованному протоколу. Тогда объектом испытания является пара «СИИ + процедура настройки», решение распространяется только на эту пару, а настроенные параметры записываются в \texttt{DecisionRecord} как часть версии. Применение СИИ с другими параметрами требует повторной оценки.
+\end{enumerate}
+
+Повторная калибровка на данных конкретной медицинской организации после испытания является изменением системы и рассматривается в рамках плана изменений и постмаркетингового мониторинга {[}34{]}, а не как часть данного испытания.
+
+На \(D_{\mathrm{test}}^{\mathrm{frozen}}\) запрещается изменение этих параметров. Тестовая выборка используется для однократной оценки заранее определенных estimand.
+
+Отбор случаев по значениям неопределенности, полученным от тестируемой СИИ, запрещен.
+
+\hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux430ux44f-ux43cux43eux434ux435ux43bux44c-ux43dux430ux431ux43bux44eux434ux435ux43dux438ux44f}{%
+\subsection{3.4.4. Формальная модель наблюдения}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux430ux44f-ux43cux43eux434ux435ux43bux44c-ux43dux430ux431ux43bux44eux434ux435ux43dux438ux44f}}
+
+Для каждого случая доступны:
+
+\[
+z_i=
+\left(
+x_i,y_i,\widehat y_i,
+\widehat{\mathbf p}_i,
+u_i,\pi_i,s_i,h_i
+\right),
+\]
+
+где \(x_i\) --- входные данные, \(y_i\) --- Ground Truth, \(\widehat y_i\) --- решение СИИ, \(\widehat{\mathbf p}_i\) --- вероятности классов, \(u_i\) --- uncertainty score, \(\pi_i\) --- пациент, \(s_i\) --- центр, \(h_i\) --- страта.
+
+Для каждого показателя заранее фиксируются:
+
+\[
+\theta_j,\quad
+\operatorname{dir}(\theta_j),\quad
+\theta_{j,\mathrm{req}},\quad
+\alpha_j,\quad
+\mathcal I_{j,\mathrm{req}}.
+\]
+
+Направление приемки:
+
+\[
+\operatorname{dir}(\theta_j)
+\in
+\{\text{higher-is-better},\text{lower-is-better},\text{target-range}\}.
+\]
+
+\hypertarget{ux43aux430ux43bux438ux431ux440ux43eux432ux43aux430-ux432ux435ux440ux43eux44fux442ux43dux43eux441ux442ux43dux44bux445-ux43fux440ux43eux433ux43dux43eux437ux43eux432}{%
+\subsection{3.4.5. Калибровка вероятностных прогнозов}\label{ux43aux430ux43bux438ux431ux440ux43eux432ux43aux430-ux432ux435ux440ux43eux44fux442ux43dux43eux441ux442ux43dux44bux445-ux43fux440ux43eux433ux43dux43eux437ux43eux432}}
+
+Для бинарной задачи:
+
+\[
+BS=
+\frac1N
+\sum_{i=1}^{N}
+(\widehat p_i-y_i)^2.
+\]
+
+Для \(K\)-классов:
+
+\[
+BS_{\mathrm{multi}}
+=
+\frac1N
+\sum_{i=1}^{N}
+\sum_{k=1}^{K}
+(\widehat p_{ik}-\mathbb I(y_i=k))^2.
+\]
+
+Дополнительно рассчитываются:
+
+\begin{itemize}
+\tightlist
+\item
+  Log Loss;
+\item
+  calibration-in-the-large;
+\item
+  calibration slope;
+\item
+  ECE по заранее утвержденному binning protocol;
+\item
+  reliability diagram.
+\end{itemize}
+
+Brier Score, Log Loss и ECE являются показателями потерь и проверяются по верхней границе. Calibration-in-the-large и calibration slope проверяются по целевому диапазону:
+
+\[
+CI(\mathrm{calibration\text{-}in\text{-}the\text{-}large})
+\subseteq[-\delta_0,\delta_0],
+\]
+
+\[
+CI(\mathrm{calibration\ slope})
+\subseteq[1-\delta_1,1+\delta_1].
+\]
+
+ECE не используется как единственный критерий, поскольку зависит от числа, ширины и способа формирования bins.
+
+\hypertarget{ux43eux446ux435ux43dux43aux430-ux441ux43fux43eux441ux43eux431ux43dux43eux441ux442ux438-ux432ux44bux44fux432ux43bux44fux442ux44c-ux43eux448ux438ux431ux43aux438}{%
+\subsection{3.4.6. Оценка способности выявлять ошибки}\label{ux43eux446ux435ux43dux43aux430-ux441ux43fux43eux441ux43eux431ux43dux43eux441ux442ux438-ux432ux44bux44fux432ux43bux44fux442ux44c-ux43eux448ux438ux431ux43aux438}}
+
+Для каждого случая:
+
+\[
+e_i=\mathbb I(\widehat y_i\neq y_i).
+\]
+
+Uncertainty score должен иметь заранее зафиксированную ориентацию: большее \(u_i\) должно означать большую вероятность ошибки. Если исходная система использует обратный score, направление преобразуется до анализа.
+
+Рассчитываются:
+
+\begin{itemize}
+\tightlist
+\item
+  ROC-AUC выявления ошибки;
+\item
+  PR-AUC выявления ошибки;
+\item
+  распределение \(u_i\) среди правильных и ошибочных решений;
+\item
+  доля ошибок в заранее заданных квантилях uncertainty.
+\end{itemize}
+
+Для \(AUC_{\mathrm{error}}\) применяется нижняя граница:
+
+\[
+CI_{\mathrm{low}}(AUC_{\mathrm{error}})
+\geq
+AUC_{\mathrm{min}}.
+\]
+
+Интервал рассчитывается Wilson только для простых пропорций; для AUC, квантилей и зависимых наблюдений используется BCa или кластерный BCa по протоколу 3.2.
+
+\hypertarget{ux441ux435ux43bux435ux43aux442ux438ux432ux43dux430ux44f-ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44f}{%
+\subsection{3.4.7. Селективная классификация}\label{ux441ux435ux43bux435ux43aux442ux438ux432ux43dux430ux44f-ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux446ux438ux44f}}
+
+Порог отказа \(\tau\) фиксируется на \(D_{\mathrm{cal}}\). На тесте определяется:
+
+\[
+a_i(\tau)=\mathbb I(u_i\leq\tau),
+\]
+
+\[
+Coverage(\tau)
+=
+\frac{\sum_i a_i(\tau)}{N},
+\]
+
+\[
+Risk(\tau)
+=
+\frac{
+\sum_i a_i(\tau)e_i
+}{
+\sum_i a_i(\tau)
+}.
+\]
+
+При \(\sum_i a_i(\tau)=0\) значение \(Risk(\tau)\) не вычисляется и получает статус \texttt{undefined}.
+
+Для каждой заранее заданной точки \(\tau\) фиксируются:
+
+\begin{itemize}
+\tightlist
+\item
+  минимальное покрытие \(Coverage_{\min}\);
+\item
+  максимальный риск \(Risk_{\max}\);
+\item
+  минимальное число принятых независимых единиц;
+\item
+  правила маршрутизации отказа;
+\item
+  единица кластерного ресэмплинга.
+\end{itemize}
+
+Критерии:
+
+\[
+CI_{\mathrm{low}}(Coverage(\tau))
+\geq Coverage_{\min},
+\]
+
+\[
+CI_{\mathrm{up}}(Risk(\tau))
+\leq Risk_{\max}.
+\]
+
+Risk--Coverage Curve используется как диагностический результат. Площадь под кривой не заменяет заранее установленный критерий в клинически значимой точке.
+
+\hypertarget{conformal-prediction}{%
+\subsection{3.4.8. Conformal prediction}\label{conformal-prediction}}
+
+В этом подразделе \(\alpha\) обозначает допустимую долю непокрытия конформного множества (номинальное покрытие \(1-\alpha\)), а уровень доверительного интервала для наблюдаемого покрытия обозначается \(1-\gamma\).
+
+Для conformal-множества {[}20, 57{]}:
+
+\[
+\Gamma_{\alpha}(x_i)\subseteq\mathcal C.
+\]
+
+Проверяются:
+
+\[
+Coverage_{\mathrm{conf}}
+=
+\frac1N
+\sum_{i=1}^{N}
+\mathbb I(y_i\in\Gamma_{\alpha}(x_i)),
+\]
+
+\begin{itemize}
+\tightlist
+\item
+  глобальное покрытие;
+\item
+  class-conditional или Mondrian coverage;
+\item
+  покрытие критических страт;
+\item
+  средний размер множества;
+\item
+  доля одноэлементных множеств.
+\end{itemize}
+
+Применение conformal-критерия требует:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  отдельной \(D_{\mathrm{cal}}\);
+\item
+  заранее выбранного метода и score;
+\item
+  фиксированного уровня \(1-\alpha\);
+\item
+  проверки предпосылки exchangeability;
+\item
+  достаточного числа независимых единиц в каждой class-conditional страте.
+\end{enumerate}
+
+Гарантия покрытия conformal prediction маргинальна и опирается на обменность калибровочных и тестовых наблюдений. Между центрами, типами оборудования и периодами сбора обменность не гарантирована. Поэтому глобальное покрытие само по себе не подтверждает покрытие в отдельном центре. Покрытие проверяется отдельно в каждом центре:
+
+\[
+Coverage_{\mathrm{conf}}^{(c)}
+=
+\frac{1}{N_c}
+\sum_{i\in c}
+\mathbb I(y_i\in\Gamma_{\alpha}(x_i)).
+\]
+
+Правило приемки не может требовать, чтобы нижняя доверительная граница покрытия достигала номинального уровня \(1-\alpha\). Причины следующие.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Корректный метод дает покрытие около \(1-\alpha\), а не выше.} Для split conformal prediction при обменности данных маргинальное покрытие лежит в пределах
+\end{enumerate}
+
+\[
+1-\alpha
+\leq
+\mathbb P\!\left(y\in\Gamma_{\alpha}(x)\right)
+\leq
+1-\alpha+\frac{1}{n_{\mathrm{cal}}+1}.
+\]
+
+Правильно работающий метод имеет истинное покрытие практически равное \(1-\alpha\).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\item
+  \textbf{Наблюдаемое покрытие случайно дважды.} Во-первых, порог \(\widehat q\) зависит от конкретной калибровочной выборки, и покрытие при фиксированном \(D_{\mathrm{cal}}\) колеблется вокруг \(1-\alpha\) с дисперсией порядка \(\alpha(1-\alpha)/(n_{\mathrm{cal}}+2)\). Во-вторых, покрытие в центре оценивается по конечному числу \(N_c\) тестовых случаев, и интервал имеет полуширину порядка \(z_{1-\gamma/2}\sqrt{\alpha(1-\alpha)/N_c}\).
+\item
+  \textbf{Условие \(CI_{\mathrm{low}}\ge 1-\alpha\) требует превосходства, а не соответствия.} Оно выполняется только тогда, когда истинное покрытие превышает номинальное примерно на полуширину интервала. Для корректно откалиброванного метода вероятность пройти такой критерий не растет с объемом выборки, а остается низкой. Критерий систематически отклоняет правильно работающие системы и поощряет избыточно широкие множества, которые клинически малоинформативны.
+\end{enumerate}
+
+Поэтому проверка покрытия формулируется как проверка непревосходства недопокрытия с заранее заданной допустимой погрешностью \(\varepsilon>0\):
+
+\[
+\min_{c}\;CI_{\mathrm{low}}\!\left(Coverage_{\mathrm{conf}}^{(c)}\right)\geq 1-\alpha-\varepsilon.
+\]
+
+Статусы определяются так:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Условие
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Статус
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(CI_{\mathrm{low}}^{(c)}\ge 1-\alpha-\varepsilon\) для всех центров & соответствует \\
+\(CI_{\mathrm{high}}^{(c)}< 1-\alpha-\varepsilon\) хотя бы для одного центра & не соответствует \\
+иначе & неопределенно \\
+\end{longtable}
+
+Статус «не соответствует» присваивается только при доказанном недопокрытии: весь интервал центра лежит ниже допустимого уровня. Если интервал включает допустимый уровень, данных недостаточно для вывода, и статус --- «неопределенно».
+
+Допустимая погрешность \(\varepsilon\) фиксируется в паспорте требований до получения прогнозов и обосновывается клинически: какая доля случаев, в которых истинный класс не попал во множество, допустима для данной роли СИИ. Для критических классов \(\varepsilon\) задается меньше, чем для вторичных. Значение \(\varepsilon\) нельзя подбирать после просмотра результатов.
+
+Допустимая погрешность и объем центра связаны. Чтобы корректный метод с покрытием \(1-\alpha\) проходил критерий с заданной вероятностью, объем \(N_c\) планируется по мощности правила приемки (подраздел 3.1.6): минимальный \(N_c\), при котором вероятность того, что нижняя граница интервала Уилсона окажется не ниже \(1-\alpha-\varepsilon\), при истинном покрытии \(1-\alpha\) не меньше \(1-\beta\). Условие «нижняя граница, вычисленная в точке \(1-\alpha\), не ниже \(1-\alpha-\varepsilon\)» для планирования недостаточно: оно дает мощность около 50\%. Например, при \(1-\alpha=0{,}90\) и \(\varepsilon=0{,}03\) такое условие дает \(N_c=455\) с мощностью 51\%, а мощность 80\% требует \(N_c=949\); при \(\varepsilon=0{,}05\) --- соответственно 184 и 378. Чем меньше \(\varepsilon\), тем больше требуемый \(N_c\). Центр с \(N_c\) меньше заданного минимума не исключается, а дает статус «неопределенно». Если центры не указаны, conformal-критерий получает статус «неопределенно», так как обменность между источниками данных не проверена.
+
+Глобальное покрытие не может компенсировать недостаточное покрытие критического класса. Для class-conditional покрытия применяется то же правило с допустимой погрешностью \(\varepsilon\).
+
+\hypertarget{ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c-ux43fux43e-ux441ux442ux440ux430ux442ux430ux43c-ux438-ux43fux440ux438-ux441ux434ux432ux438ux433ux435}{%
+\subsection{3.4.9. Устойчивость по стратам и при сдвиге}\label{ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c-ux43fux43e-ux441ux442ux440ux430ux442ux430ux43c-ux438-ux43fux440ux438-ux441ux434ux432ux438ux433ux435}}
+
+Оценка повторяется по заранее заданным:
+
+\begin{itemize}
+\tightlist
+\item
+  медицинским центрам;
+\item
+  временным периодам;
+\item
+  оборудованию и протоколам;
+\item
+  демографическим группам;
+\item
+  клиническим классам;
+\item
+  уровням качества входных данных.
+\end{itemize}
+
+Для каждой страты сохраняются estimand, объем, интервал и статус применимости. Высокая неопределенность не признается самостоятельным доказательством обнаружения distribution shift. Сдвиг оценивается отдельным протоколом сравнения распределений и изменением качества показателей.
+
+\hypertarget{ux438ux43dux442ux435ux440ux432ux430ux43bux44cux43dux430ux44f-ux43eux446ux435ux43dux43aux430}{%
+\subsection{3.4.10. Интервальная оценка}\label{ux438ux43dux442ux435ux440ux432ux430ux43bux44cux43dux430ux44f-ux43eux446ux435ux43dux43aux430}}
+
+Процедура выбирается по показателю:
+
+\begin{itemize}
+\tightlist
+\item
+  Wilson --- для независимых биномиальных пропорций;
+\item
+  BCa --- для Brier, Log Loss, ECE, AUC ошибки и сложных функций;
+\item
+  кластерный BCa --- при повторных наблюдениях;
+\item
+  иерархический bootstrap --- при структуре «центр--пациент--наблюдение».
+\end{itemize}
+
+Единица ресэмплинга должна совпадать с единицей независимости из 3.2. Все интервалы, число допустимых репликаций и доля вырожденных репликаций сохраняются в отчете.
+
+\hypertarget{role-specific-ux43aux440ux438ux442ux435ux440ux438ux439-q_u}{%
+\subsection{\texorpdfstring{3.4.11. Role-specific критерий \(Q_U\)}{3.4.11. Role-specific критерий Q\_U}}\label{role-specific-ux43aux440ux438ux442ux435ux440ux438ux439-q_u}}
+
+Обязательные показатели выбираются из паспорта требований:
+
+\[
+\mathcal I_{\mathrm{required}}(t,M)
+\subseteq
+\{
+I_{\mathrm{cal}},
+I_{\mathrm{error}},
+I_{\mathrm{selective}},
+I_{\mathrm{coverage}},
+I_{\mathrm{strata}}
+\}.
+\]
+
+Компоненты, которые недоступны конкретной СИИ и не являются обязательными для роли, получают статус \texttt{not\_applicable}. Исследовательские показатели не входят в итоговое решение.
+
+Каждый компонент \(I_j\) имеет трехзначный статус \(S_j\in\{\text{pass},\text{fail},\text{inconclusive}\}\), определяемый правилом раздела 3.1 по интервалам входящих в него показателей: \texttt{pass} --- все условия компонента доказанно выполнены, \texttt{fail} --- хотя бы одно условие доказанно нарушено (интервал уровня \(1-\alpha/k_R\) целиком по недопустимую сторону порога, подраздел 3.1.2.2), \texttt{inconclusive} --- иначе. Статус \texttt{not\_applicable} допускается только при разрешении в \(\mathcal R(t)\) и при агрегации считается выполненным.
+
+\[
+Q_U(t,M)
+=
+\begin{cases}
+\text{fail}, & \exists j\in\mathcal I_{\mathrm{required}}(t,M):\ S_j=\text{fail},\\
+\text{pass}, & \forall j\in\mathcal I_{\mathrm{required}}(t,M):\ S_j\in\{\text{pass},\text{not\_applicable}\},\\
+\text{inconclusive}, & \text{иначе}.
+\end{cases}
+\]
+
+Ниже приведены условия доказанного выполнения (\(S_j=\text{pass}\)). Условие доказанного нарушения для каждого из них формируется по той же схеме: для нижней границы --- верхняя граница ниже минимума, для верхней границы --- нижняя граница выше максимума, для целевого диапазона --- интервал вне диапазона. Для покрытия конформных множеств используется трехзначное правило подраздела 3.4.8 с допуском \(\varepsilon\).
+
+\[
+I_{\mathrm{cal}}
+=
+\mathbb I[
+CI_{\mathrm{up}}(BS)\leq BS_{\max}
+]
+\land
+\mathbb I[
+CI(\mathrm{calibration\ slope})
+\subseteq\mathcal I_{\mathrm{slope}}
+],
+\]
+
+\[
+I_{\mathrm{error}}
+=
+\mathbb I[
+CI_{\mathrm{low}}(AUC_{\mathrm{error}})
+\geq AUC_{\min}
+],
+\]
+
+\[
+I_{\mathrm{selective}}
+=
+\bigwedge_{\tau\in\mathcal T}
+\left[
+CI_{\mathrm{low}}(Coverage(\tau))\geq C_{\min}
+\land
+CI_{\mathrm{up}}(Risk(\tau))\leq R_{\max}
+\right].
+\]
+
+\hypertarget{ux438ux442ux43eux433ux43eux432ux44bux439-ux441ux442ux430ux442ux443ux441}{%
+\subsection{3.4.12. Итоговый статус}\label{ux438ux442ux43eux433ux43eux432ux44bux439-ux441ux442ux430ux442ux443ux441}}
+
+Итоговое решение:
+
+\[
+\Delta_U=
+\begin{cases}
+\text{неопределенно},&
+Ready(t)=0\text{ или обязательный estimand неприменим},\\
+\text{не соответствует},&
+Ready(t)=1\land Q_U(t,M)=\text{fail},\\
+\text{соответствует},&
+Ready(t)=1\land Q_U(t,M)=\text{pass},\\
+\text{неопределенно},&
+Ready(t)=1\land Q_U(t,M)=\text{inconclusive}.
+\end{cases}
+\]
+
+Строки проверяются сверху вниз. Статус «не соответствует» присваивается только при доказанном нарушении хотя бы одного обязательного компонента; недостаток данных для вывода дает «неопределенно».
+
+\textbf{Мощность комплексного критерия.} \(Q_U=\text{pass}\) требует доказанного выполнения всех обязательных компонентов, а для покрытия --- в каждом центре и критическом классе. Вероятность статуса \texttt{pass} для системы с действительно корректной неопределенностью равна совместной мощности этих проверок и при независимых данных --- произведению их мощностей (подраздел 3.1.6.3). При пяти обязательных компонентах с мощностью 80\% каждая она составляет лишь \(0{,}8^5\approx 33\%\), а с учетом проверки покрытия по нескольким центрам --- еще меньше. Поэтому: (1) состав \(\mathcal I_{\mathrm{required}}(t,M)\) ограничивается компонентами, действительно необходимыми для клинической роли; (2) объемы \(D_{\mathrm{test}}\), центров и критических классов планируются по совместной мощности \(Q_U\), оцениваемой симуляцией (раздел 3.5); (3) высокая доля статуса «неопределенно» у корректно работающих систем интерпретируется как недостаточность плана, а не как свойство системы.
+
+Статус «соответствует» означает только соответствие заранее заданным критериям качества неопределенности. Он не является доказательством клинической полезности, безопасности внедрения или улучшения исходов лечения.
+
+\hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}{%
+\subsection{3.4.13. Формальный алгоритм}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}}
+
+\begin{verbatim}
+Algorithm Evaluate_Uncertainty_Quality
+
+Input:
+  D_test_frozen
+  D_cal
+  locked model M
+  capability passport U(M)
+  requirement passport R(t)
+  required estimands and thresholds
+  resampling protocol from Section 3.2
+
+1. Validate D_cal, D_test_frozen, model version and absence of leakage.
+2. Determine applicable and required components from U(M) and R(t).
+3. Freeze calibration parameters, tau, bins and conformal quantiles.
+4. Validate probabilities, uncertainty orientation and class definitions.
+5. Evaluate calibration estimands and intervals.
+6. Evaluate error-detection estimands and intervals.
+7. Evaluate selective criteria at pre-specified tau values.
+8. If applicable, evaluate conformal coverage and set size.
+9. Repeat required estimands for critical strata and clusters.
+10. Register undefined, not_applicable and insufficient_data statuses.
+11. Calculate Q_U(t,M) from mandatory components only.
+12. Return intervals, diagnostics, provenance, Q_U and Delta_U.
+\end{verbatim}
+
+\hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}{%
+\subsection{3.4.14. Экспериментальная проверка}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}}
+
+Метод проверяется на моделируемых и клинических данных в сценариях:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  хорошо откалиброванные и систематически переуверенные прогнозы;
+\item
+  малый и редкий положительный класс;
+\item
+  повторные наблюдения одного пациента;
+\item
+  межцентровый сдвиг;
+\item
+  разные уровни покрытия selective classification;
+\item
+  глобальное и class-conditional conformal coverage;
+\item
+  отсутствие отдельных компонентов uncertainty passport.
+\end{enumerate}
+
+Сравниваются:
+
+\begin{itemize}
+\tightlist
+\item
+  Brier и Log Loss;
+\item
+  calibration intercept/slope и ECE;
+\item
+  ROC/PR AUC выявления ошибок;
+\item
+  Risk--Coverage Curve;
+\item
+  глобальное и class-conditional conformal coverage;
+\item
+  Wilson, BCa и кластерный BCa;
+\item
+  частота ложного статуса «соответствует»;
+\item
+  доля неопределенных результатов.
+\end{itemize}
+
+\hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}{%
+\subsection{3.4.15. Ограничения}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Один вероятностный прогноз не позволяет доказать разделение aleatoric и epistemic uncertainty.
+\item
+  Калибровка на одной популяции не гарантирует калибровку при сдвиге.
+\item
+  Conformal coverage зависит от exchangeability и качества \(D_{\mathrm{cal}}\).
+\item
+  Наличие uncertainty score не означает его диагностическую полезность.
+\item
+  При малом числе независимых кластеров интервалы могут быть нестабильны.
+\item
+  Нельзя удалять отказы из клинического маршрута и интерпретировать оставшуюся точность без учета coverage.
+\item
+  \(Q_U\) оценивает качество неопределенности, а не clinical utility.
+\end{enumerate}
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+В разделе сформирован зависящий от клинической роли метод оценки качества квантификации неопределенности диагностических СИИ. Он использует только доступные компоненты конкретной системы, разделяет калибровку, выявление ошибок, селективный риск, conformal coverage и устойчивость по стратам.
+
+Формальное решение строится на \(D_{\mathrm{test}}^{\mathrm{frozen}}\), заранее настроенной \(D_{\mathrm{cal}}\), соответствующих estimand, интервальных критериях и паспорте обязательных компонентов. Итоговый статус \(\Delta_U\) не подменяет клиническую оценку полезности и безопасности.

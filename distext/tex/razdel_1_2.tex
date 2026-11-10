@@ -1,0 +1,265 @@
+\hypertarget{ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux43eux439-ux442ux43eux447ux43dux43eux441ux442ux438-ux438-ux43aux43bux438ux43dux438ux447ux435ux441ux43aux430ux44f-ux438ux43dux442ux435ux440ux43fux440ux435ux442ux430ux446ux438ux44f-ux43eux448ux438ux431ux43eux43a}{%
+\section{1.2. Показатели диагностической точности и клиническая интерпретация ошибок}\label{ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux43eux439-ux442ux43eux447ux43dux43eux441ux442ux438-ux438-ux43aux43bux438ux43dux438ux447ux435ux441ux43aux430ux44f-ux438ux43dux442ux435ux440ux43fux440ux435ux442ux430ux446ux438ux44f-ux43eux448ux438ux431ux43eux43a}}
+
+Предмет раздела ограничен диагностической классификацией. Рассматриваются бинарное решение «есть / нет целевого состояния», многоклассовая диагностическая метка и, при наличии, вероятность или оценка неопределенности. Мультиметочная разметка, порядковые шкалы тяжести, анализ выживаемости с цензурированием, сегментация, кластеризация и свободный клинический текст используются только как границы применимости и не образуют отдельной системы показателей в этой работе.
+
+Клиническая роль СИИ фиксируется до выбора метрик. Далее используются шесть ролей, введенных в разделе 1.1: скрининг, подтверждение, диагностика, прогноз, мониторинг и поддержка решения в контуре СППВР.
+
+\hypertarget{ux43cux430ux442ux440ux438ux446ux430-ux43eux448ux438ux431ux43eux43a-ux438-ux437ux43dux430ux43cux435ux43dux430ux442ux435ux43bux438-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux435ux439}{%
+\subsection{1.2.1. Матрица ошибок и знаменатели показателей}\label{ux43cux430ux442ux440ux438ux446ux430-ux43eux448ux438ux431ux43eux43a-ux438-ux437ux43dux430ux43cux435ux43dux430ux442ux435ux43bux438-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux435ux439}}
+
+Базовым объектом расчета является матрица ошибок относительно эталонного значения. Для бинарного случая она задает четыре счета: истинно положительные \(TP\), истинно отрицательные \(TN\), ложноположительные \(FP\) и ложноотрицательные \(FN\). Знаменатели показателей различны:
+
+\begin{itemize}
+\tightlist
+\item
+  для \(Se\) и \(FNR\) --- число положительных случаев \(n_{\mathrm{pos}}=TP+FN\);
+\item
+  для \(Sp\) и \(FPR\) --- число отрицательных случаев \(n_{\mathrm{neg}}=TN+FP\);
+\item
+  для \(PPV\), \(NPV\), \(FDR\) и \(FOR\) --- составы прогнозов, а значит и распространенность;
+\item
+  для \(Accuracy\) --- весь объем \(N=n_{\mathrm{pos}}+n_{\mathrm{neg}}\).
+\end{itemize}
+
+Поэтому общий размер выборки не заменяет раздельного планирования \(n_{\mathrm{pos}}\) и \(n_{\mathrm{neg}}\). Единица наблюдения (пациент, исследование, эпизод) должна быть зафиксирована до расчета: если несколько исследований принадлежат одному пациенту, независимость счетов не предполагается автоматически.
+
+Многоклассовая задача сводится к набору одноклассовых сопоставлений «класс против остальных» либо к матрице стоимости ошибок \(W(t)\). Это расширение, а не отдельный предмет: основные требования к знаменателям сохраняются.
+
+\hypertarget{ux441ux438ux441ux442ux435ux43cux430-ux43cux435ux442ux440ux438ux43a-ux43fux440ux43eux438ux437ux432ux43eux434ux43dux44bux445-ux43eux442-ux43cux430ux442ux440ux438ux446ux44b-ux43eux448ux438ux431ux43eux43a}{%
+\subsection{1.2.2. Система метрик, производных от матрицы ошибок}\label{ux441ux438ux441ux442ux435ux43cux430-ux43cux435ux442ux440ux438ux43a-ux43fux440ux43eux438ux437ux432ux43eux434ux43dux44bux445-ux43eux442-ux43cux430ux442ux440ux438ux446ux44b-ux43eux448ux438ux431ux43eux43a}}
+
+Для оценки диагностической точности используется система из 13 взаимосвязанных показателей (таблица 1.1). Определения чувствительности, специфичности, прогностических значений и отношений правдоподобия соответствуют стандартной терминологии диагностических исследований {[}8{]}.
+
+\textbf{Таблица 1.1. Система технических метрик диагностической классификации}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0882}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2647}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2353}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4118}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+№
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Метрика
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Формула
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Специфика для медицины
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & \textbf{Sensitivity} & \(TP / (TP + FN)\) & Критична для исключения пропусков при скрининге. \\
+2 & \textbf{Specificity} & \(TN / (TN + FP)\) & Важна для исключения ложной верификации. \\
+3 & \textbf{FPR} & \(FP / (FP + TN)\) & Доля ложных тревог (гипердиагностика). Равна \(1-Sp\). \\
+4 & \textbf{FNR} & \(FN / (FN + TP)\) & Частота промахов (упущенная патология). Равна \(1-Se\). \\
+5 & \textbf{PPV (Precision)} & \(TP / (TP + FP)\) & Доверие врача к положительному ответу ИИ. Зависит от распространенности. \\
+6 & \textbf{NPV} & \(TN / (TN + FN)\) & Доверие к отрицательному ответу системы. Зависит от распространенности. \\
+7 & \textbf{FOR} & \(FN / (FN + TN)\) & Доля больных среди признанных «здоровыми». \\
+8 & \textbf{FDR} & \(FP / (FP + TP)\) & Доля здоровых среди признанных «больными». \\
+9 & \textbf{Accuracy} & \((TP + TN) / N\) & Информативна только при сбалансированных классах. \\
+10 & \textbf{Classification Error} & \(1 - Accuracy\) & Общая частота ошибок системы. \\
+11 & \textbf{LR+} & \(Se / FPR\) & Насколько положительный тест повышает шансы болезни. \\
+12 & \textbf{LR--} & \(FNR / Sp\) & Насколько отрицательный тест снижает шансы болезни. \\
+13 & \textbf{DOR} & \(LR+ / LR-\) & Сводная мера дискриминации; не зависит от распространенности, но зависит от спектра случаев. \\
+\end{longtable}
+
+\(FNR\) и \(FPR\) не задают отдельного знаменателя: их объем совпадает с объемом \(Se\) и \(Sp\). Поэтому они не могут быть самостоятельными основными показателями при планировании выборки. \(LR+\), \(LR-\) и \(DOR\) интерпретируются после того, как обеспечена достаточность \(Se\) и \(Sp\); отдельный расчет \(n_{\mathrm{pos}}\) и \(n_{\mathrm{neg}}\) по ним не выполняется. DOR является сводной характеристикой и не позволяет отдельно взвесить пользу истинно положительных результатов и цену ложноположительных результатов {[}9{]}.
+
+\hypertarget{ux432ux435ux440ux43eux44fux442ux43dux43eux441ux442ux43dux44bux439-ux441ux43bux43eux439-ux43eux446ux435ux43dux43aux438}{%
+\subsection{1.2.3. Вероятностный слой оценки}\label{ux432ux435ux440ux43eux44fux442ux43dux43eux441ux442ux43dux44bux439-ux441ux43bux43eux439-ux43eux446ux435ux43dux43aux438}}
+
+Если СИИ выдает вероятность \(\widehat p_i\) или оценку неопределенности \(u_i\), матрицы ошибок недостаточно. Вероятностный слой разделяется на два свойства. Калибровка --- Brier Score, Log Loss, ECE, reliability diagram, calibration-in-the-large и calibration slope --- проверяет, совпадает ли заявленная вероятность с наблюдаемой частотой события {[}10--12{]}. Дискриминация, измеряемая AUROC, проверяет, разделяет ли прогноз случаи с наступлением и без наступления исхода. Модель, которая всем случаям присваивает распространенность исхода, может быть хорошо откалибрована и одновременно не различать индивидуальный риск. Поэтому для роли «прогноз» калибровка не назначается единственным основным показателем.
+
+Показатели кластеризации, сегментации, регрессии и анализа выживаемости в систему приемки не входят. Они относятся к задачам вне предмета исследования.
+
+\hypertarget{ux440ux43eux43bux44c-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux435ux439-ux432-ux437ux430ux432ux438ux441ux438ux43cux43eux441ux442ux438-ux43eux442-ux43aux43bux438ux43dux438ux447ux435ux441ux43aux43eux439-ux437ux430ux434ux430ux447ux438}{%
+\subsection{1.2.4. Роль показателей в зависимости от клинической задачи}\label{ux440ux43eux43bux44c-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux435ux439-ux432-ux437ux430ux432ux438ux441ux438ux43cux43eux441ux442ux438-ux43eux442-ux43aux43bux438ux43dux438ux447ux435ux441ux43aux43eux439-ux437ux430ux434ux430ux447ux438}}
+
+Таблица 1.1 задает полный набор показателей, производных от матрицы ошибок. Таблица 1.2 не сокращает этот набор, а назначает каждому показателю роль в конкретной клинической задаче: \textbf{основной}, \textbf{дополнительный} или \textbf{не применяется как ведущий}.
+
+Основные показатели определяют критерии приемки и расчет объема тестовой выборки (раздел 2.2). В основные назначаются только величины с независимыми знаменателями. Дополнительные рассчитываются обязательно, но не задают минимальный объем. Показатели, помеченные как неприменимые, не исключаются из отчета: они могут быть приведены справочно, однако решение о соответствии по ним не принимается.
+
+\textbf{Таблица 1.2. Роль показателей таблицы 1.1 в зависимости от клинической задачи}
+
+Обозначения: \textbf{О} --- основной; \textbf{Д} --- дополнительный; \textbf{---} --- не используется как ведущий критерий.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0833}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0833}}
+  >{\centering\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1389}}
+  >{\centering\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1389}}
+  >{\centering\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1389}}
+  >{\centering\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1389}}
+  >{\centering\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1389}}
+  >{\centering\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1389}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+№
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Показатель
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Скрининг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Подтверждение
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Диагностика
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Прогноз
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Мониторинг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Решение (СППВР)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & \textbf{Sensitivity} & О & Д & О & Д & О & Д \\
+2 & \textbf{Specificity} & Д & О & О & Д & О & Д \\
+3 & \textbf{FPR} & Д & Д & Д & Д & Д & Д \\
+4 & \textbf{FNR} & Д & Д & Д & Д & Д & Д \\
+5 & \textbf{PPV} & Д & О & Д & Д & Д & О \\
+6 & \textbf{NPV} & О & Д & Д & Д & Д & Д \\
+7 & \textbf{FOR} & Д & --- & Д & Д & Д & Д \\
+8 & \textbf{FDR} & --- & Д & Д & Д & Д & Д \\
+9 & \textbf{Accuracy} & --- & --- & --- & --- & --- & --- \\
+10 & \textbf{Classification Error} & --- & --- & --- & --- & --- & --- \\
+11 & \textbf{LR+} & Д & Д & Д & Д & Д & Д \\
+12 & \textbf{LR--} & Д & Д & Д & Д & Д & Д \\
+13 & \textbf{DOR} & Д & Д & Д & Д & Д & Д \\
+\end{longtable}
+
+Отдельно от матрицы ошибок, но в той же логике ролей, учитывается вероятностный слой (таблица 1.3).
+
+\textbf{Таблица 1.3. Роль показателей вероятностного слоя в зависимости от клинической задачи}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0968}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0968}}
+  >{\centering\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1613}}
+  >{\centering\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1613}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Показатель
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Скрининг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Подтверждение
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Диагностика
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Прогноз
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Мониторинг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Решение (СППВР)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Калибровка} (calibration-in-the-large, calibration slope) & --- & Д & Д & О & Д & О \\
+\textbf{Brier Score} & --- & Д & Д & Д & Д & Д \\
+\textbf{AUROC} & --- & Д & Д & О & Д & Д \\
+\end{longtable}
+
+Калибровка в роли основного показателя задается парой показателей с целевыми диапазонами: calibration-in-the-large (CITL) и calibration slope. Brier Score объединяет дискриминацию и калибровку в одно число, поэтому не может заменить ни один из этих компонентов и используется как дополнительный сводный показатель с проверкой по верхней границе {[}11, 53, 54{]}.
+
+Итоговый вектор основных показателей:
+
+\[
+\mathbf{P}_{\mathrm{primary}}(t_{\mathrm{scr}})
+=
+(Se,\,NPV).
+\]
+
+\[
+\mathbf{P}_{\mathrm{primary}}(t_{\mathrm{conf}})
+=
+(Sp,\,PPV).
+\]
+
+\[
+\mathbf{P}_{\mathrm{primary}}(t_{\mathrm{diag}})
+=
+(Se,\,Sp).
+\]
+
+\[
+\mathbf{P}_{\mathrm{primary}}(t_{\mathrm{prog}})
+=
+(\mathrm{AUROC},\,\mathrm{CITL},\,\mathrm{slope}).
+\]
+
+\[
+\mathbf{P}_{\mathrm{primary}}(t_{\mathrm{mon}})
+=
+(Se,\,Sp).
+\]
+
+\[
+\mathbf{P}_{\mathrm{primary}}(t_{\mathrm{cdss}})
+=
+(\mathrm{CITL},\,\mathrm{slope},\,PPV).
+\]
+
+Пояснения к назначению ролей:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Скрининг.} Ведущие риски --- пропуск патологии и ложное успокоение. Основными остаются \(Se\) и \(NPV\). \(FNR\) и \(LR-\) рассчитываются, но не задают отдельного объема: первый совпадает с \(Se\), второй требует уже обеспеченных \(Se\) и \(Sp\) {[}8{]}.
+\item
+  \textbf{Подтверждение.} Ведущие риски --- гипердиагностика и напрасные вмешательства. Основными остаются \(Sp\) и \(PPV\); интерпретация \(PPV\) должна учитывать распространенность целевого состояния {[}8{]}.
+\item
+  \textbf{Диагностика.} Требуется одновременный контроль пропуска и ложной тревоги, поэтому основными являются \(Se\) и \(Sp\).
+\item
+  \textbf{Прогноз.} Дискретная метка сохраняется как дополнительная. Основными становятся AUROC и калибровка вероятности. Нижняя граница AUROC должна превышать порог, заданный до просмотра теста, а интервалы calibration-in-the-large и calibration slope --- лежать в целевом диапазоне. Brier Score рассчитывается как дополнительный показатель с проверкой по верхней границе и не заменяет ни дискриминацию, ни калибровку. Без вероятностного выхода и независимой калибровочной выборки роль не может быть принята {[}5, 11{]}.
+\item
+  \textbf{Мониторинг.} Нужен двусторонний контроль ложных пропусков и ложных тревог во времени. Основными остаются \(Se\) и \(Sp\); повторные наблюдения одного пациента учитываются в дизайне, а не вторым набором «основных» процентов.
+\item
+  \textbf{СППВР.} Врач действует по рекомендации системы, поэтому основными являются калибровка вероятности (calibration-in-the-large и calibration slope в целевых диапазонах) и \(PPV\). AUROC, Brier Score, \(Se\) и \(Sp\) сохраняются как дополнительные.
+\item
+  \textbf{Accuracy и Classification Error} не назначаются основными ни в одной роли: при дисбалансе классов они могут скрывать клинически значимые ошибки {[}8{]}.
+\item
+  Если в основные входят \(PPV\) или \(NPV\), обогащенный дизайн 50/50 недостаточен: нужна потоковая выборка либо документированный пересчет на целевую распространенность.
+\end{enumerate}
+
+Эта матрица является входом метода формирования выборки: роль \(t\) задает вектор \(\mathbf{P}_{\mathrm{primary}}(t)\), по которому в разделе 2.2 рассчитываются \(n_{\mathrm{pos}}\), \(n_{\mathrm{neg}}\) и критерий плановой готовности \(Ready_{\mathrm{plan}}(t)\).
+
+\hypertarget{ux441ux43bux435ux434ux441ux442ux432ux438ux44f-ux434ux43bux44f-ux43aux43eux43dux442ux443ux440ux430-ux438ux441ux43fux44bux442ux430ux43dux438ux44f}{%
+\subsection{1.2.5. Следствия для контура испытания}\label{ux441ux43bux435ux434ux441ux442ux432ux438ux44f-ux434ux43bux44f-ux43aux43eux43dux442ux443ux440ux430-ux438ux441ux43fux44bux442ux430ux43dux438ux44f}}
+
+Комплексное использование данной системы позволяет:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  выбрать ведущие критерии до сбора данных, а не после расчета всех 13 показателей;
+\item
+  планировать объем выборки по основным показателям роли, а не только по общей точности;
+\item
+  интерпретировать \(PPV\) и \(NPV\) только при известной или пересчитанной распространенности;
+\item
+  документировать ошибки пропуска и ложной тревоги даже тогда, когда они не задают объем;
+\item
+  оценивать вероятностный выход отдельно от интервалов \(Se\) и \(Sp\).
+\end{enumerate}
+
+Оптимизация порога решения СИИ не входит в контур независимого испытания. Порог выбирается и фиксируется на калибровочной или настроечной выборке до просмотра \(D_{\mathrm{test}}\). На тестовой выборке проверяется уже заблокированная версия системы {[}3--5, 12{]}.
+
+Предложенное назначение ролей закладывает основу для метода формирования тестовой выборки и моделей оптимизации процессов верификации, рассматриваемых в последующих главах.
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+Для диагностической классификации достаточна система из 13 показателей матрицы ошибок и отдельного вероятностного слоя. Основные метрики не универсальны: роль \(t\) задает короткий вектор \(\mathbf{P}_{\mathrm{primary}}(t)\) с независимыми знаменателями --- \(Se\) и \(NPV\) для скрининга, \(Sp\) и \(PPV\) для подтверждения, \(Se\) и \(Sp\) для диагностики и мониторинга, AUROC и калибровку для прогноза, калибровку и \(PPV\) для СППВР. \(Accuracy\), \(FNR\), \(FPR\) и \(LR\pm\) не планируют объем выборки. Порог решения фиксируется до теста. Эта матрица ролей является входом раздела 2.2 и постановки раздела 1.5.

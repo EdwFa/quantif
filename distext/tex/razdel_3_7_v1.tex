@@ -1,0 +1,638 @@
+\hypertarget{ux43aux43eux43cux43fux43bux435ux43aux441ux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c-ux43fux440ux438ux43dux44fux442ux438ux44f-ux440ux435ux448ux435ux43dux438ux44f-ux43e-ux441ux43eux43eux442ux432ux435ux442ux441ux442ux432ux438ux438-ux441ux438ux438-ux443ux441ux442ux430ux43dux43eux432ux43bux435ux43dux43dux44bux43c-ux442ux440ux435ux431ux43eux432ux430ux43dux438ux44fux43c}{%
+\section{3.7. Комплексный алгоритм принятия решения о соответствии СИИ установленным требованиям}\label{ux43aux43eux43cux43fux43bux435ux43aux441ux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c-ux43fux440ux438ux43dux44fux442ux438ux44f-ux440ux435ux448ux435ux43dux438ux44f-ux43e-ux441ux43eux43eux442ux432ux435ux442ux441ux442ux432ux438ux438-ux441ux438ux438-ux443ux441ux442ux430ux43dux43eux432ux43bux435ux43dux43dux44bux43c-ux442ux440ux435ux431ux43eux432ux430ux43dux438ux44fux43c}}
+
+\hypertarget{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux438-ux433ux440ux430ux43dux438ux446ux44b-ux43cux435ux442ux43eux434ux430}{%
+\subsection{3.7.1. Назначение и границы метода}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux438-ux433ux440ux430ux43dux438ux446ux44b-ux43cux435ux442ux43eux434ux430}}
+
+Раздел замыкает методы формирования данных главы 2 и методы оценки разделов 3.1--3.6 в единый воспроизводимый алгоритм. Алгоритм преобразует утвержденный протокол, замороженную тестовую выборку, прогнозы заблокированной СИИ и результаты статистической проверки в решение:
+
+\[
+\Delta\in
+\{
+\text{соответствует},
+\text{не соответствует},
+\text{неопределенно}
+\}.
+\]
+
+Алгоритм не выбирает клинические пороги после просмотра прогнозов, не заменяет экспертное решение о Ground Truth и не трактует соответствие диагностической точности как доказательство clinical utility или безопасности внедрения.
+
+\hypertarget{ux432ux445ux43eux434ux44b-ux430ux43bux433ux43eux440ux438ux442ux43cux430}{%
+\subsection{3.7.2. Входы алгоритма}\label{ux432ux445ux43eux434ux44b-ux430ux43bux433ux43eux440ux438ux442ux43cux430}}
+
+Входной пакет:
+
+\[
+\mathcal I_{\mathrm{decision}}
+=
+\left(
+\mathcal R(t),
+D_{\mathrm{test}}^{\mathrm{frozen}},
+\mathcal M_D,
+\mathrm{GTRecord},
+\mathrm{QualityReport},
+\mathrm{EvaluationRun},
+\mathcal T,
+\mathcal U,
+\mathcal W
+\right),
+\]
+
+где:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\mathcal R(t)\) --- паспорт клинической роли и требований;
+\item
+  \(D_{\mathrm{test}}^{\mathrm{frozen}}\) --- замороженная тестовая выборка;
+\item
+  \(\mathcal M_D\) --- манифест версии набора;
+\item
+  \texttt{GTRecord} --- записи эталона;
+\item
+  \texttt{QualityReport} --- техническая проверка данных;
+\item
+  \texttt{EvaluationRun} --- прогнозы заблокированной СИИ;
+\item
+  \(\mathcal T\) --- паспорт дизайна из 3.5;
+\item
+  \(\mathcal U\) --- паспорт возможностей uncertainty из 3.4;
+\item
+  \(\mathcal W\) --- матрица стоимости ошибок.
+\end{itemize}
+
+До раскрытия результатов СИИ должны быть зафиксированы:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  клиническая роль и целевая популяция;
+\item
+  основные и дополнительные показатели;
+\item
+  \(P_{i,\mathrm{req}}\), \(\operatorname{dir}(P_i)\), \(\alpha_i\) и число проверок \(k_R\) для условия доказанного нарушения;
+\item
+  клинические границы неразличимости;
+\item
+  требования к критическим стратам и центрам;
+\item
+  правила обработки пропусков и отказов;
+\item
+  метод интервальной оценки;
+\item
+  правила множественных сравнений;
+\item
+  обязательные компоненты \(Q_U\);
+\item
+  режим fixed, adaptive или sequential design; для последовательного режима --- просмотры, границы и правило бесперспективности (подраздел 3.5.9);
+\item
+  основной сценарий анализа \(\sigma_0\) и множество допустимых альтернативных сценариев \(\Sigma_{\mathrm{adm}}\) (подраздел 3.7.3).
+\end{enumerate}
+
+\hypertarget{ux440ux430ux437ux434ux435ux43bux44cux43dux44bux435-ux441ux442ux430ux442ux443ux441ux44b-ux43fux440ux43eux446ux435ux441ux441ux430}{%
+\subsection{3.7.3. Раздельные статусы процесса}\label{ux440ux430ux437ux434ux435ux43bux44cux43dux44bux435-ux441ux442ux430ux442ux443ux441ux44b-ux43fux440ux43eux446ux435ux441ux441ux430}}
+
+Алгоритм не сводит все проверки к одному индикатору. Формируются отдельные статусы:
+
+\hypertarget{ux433ux43eux442ux43eux432ux43dux43eux441ux442ux44c-ux434ux430ux43dux43dux44bux445}{%
+\subsubsection{Готовность данных}\label{ux433ux43eux442ux43eux432ux43dux43eux441ux442ux44c-ux434ux430ux43dux43dux44bux445}}
+
+\[
+I_{\mathrm{ready}}
+=
+I_{\mathrm{data}}
+\land
+I_{\mathrm{GT}}
+\land
+I_{\mathrm{independence}}
+\land
+I_{\mathrm{repr}}
+\land
+I_{\mathrm{design}}.
+\]
+
+Индикатор \(I_{\mathrm{ready}}\) совпадает с \(Ready(t)\) разделов 1.5, 3.2 и 3.4. \(I_{\mathrm{GT}}\) определяется в разделе 2.3, \(I_{\mathrm{data}}\) --- в разделе 2.4.
+
+Готовность данных и выполнимость дизайна --- двузначные индикаторы. Статусы трех содержательных проверок трехзначны:
+
+\[
+S_{\mathrm{acc}},\,S_{\mathrm{U}},\,S_{\mathrm{center}}
+\in
+\{\text{pass},\text{fail},\text{inconclusive}\}.
+\]
+
+Здесь \texttt{pass} --- требование доказанно выполнено, \texttt{fail} --- доказанно нарушено, \texttt{inconclusive} --- данных недостаточно для вывода в любую сторону.
+
+\hypertarget{ux43fux440ux438ux435ux43cux43aux430-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux435ux439-ux442ux43eux447ux43dux43eux441ux442ux438}{%
+\subsubsection{Приемка показателей точности}\label{ux43fux440ux438ux435ux43cux43aux430-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux435ux439-ux442ux43eux447ux43dux43eux441ux442ux438}}
+
+\(S_{\mathrm{acc}}\) определяется трехзначным правилом раздела 3.1: \texttt{fail}, если хотя бы для одного обязательного показателя \(\operatorname{Reject}_i=1\); \texttt{pass}, если для всех \(\operatorname{Accept}_i=1\); иначе \texttt{inconclusive}.
+
+\hypertarget{ux43aux430ux447ux435ux441ux442ux432ux43e-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux435ux43dux43dux43eux441ux442ux438}{%
+\subsubsection{Качество неопределенности}\label{ux43aux430ux447ux435ux441ux442ux432ux43e-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux435ux43dux43dux43eux441ux442ux438}}
+
+\[
+S_{\mathrm{U}}
+=
+\begin{cases}
+Q_U(t,M), & \text{если }Q_U\text{ обязателен для роли},\\
+\text{pass}, & \text{если }Q_U\text{ не обязателен и это разрешено }\mathcal R(t)
+\ (\text{статус }\texttt{not\_applicable}),
+\end{cases}
+\]
+
+где \(Q_U(t,M)\in\{\text{pass},\text{fail},\text{inconclusive}\}\) рассчитывается по разделу 3.4 только по обязательным и применимым компонентам.
+
+\hypertarget{ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux430ux44f-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c}{%
+\subsubsection{Межцентровая устойчивость}\label{ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux430ux44f-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c}}
+
+\[
+S_{\mathrm{center}}
+=
+\begin{cases}
+\text{pass}, & \Delta_{\mathrm{center}}=\text{устойчиво}
+\ \text{или проверка не обязательна по }\mathcal R(t),\\
+\text{fail}, & \Delta_{\mathrm{center}}=\text{неустойчиво},\\
+\text{inconclusive}, & \Delta_{\mathrm{center}}=\text{неопределенно}.
+\end{cases}
+\]
+
+\hypertarget{ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c-ux432ux44bux432ux43eux434ux430-ux43a-ux434ux43eux43fux443ux441ux442ux438ux43cux44bux43c-ux441ux446ux435ux43dux430ux440ux438ux44fux43c-ux430ux43dux430ux43bux438ux437ux430}{%
+\subsubsection{Устойчивость вывода к допустимым сценариям анализа}\label{ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c-ux432ux44bux432ux43eux434ux430-ux43a-ux434ux43eux43fux443ux441ux442ux438ux43cux44bux43c-ux441ux446ux435ux43dux430ux440ux438ux44fux43c-ux430ux43dux430ux43bux438ux437ux430}}
+
+Ряд решений плана анализа допускает несколько одинаково обоснованных вариантов: обработка случаев с неопределенным эталоном (раздел 2.3.12), схема стратификации и единица ресэмплинга (раздел 3.2.9), правила для редких классов и исследовательских страт. До испытания протокол фиксирует основной сценарий \(\sigma_0\) и небольшое множество допустимых альтернативных сценариев \(\Sigma_{\mathrm{adm}}\) --- только тех, которые признаны столь же обоснованными, как основной. Сценарии-«стресс-тесты» (например, отнесение всех неопределенных эталонов в худшую для системы сторону) рассчитываются и документируются, но в \(\Sigma_{\mathrm{adm}}\) не входят, если протокол прямо не указал иное.
+
+Для каждого сценария \(\sigma\in\{\sigma_0\}\cup\Sigma_{\mathrm{adm}}\) статусы \(S_{\mathrm{acc}}(\sigma)\), \(S_{\mathrm{U}}(\sigma)\), \(S_{\mathrm{center}}(\sigma)\) рассчитываются по правилам этого подраздела, а частное решение --- по правилу приоритетов без учета устойчивости:
+
+\[
+\Delta_{\mathrm{core}}(\sigma)=
+\begin{cases}
+\text{не соответствует}, & \exists X\in\{S_{\mathrm{acc}}(\sigma),S_{\mathrm{U}}(\sigma),S_{\mathrm{center}}(\sigma)\}:\ X=\text{fail},\\
+\text{соответствует}, & S_{\mathrm{acc}}(\sigma)=S_{\mathrm{U}}(\sigma)=S_{\mathrm{center}}(\sigma)=\text{pass},\\
+\text{неопределенно}, & \text{иначе}.
+\end{cases}
+\]
+
+Статус устойчивости:
+
+\[
+S_{\mathrm{sens}}=
+\begin{cases}
+\text{устойчиво}, & \Sigma_{\mathrm{adm}}=\varnothing\ \ \text{или}\ \ \Delta_{\mathrm{core}}(\sigma)=\Delta_{\mathrm{core}}(\sigma_0)\ \ \forall\sigma\in\Sigma_{\mathrm{adm}},\\
+\text{неустойчиво}, & \text{иначе}.
+\end{cases}
+\]
+
+Сравниваются решения, а не числовые границы: если сценарии меняют интервалы, но не меняют вывод, результат устойчив.
+
+\hypertarget{ux432ux44bux43fux43eux43bux43dux438ux43cux43eux441ux442ux44c-ux434ux438ux437ux430ux439ux43dux430}{%
+\subsubsection{Выполнимость дизайна}\label{ux432ux44bux43fux43eux43bux43dux438ux43cux43eux441ux442ux44c-ux434ux438ux437ux430ux439ux43dux430}}
+
+\[
+I_{\mathrm{feasible}}
+=
+\mathbb I[
+\mathcal T.\mathrm{status}
+\neq
+\text{infeasible}
+].
+\]
+
+\hypertarget{ux444ux43eux440ux43cux438ux440ux43eux432ux430ux43dux438ux435-ux434ux43eux43aux430ux437ux430ux442ux435ux43bux44cux441ux442ux432}{%
+\subsection{3.7.4. Формирование доказательств}\label{ux444ux43eux440ux43cux438ux440ux43eux432ux430ux43dux438ux435-ux434ux43eux43aux430ux437ux430ux442ux435ux43bux44cux441ux442ux432}}
+
+Перед расчетом итогового статуса выполняются следующие проверки:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  сверка версии СИИ и \texttt{EvaluationRun};
+\item
+  сверка \texttt{TestSetManifest} и \(D_{\mathrm{test}}^{\mathrm{frozen}}\);
+\item
+  проверка Ground Truth и технического качества;
+\item
+  проверка отсутствия пересечения с train/calibration;
+\item
+  проверка полноты обязательных классов и страт;
+\item
+  проверка соответствия фактического дизайна \(\mathcal T\);
+\item
+  расчет основных показателей;
+\item
+  построение интервалов по 3.1 и 3.2;
+\item
+  проверка \(\operatorname{Accept}_i\) и \(\operatorname{Reject}_i\), определение статусов \(S_i\);
+\item
+  оценка uncertainty по 3.4;
+\item
+  оценка центров по 3.6;
+\item
+  сохранение ограничений и причин каждого статуса.
+\end{enumerate}
+
+\hypertarget{ux443ux43dux438ux444ux438ux446ux438ux440ux43eux432ux430ux43dux43dux43eux435-ux43fux440ux430ux432ux438ux43bux43e-ux438ux43dux442ux435ux440ux432ux430ux43bux44cux43dux43eux439-ux43fux440ux438ux435ux43cux43aux438}{%
+\subsection{3.7.5. Унифицированное правило интервальной приемки}\label{ux443ux43dux438ux444ux438ux446ux438ux440ux43eux432ux430ux43dux43dux43eux435-ux43fux440ux430ux432ux438ux43bux43e-ux438ux43dux442ux435ux440ux432ux430ux43bux44cux43dux43eux439-ux43fux440ux438ux435ux43cux43aux438}}
+
+Для каждого обязательного показателя:
+
+\[
+\operatorname{Accept}_i=
+\begin{cases}
+CI_{\mathrm{low}}(P_i)
+\geq P_{i,\mathrm{req}},
+& \operatorname{dir}(P_i)=\text{higher-is-better},\\
+CI_{\mathrm{up}}(P_i)
+\leq P_{i,\mathrm{req}},
+& \operatorname{dir}(P_i)=\text{lower-is-better},\\
+CI(P_i)
+\subseteq\mathcal I_{i,\mathrm{req}},
+& \operatorname{dir}(P_i)=\text{target-range}.
+\end{cases}
+\]
+
+По тому же интервалу проверяется условие доказанного нарушения:
+
+\[
+\operatorname{Reject}_i=
+\begin{cases}
+CI_{\mathrm{up}}(P_i)
+< P_{i,\mathrm{req}},
+& \operatorname{dir}(P_i)=\text{higher-is-better},\\
+CI_{\mathrm{low}}(P_i)
+> P_{i,\mathrm{req}},
+& \operatorname{dir}(P_i)=\text{lower-is-better},\\
+CI(P_i)
+\cap\mathcal I_{i,\mathrm{req}}=\varnothing,
+& \operatorname{dir}(P_i)=\text{target-range}.
+\end{cases}
+\]
+
+Статус показателя: \(S_i=\text{pass}\) при \(\operatorname{Accept}_i=1\), \(S_i=\text{fail}\) при \(\operatorname{Reject}_i=1\), иначе \(S_i=\text{inconclusive}\) (раздел 3.1).
+
+Условие \(\operatorname{Reject}_i\) во всех проверках алгоритма --- по основным показателям, по подтверждающим центрам и по обязательным компонентам \(Q_U\) --- проверяется по интервалу уровня \(1-\alpha_i/k_R\), где \(k_R\) --- общее число таких проверок (подраздел 3.1.2.2). Тем самым вероятность ошибочного «соответствует» и вероятность ошибочного «не соответствует» ограничены одной величиной \(\max_i\alpha_i/2\). Значение \(k_R\) и состав проверок фиксируются до испытания и записываются в \texttt{DecisionRecord}.
+
+Если используется сложная, малая или зависимая выборка, интервал выбирается по протоколу 3.2. Невычислимый интервал дает \(S_i=\text{inconclusive}\) и не трактуется ни как выполнение, ни как нарушение условия.
+
+\hypertarget{ux43fux440ux430ux432ux438ux43bux43e-uncertainty}{%
+\subsection{3.7.6. Правило uncertainty}\label{ux43fux440ux430ux432ux438ux43bux43e-uncertainty}}
+
+Если uncertainty не является обязательным компонентом роли и не используется для отказа или маршрутизации, соответствующие критерии получают статус \texttt{not\_applicable}.
+
+Если uncertainty используется клинически, проверяются только заранее обязательные компоненты:
+
+\[
+Q_U(t,M)\in\{\text{pass},\text{fail},\text{inconclusive}\},
+\]
+
+где \texttt{fail} означает доказанное нарушение хотя бы одного обязательного компонента, \texttt{pass} --- доказанное выполнение всех обязательных компонентов, \texttt{inconclusive} --- остальные случаи (раздел 3.4.11).
+
+Применяются направления:
+
+\begin{itemize}
+\tightlist
+\item
+  calibration loss и selective risk --- верхняя граница;
+\item
+  coverage и \(AUC_{\mathrm{error}}\) --- нижняя граница;
+\item
+  calibration-in-the-large и calibration slope --- целевой диапазон.
+\end{itemize}
+
+\hypertarget{ux43fux440ux430ux432ux438ux43bux43e-ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux43eux439-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux438}{%
+\subsection{3.7.7. Правило межцентровой устойчивости}\label{ux43fux440ux430ux432ux438ux43bux43e-ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux43eux439-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux438}}
+
+Для подтверждающих центров учитываются локальные статусы из 3.6:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{pass};
+\item
+  \texttt{fail};
+\item
+  \texttt{insufficient\_data};
+\item
+  \texttt{exploratory};
+\item
+  \texttt{not\_comparable}.
+\end{itemize}
+
+Статус \texttt{fail} критического центра означает доказанное локальное нарушение и дает \(S_{\mathrm{center}}=\text{fail}\). Наличие \texttt{insufficient\_data} в обязательной целевой области при отсутствии \texttt{fail} дает \(S_{\mathrm{center}}=\text{inconclusive}\).
+
+Глобальная оценка не компенсирует локальный доказанный провал. Исследовательские центры не блокируют приемку, но включаются в ограничения применимости.
+
+\hypertarget{ux440ux43eux43bux44c-ux441ux440ux430ux432ux43dux435ux43dux438ux44f-ux438-ux440ux430ux43dux436ux438ux440ux43eux432ux430ux43dux438ux44f}{%
+\subsection{3.7.8. Роль сравнения и ранжирования}\label{ux440ux43eux43bux44c-ux441ux440ux430ux432ux43dux435ux43dux438ux44f-ux438-ux440ux430ux43dux436ux438ux440ux43eux432ux430ux43dux438ux44f}}
+
+При испытании одной СИИ итоговый рейтинг не формируется. При наличии нескольких систем:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  каждая система сначала проходит индивидуальную проверку \(S_{\mathrm{acc}}\);
+\item
+  затем рассчитываются парные разности по 3.3;
+\item
+  выполняются критические страты и коррекция множественных сравнений;
+\item
+  строится Pareto-множество;
+\item
+  условный рейтинг рассчитывается только для систем, допущенных к сравнению.
+\end{enumerate}
+
+Рейтинг не может компенсировать провал обязательной метрики и не заменяет решение \(\Delta\).
+
+\hypertarget{ux438ux442ux43eux433ux43eux432ux43eux435-ux43fux440ux430ux432ux438ux43bux43e-ux440ux435ux448ux435ux43dux438ux44f}{%
+\subsection{3.7.9. Итоговое правило решения}\label{ux438ux442ux43eux433ux43eux432ux43eux435-ux43fux440ux430ux432ux438ux43bux43e-ux440ux435ux448ux435ux43dux438ux44f}}
+
+Итоговый статус определяется правилом, строки которого проверяются сверху вниз:
+
+\[
+\Delta=
+\begin{cases}
+\text{неопределенно},
+&
+I_{\mathrm{ready}}=0
+\lor
+I_{\mathrm{feasible}}=0,\\[0.8ex]
+\text{неопределенно},
+&
+S_{\mathrm{sens}}=\text{неустойчиво},\\[0.8ex]
+\Delta_{\mathrm{core}}(\sigma_0),
+&
+\text{иначе},
+\end{cases}
+\]
+
+где \(\Delta_{\mathrm{core}}(\sigma_0)\) --- частное решение основного сценария (подраздел 3.7.3): «не соответствует», если хотя бы одна обязательная проверка дала \texttt{fail}; «соответствует», если все обязательные проверки дали \texttt{pass}; иначе «неопределенно».
+
+Каждая строка применяется только если не выполнена ни одна из предыдущих, поэтому статусы взаимоисключающие и покрывают все сочетания. Порядок отражает четыре принципа:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Недостоверные входные данные блокируют любой вывод.} При нарушении готовности данных, независимости, качества эталона или выполнимости дизайна интервалы нельзя интерпретировать, поэтому даже доказанное по ним нарушение не дает статуса «не соответствует».
+\item
+  \textbf{Вывод должен быть устойчив к допустимым вариантам анализа.} Если два заранее признанных одинаково обоснованными способа обработки данных приводят к разным выводам, данных недостаточно, чтобы выбрать между ними; итог --- «неопределенно», а сценарии, изменившие вывод, записываются в \texttt{DecisionRecord}. Требование применяется в обе стороны: неустойчивыми могут оказаться и «соответствует», и «не соответствует».
+\item
+  \textbf{Доказанное нарушение имеет приоритет над недостатком данных.} Если хотя бы одна обязательная проверка дала \texttt{fail}, неопределенность остальных проверок не меняет итог.
+\item
+  \textbf{«Соответствует» требует доказательства по всем обязательным проверкам.} Если ни одна проверка не провалена, но хотя бы одна неопределенна, итог --- «неопределенно», а не «соответствует».
+\end{enumerate}
+
+Проверка устойчивости может только заменить решение основного сценария на «неопределенно». Поэтому она не увеличивает вероятность ни ошибочного «соответствует», ни ошибочного «не соответствует» по сравнению с правилом без нее, но увеличивает долю неопределенных решений. Чтобы эта доля не росла без необходимости, множество \(\Sigma_{\mathrm{adm}}\) ограничивается двумя--четырьмя содержательно различными сценариями, а его состав и обоснование фиксируются до испытания.
+
+Если обязательный критерий неприменим из-за отсутствия соответствующего выхода СИИ (например, нет вероятностей при обязательном \(Q_U\)), статус \texttt{not\_applicable} допускается только при явном разрешении в \(\mathcal R(t)\) и при агрегации считается выполнением. Без такого разрешения отсутствие обязательного выхода означает, что система не предоставляет требуемую функцию, и соответствующая проверка получает статус \texttt{fail}.
+
+\hypertarget{decisionrecord}{%
+\subsection{\texorpdfstring{3.7.10. \texttt{DecisionRecord}}{3.7.10. DecisionRecord}}\label{decisionrecord}}
+
+Итог сохраняется как версионированная сущность:
+
+\[
+\mathrm{DecisionRecord}
+=
+\left(
+\mathrm{decision\_id},
+\mathrm{model\_version},
+\mathrm{protocol\_version},
+\mathrm{dataset\_manifest},
+I_{\mathrm{ready}},
+I_{\mathrm{feasible}},
+S_{\mathrm{acc}},
+S_{\mathrm{U}},
+S_{\mathrm{center}},
+S_{\mathrm{sens}},
+\Delta,
+\mathrm{evidence},
+\mathrm{limitations},
+\mathrm{created\_at}
+\right).
+\]
+
+\texttt{DecisionRecord} содержит:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  версии СИИ, протокола, схемы и правил;
+\item
+  идентификатор \texttt{TestSetManifest};
+\item
+  объемы и поток включения случаев;
+\item
+  результаты Ground Truth и качества данных;
+\item
+  точечные оценки и интервалы;
+\item
+  статусы \(S_i\) по каждому обязательному показателю с обеими границами интервала \(CI\) и границей интервала \(CI^{R}\), значение \(k_R\);
+\item
+  \texttt{Q\_U} и его компоненты;
+\item
+  локальные статусы центров;
+\item
+  результаты парных сравнений и ranking;
+\item
+  стоимость и режим дизайна; для последовательного режима --- номер просмотра и причина остановки (pass, fail, бесперспективность, исчерпан максимальный объем);
+\item
+  результаты основного и допустимых альтернативных сценариев анализа и перечень сценариев, изменивших вывод;
+\item
+  ограничения применимости;
+\item
+  причины итогового статуса.
+\end{enumerate}
+
+Изменение любого входного артефакта создает новую версию \texttt{DecisionRecord}.
+
+\hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}{%
+\subsection{3.7.11. Формальный алгоритм}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}}
+
+\begin{verbatim}
+Algorithm Decide_Conformity
+
+Input:
+  requirement passport R(t)
+  frozen dataset manifest M_D
+  D_test_frozen
+  GT and Quality reports
+  locked model predictions
+  TrialDesignPassport T
+  uncertainty capability passport U
+  center-stability results
+
+1. Validate versions, provenance, independence and frozen status.
+2. Calculate I_ready and I_feasible.
+3. If I_ready = 0 or I_feasible = 0:
+     return Inconclusive with reasons.
+4. Calculate primary metrics and both interval bounds (Sections 3.1-3.2).
+5. For every mandatory metric:
+     Accept_i, Reject_i -> S_i in {pass, fail, inconclusive}.
+6. S_acc = fail if any S_i = fail;
+         pass if all S_i = pass;
+         inconclusive otherwise.
+7. If Q_U is mandatory:
+     S_U = Q_U(t, M) from Section 3.4 (three-valued).
+   Else if not_applicable is allowed by R(t):
+     S_U = pass (recorded as not_applicable).
+   Else:
+     S_U = fail (mandatory output is missing).
+8. Evaluate center statuses and Delta_center (Section 3.6);
+   map to S_center in {pass, fail, inconclusive}.
+9. If multiple systems:
+     run paired comparison and conditional ranking (Section 3.3).
+10. Delta_core(sigma_0) = priority order on the primary scenario:
+      any of S_acc, S_U, S_center = fail -> NonCompliant;
+      all of S_acc, S_U, S_center = pass -> Compliant;
+      otherwise -> Inconclusive.
+10a. For every admissible scenario sigma in Sigma_adm:
+      repeat steps 4-8 under sigma and compute Delta_core(sigma).
+      If Delta_core(sigma) != Delta_core(sigma_0):
+          S_sens = unstable; record sigma.
+10b. If S_sens = unstable: Delta = Inconclusive;
+     else Delta = Delta_core(sigma_0).
+11. Create DecisionRecord with all evidence, statuses and limitations.
+12. Return Delta and the complete auditable report.
+\end{verbatim}
+
+\hypertarget{ux441ux445ux435ux43cux430-ux430ux43bux433ux43eux440ux438ux442ux43cux430}{%
+\subsection{3.7.12. Схема алгоритма}\label{ux441ux445ux435ux43cux430-ux430ux43bux433ux43eux440ux438ux442ux43cux430}}
+
+\begin{verbatim}
+flowchart TD
+    A["R(t), frozen manifest, GT, QualityReport"] --> B{"Версии и provenance корректны?"}
+    B -- "Нет" --> U["Неопределенно"]
+    B -- "Да" --> C{"I_ready и I_feasible?"}
+    C -- "Нет" --> U
+    C -- "Да" --> D["Метрики и обе границы интервалов 3.1–3.2"]
+    D --> S1["S_acc: pass / fail / inconclusive"]
+    D --> S2["S_U: pass / fail / inconclusive<br/>(not_applicable = pass, если разрешено R(t))"]
+    D --> S3["S_center: pass / fail / inconclusive"]
+    S1 --> E{"Есть хотя бы один fail?"}
+    S2 --> E
+    S3 --> E
+    E -- "Да" --> N0["Δcore: не соответствует"]
+    E -- "Нет" --> F{"Все три pass?"}
+    F -- "Да" --> K0["Δcore: соответствует"]
+    F -- "Нет" --> U0["Δcore: неопределенно"]
+    N0 --> G{"Вывод одинаков во всех<br/>допустимых сценариях Σadm?"}
+    K0 --> G
+    U0 --> G
+    G -- "Нет" --> U
+    G -- "Да, Δcore = не соответствует" --> N["Не соответствует"]
+    G -- "Да, Δcore = соответствует" --> K["Соответствует"]
+    G -- "Да, Δcore = неопределенно" --> U
+    N --> R["DecisionRecord"]
+    K --> R
+    U --> R
+\end{verbatim}
+
+\hypertarget{ux434ux435ux446ux435ux43dux442ux440ux430ux43bux438ux437ux43eux432ux430ux43dux43dux44bux439-ux440ux435ux436ux438ux43c}{%
+\subsection{3.7.13. Децентрализованный режим}\label{ux434ux435ux446ux435ux43dux442ux440ux430ux43bux438ux437ux43eux432ux430ux43dux43dux44bux439-ux440ux435ux436ux438ux43c}}
+
+При локальном хранении данных одинаковая версия валидатора выполняется в каждом центре. Локально формируются:
+
+\begin{itemize}
+\tightlist
+\item
+  локальные метрики и интервалы;
+\item
+  статусы центра;
+\item
+  sufficient statistics для допустимых глобальных оценок;
+\item
+  uncertainty-метрики;
+\item
+  контрольные суммы версий.
+\end{itemize}
+
+Центральный узел объединяет только те результаты, для которых достаточны переданные статистики. Если для BCa, calibration, парного сравнения или иерархической модели нужны первичные прогнозы, это ограничение фиксируется в \texttt{DecisionRecord}.
+
+Физическая децентрализация не изменяет правило \(\Delta\).
+
+\hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}{%
+\subsection{3.7.14. Экспериментальная проверка}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}}
+
+Алгоритм проверяется на сценариях:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  полностью готовый набор с соответствующей СИИ;
+\item
+  доказанное нарушение одного обязательного показателя (\(\operatorname{Reject}_i=1\));
+\item
+  интервал обязательного показателя содержит порог (ожидается «неопределенно»);
+\item
+  недостаток Ground Truth;
+\item
+  недостаток критического центра;
+\item
+  обязательный и необязательный uncertainty;
+\item
+  локальная деградация при высокой глобальной точности;
+\item
+  невыполнимый дизайн из 3.5;
+\item
+  несколько систем и конфликт между ranking и соответствием;
+\item
+  централизованный и децентрализованный расчет;
+\item
+  вывод основного сценария меняется в одном из допустимых сценариев анализа (ожидается «неопределенно»).
+\end{enumerate}
+
+Оцениваются:
+
+\begin{itemize}
+\tightlist
+\item
+  корректность статуса \(\Delta\);
+\item
+  частота ложного соответствия;
+\item
+  частота ложного несоответствия;
+\item
+  доля неопределенных решений;
+\item
+  воспроизводимость \texttt{DecisionRecord};
+\item
+  сохранение покрытия интервалов;
+\item
+  корректность обнаружения локального провала;
+\item
+  трассируемость всех входных версий.
+\end{itemize}
+
+\hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}{%
+\subsection{3.7.15. Ограничения}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  «Соответствует» означает соответствие заданным критериям испытания, а не доказанную clinical utility.
+\item
+  Недостаток данных нельзя устранить интегральным рейтингом или общей метрикой.
+\item
+  Ошибка Ground Truth может привести к неверному итоговому статусу.
+\item
+  Сложные децентрализованные метрики могут быть недоступны по агрегированным статистикам.
+\item
+  Результат применим только к целевой популяции и условиям, зафиксированным в протоколе.
+\item
+  Изменение порогов, метрик, состава набора или версии СИИ требует нового \texttt{DecisionRecord}.
+\end{enumerate}
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+В разделе сформирован комплексный алгоритм принятия решения о соответствии диагностической СИИ. Он разделяет готовность данных, выполнимость дизайна, приемку основных показателей, качество неопределенности, межцентровую устойчивость и устойчивость вывода к допустимым сценариям анализа.
+
+Итоговое решение строится по наследуемому трехзначному правилу \(\operatorname{Accept}_i/\operatorname{Reject}_i\) раздела 3.1, результатам 3.2--3.6 и фиксируется в версии \texttt{DecisionRecord}. Правило задано однозначно: недостоверные входные данные дают «неопределенно»; вывод, меняющийся между заранее признанными допустимыми сценариями анализа, --- «неопределенно»; доказанное нарушение хотя бы одной обязательной проверки --- «не соответствует»; доказанное выполнение всех обязательных проверок --- «соответствует»; интервал, содержащий порог, --- «неопределенно». Тем самым недостаток данных не смешивается ни с провалом, ни с соответствием.

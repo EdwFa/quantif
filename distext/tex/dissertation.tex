@@ -1,0 +1,55 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}\setsansfont{DejaVu Sans}\setmonofont{DejaVu Sans Mono}
+\usepackage{babel}\babelprovide[import,main]{russian}
+\usepackage{amsmath,amssymb}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{graphicx}
+\usepackage[margin=2cm,left=3cm,right=1.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyvrb}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\def\LTcaptype{none}
+\newcommand{\real}[1]{#1}
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\begin{document}
+\tableofcontents
+\chapter*{Введение}\addcontentsline{toc}{chapter}{Введение}
+\input{vvedenie.tex}
+\chapter*{Глава 1. Анализ методов оценки диагностической точности медицинских систем искусственного интеллекта и постановка задачи}\addcontentsline{toc}{chapter}{Глава 1. Анализ методов оценки диагностической точности медицинских систем искусственного интеллекта и постановка задачи}
+\input{razdel_1_1.tex}
+\input{razdel_1_2.tex}
+\input{razdel_1_3.tex}
+\input{razdel_1_4.tex}
+\input{razdel_1_5.tex}
+\chapter*{Глава 2. Модели и алгоритмы формирования верифицированных данных для оценки точности}\addcontentsline{toc}{chapter}{Глава 2. Модели и алгоритмы формирования верифицированных данных для оценки точности}
+\input{razdel_2_1_v1.tex}
+\input{razdel_2_2.tex}
+\input{razdel_2_3_v1.tex}
+\input{razdel_2_4_v1.tex}
+\input{razdel_2_5_v1.tex}
+\chapter*{Глава 3. Методы оценки, сравнения и оптимизации испытаний диагностических СИИ}\addcontentsline{toc}{chapter}{Глава 3. Методы оценки, сравнения и оптимизации испытаний диагностических СИИ}
+\input{razdel_3_1.tex}
+\input{razdel_3_2_v1.tex}
+\input{razdel_3_3_v1.tex}
+\input{razdel_3_4_v1.tex}
+\input{razdel_3_5_v1.tex}
+\input{razdel_3_6_v1.tex}
+\input{razdel_3_7_v1.tex}
+\chapter*{Глава 4. Программная реализация и экспериментальная проверка разработанных методов}\addcontentsline{toc}{chapter}{Глава 4. Программная реализация и экспериментальная проверка разработанных методов}
+\input{razdel_4_1.tex}
+\input{razdel_4_2.tex}
+\input{razdel_4_3.tex}
+\input{razdel_4_4.tex}
+\input{razdel_4_5.tex}
+\input{razdel_4_6.tex}
+\input{razdel_4_7.tex}
+\input{razdel_4_8.tex}
+\chapter*{Заключение}\addcontentsline{toc}{chapter}{Заключение}
+\input{zaklyuchenie.tex}
+\chapter*{Список сокращений и условных обозначений}\addcontentsline{toc}{chapter}{Список сокращений и условных обозначений}
+\input{spisok_sokrascheniy_i_uslovnyh_oboznacheniy.tex}
+\chapter*{Список литературы}\addcontentsline{toc}{chapter}{Список литературы}
+\input{spisok_literatury.tex}
+\end{document}

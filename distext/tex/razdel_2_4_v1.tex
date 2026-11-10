@@ -1,0 +1,518 @@
+\hypertarget{ux430ux43bux433ux43eux440ux438ux442ux43c-ux43cux43dux43eux433ux43eux443ux440ux43eux432ux43dux435ux432ux43eux439-ux442ux435ux445ux43dux438ux447ux435ux441ux43aux43eux439-ux432ux435ux440ux438ux444ux438ux43aux430ux446ux438ux438-ux438-ux43aux43eux43bux438ux447ux435ux441ux442ux432ux435ux43dux43dux430ux44f-ux43eux446ux435ux43dux43aux430-ux43aux430ux447ux435ux441ux442ux432ux430-ux434ux430ux43dux43dux44bux445}{%
+\section{2.4. Алгоритм многоуровневой технической верификации и количественная оценка качества данных}\label{ux430ux43bux433ux43eux440ux438ux442ux43c-ux43cux43dux43eux433ux43eux443ux440ux43eux432ux43dux435ux432ux43eux439-ux442ux435ux445ux43dux438ux447ux435ux441ux43aux43eux439-ux432ux435ux440ux438ux444ux438ux43aux430ux446ux438ux438-ux438-ux43aux43eux43bux438ux447ux435ux441ux442ux432ux435ux43dux43dux430ux44f-ux43eux446ux435ux43dux43aux430-ux43aux430ux447ux435ux441ux442ux432ux430-ux434ux430ux43dux43dux44bux445}}
+
+Раздел определяет техническую процедуру проверки данных, поступающих в контур испытаний диагностических СИИ. Его предметом являются структурная целостность, полнота, логическая и временная согласованность, отсутствие дублирования и прослеживаемость происхождения данных.
+
+Клиническое установление эталонной метки выполняется методом раздела 2.3. Техническая верификация не заменяет экспертную оценку Ground Truth и не может автоматически исправлять клиническое содержание записи.
+
+\hypertarget{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux438-ux433ux440ux430ux43dux438ux446ux44b-ux43cux435ux442ux43eux434ux430}{%
+\subsection{2.4.1. Назначение и границы метода}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux438-ux433ux440ux430ux43dux438ux446ux44b-ux43cux435ux442ux43eux434ux430}}
+
+Метод предназначен для:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  проверки пригодности данных для включения в \(D_{\mathrm{test}}\);
+\item
+  обнаружения структурных, логических и технических дефектов;
+\item
+  регистрации причин отклонения или направления записи на review;
+\item
+  количественной оценки качества данных по отдельным компонентам;
+\item
+  передачи результатов в паспорт тестовой выборки и критерий \texttt{Ready(t)}.
+\end{enumerate}
+
+Метод не определяет:
+
+\begin{itemize}
+\tightlist
+\item
+  клиническую истинность диагноза;
+\item
+  окончательную экспертную метку;
+\item
+  клинический порог \(P_{i,\mathrm{req}}\);
+\item
+  объем классов и страт;
+\item
+  статистическую интервальную оценку показателей.
+\end{itemize}
+
+Эти функции выполняются соответственно в разделах 2.3, 2.1, 2.2 и главе 3.
+
+\hypertarget{ux432ux445ux43eux434ux44b-ux438-ux432ux44bux445ux43eux434ux44b-ux430ux43bux433ux43eux440ux438ux442ux43cux430}{%
+\subsection{2.4.2. Входы и выходы алгоритма}\label{ux432ux445ux43eux434ux44b-ux438-ux432ux44bux445ux43eux434ux44b-ux430ux43bux433ux43eux440ux438ux442ux43cux430}}
+
+Входом являются:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  основа выборки \(D_{\mathrm{frame}}\) или предварительно отобранный \(D_{\mathrm{test}}\);
+\item
+  схема данных и ее версия;
+\item
+  словари и справочники кодов;
+\item
+  набор логических, диапазонных и временных правил;
+\item
+  реестр Ground Truth из раздела 2.3;
+\item
+  требования к целостности и прослеживаемости;
+\item
+  идентификатор версии протокола испытания.
+\end{enumerate}
+
+Для каждого объекта \(d_i\) формируется технический отчет:
+
+\[
+v_i
+=
+\left(
+v_{i,\mathrm{struct}},\,
+v_{i,\mathrm{complete}},\,
+v_{i,\mathrm{semantic}},\,
+v_{i,\mathrm{temporal}},\,
+v_{i,\mathrm{duplicate}},\,
+v_{i,\mathrm{trace}}
+\right).
+\]
+
+Выходом метода являются:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  валидированный объект или статус его отклонения;
+\item
+  вектор дефектов;
+\item
+  показатели качества данных;
+\item
+  журнал происхождения;
+\item
+  отчет о версиях схем и преобразований;
+\item
+  статус готовности набора к передаче в 2.2 и 2.3.
+\end{enumerate}
+
+\hypertarget{ux443ux440ux43eux432ux43dux438-ux442ux435ux445ux43dux438ux447ux435ux441ux43aux43eux439-ux432ux435ux440ux438ux444ux438ux43aux430ux446ux438ux438}{%
+\subsection{2.4.3. Уровни технической верификации}\label{ux443ux440ux43eux432ux43dux438-ux442ux435ux445ux43dux438ux447ux435ux441ux43aux43eux439-ux432ux435ux440ux438ux444ux438ux43aux430ux446ux438ux438}}
+
+\hypertarget{ux443ux440ux43eux432ux435ux43dux44c-l1.-ux441ux442ux440ux443ux43aux442ux443ux440ux43dux430ux44f-ux446ux435ux43bux43eux441ux442ux43dux43eux441ux442ux44c}{%
+\subsubsection{Уровень L1. Структурная целостность}\label{ux443ux440ux43eux432ux435ux43dux44c-l1.-ux441ux442ux440ux443ux43aux442ux443ux440ux43dux430ux44f-ux446ux435ux43bux43eux441ux442ux43dux43eux441ux442ux44c}}
+
+Проверяются:
+
+\begin{itemize}
+\tightlist
+\item
+  соответствие утвержденной схеме;
+\item
+  наличие обязательных полей;
+\item
+  типы и форматы значений;
+\item
+  единицы измерения;
+\item
+  допустимые кодовые значения;
+\item
+  целостность бинарных объектов;
+\item
+  корректность идентификаторов связанных документов.
+\end{itemize}
+
+L1 не устанавливает диагноз и не делает вывод о клинической истинности записи.
+
+\hypertarget{ux443ux440ux43eux432ux435ux43dux44c-l2.-ux43bux43eux433ux438ux447ux435ux441ux43aux430ux44f-ux438-ux432ux440ux435ux43cux435ux43dux43dux430ux44f-ux441ux43eux433ux43bux430ux441ux43eux432ux430ux43dux43dux43eux441ux442ux44c}{%
+\subsubsection{Уровень L2. Логическая и временная согласованность}\label{ux443ux440ux43eux432ux435ux43dux44c-l2.-ux43bux43eux433ux438ux447ux435ux441ux43aux430ux44f-ux438-ux432ux440ux435ux43cux435ux43dux43dux430ux44f-ux441ux43eux433ux43bux430ux441ux43eux432ux430ux43dux43dux43eux441ux442ux44c}}
+
+Проверяются только заранее утвержденные правила:
+
+\begin{itemize}
+\tightlist
+\item
+  невозможные комбинации полей;
+\item
+  несогласованность единиц и диапазонов;
+\item
+  противоречия между датой исследования и датой документа;
+\item
+  нарушение порядка событий;
+\item
+  несовместимость ссылок на связанные документы;
+\item
+  дублирование случая или исследования.
+\end{itemize}
+
+Отсутствие статистической корреляции между двумя клиническими признаками не считается само по себе логической ошибкой.
+
+\hypertarget{ux443ux440ux43eux432ux435ux43dux44c-l3.-ux441ux432ux44fux437ux44c-ux441-ground-truth}{%
+\subsubsection{Уровень L3. Связь с Ground Truth}\label{ux443ux440ux43eux432ux435ux43dux44c-l3.-ux441ux432ux44fux437ux44c-ux441-ground-truth}}
+
+На L3 техническая процедура не присваивает новую клиническую метку. Она:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  проверяет наличие записи в GT-регистре;
+\item
+  проверяет соответствие идентификатора и единицы наблюдения;
+\item
+  проверяет статус метки;
+\item
+  передает случаи без надежной метки в \texttt{Build\_Ground\_Truth} раздела 2.3;
+\item
+  принимает \(I_{\mathrm{GT}}\) и provenance из результата 2.3.
+\end{enumerate}
+
+Таким образом, L3 является интерфейсом между технической верификацией и клинической процедурой формирования эталона.
+
+\hypertarget{ux43aux43eux43bux438ux447ux435ux441ux442ux432ux435ux43dux43dux44bux435-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438-ux43aux430ux447ux435ux441ux442ux432ux430}{%
+\subsection{2.4.4. Количественные показатели качества}\label{ux43aux43eux43bux438ux447ux435ux441ux442ux432ux435ux43dux43dux44bux435-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438-ux43aux430ux447ux435ux441ux442ux432ux430}}
+
+Для набора \(D\) рассчитываются отдельные показатели.
+
+\textbf{Структурная валидность:}
+
+\[
+q_{\mathrm{struct}}
+=
+\frac{
+N_{\mathrm{struct\ valid}}
+}{
+N
+}.
+\]
+
+\textbf{Полнота обязательных атрибутов:}
+
+\[
+q_{\mathrm{complete}}
+=
+\frac{1}{N}
+\sum_{i=1}^{N}
+\frac{
+M_{i,\mathrm{filled}}
+}{
+M_{i,\mathrm{required}}
+}.
+\]
+
+Поля, обязательные для конкретной нозологии и клинической роли, определяются протоколом. Универсальный порог вроде \(0{,}85\) без обоснования не используется.
+
+\textbf{Логическая и семантическая согласованность:}
+
+\[
+q_{\mathrm{semantic}}
+=
+1-
+\frac{
+N_{\mathrm{unresolved\ conflicts}}
+}{
+N_{\mathrm{checked\ relations}}
+}.
+\]
+
+В числитель включаются только конфликты, подтвержденные утвержденным правилом или оставшиеся неразрешенными после review.
+
+\textbf{Временная согласованность:}
+
+\[
+q_{\mathrm{temporal}}
+=
+\frac{
+N_{\mathrm{temporally\ valid}}
+}{
+N_{\mathrm{temporally\ checked}}
+}.
+\]
+
+\textbf{Доля уникальных объектов:}
+
+\[
+q_{\mathrm{duplicate}}
+=
+1-
+\frac{
+N_{\mathrm{duplicate\ objects}}
+}{
+N
+}.
+\]
+
+\textbf{Прослеживаемость:}
+
+\[
+q_{\mathrm{trace}}
+=
+\frac{
+N_{\mathrm{objects\ with\ complete\ provenance}}
+}{
+N
+}.
+\]
+
+Качество Ground Truth \(I_{\mathrm{GT}}\) не усредняется с техническими показателями. Оно поступает из раздела 2.3 как отдельный обязательный индикатор.
+
+\hypertarget{ux43aux440ux438ux442ux435ux440ux438ux439-ux43fux440ux438ux435ux43cux43aux438-ux43dux430ux431ux43eux440ux430}{%
+\subsection{2.4.5. Критерий приемки набора}\label{ux43aux440ux438ux442ux435ux440ux438ux439-ux43fux440ux438ux435ux43cux43aux438-ux43dux430ux431ux43eux440ux430}}
+
+Пороговые значения \(q_{\mathrm{struct,min}}\), \(q_{\mathrm{complete,min}}\), \(q_{\mathrm{semantic,min}}\), \(q_{\mathrm{temporal,min}}\), \(q_{\mathrm{duplicate,min}}\) и \(q_{\mathrm{trace,min}}\) фиксируются до анализа прогнозов СИИ.
+
+Техническая готовность набора:
+
+\[
+I_{\mathrm{data}}
+=
+I_{\mathrm{struct}}
+\land
+I_{\mathrm{complete}}
+\land
+I_{\mathrm{semantic}}
+\land
+I_{\mathrm{temporal}}
+\land
+I_{\mathrm{duplicate}}
+\land
+I_{\mathrm{trace}}.
+\]
+
+Например:
+
+\[
+I_{\mathrm{struct}}
+=
+\mathbf 1
+\left[
+q_{\mathrm{struct}}
+\geq
+q_{\mathrm{struct,min}}
+\right].
+\]
+
+Остальные индикаторы определяются аналогично. Для критической компоненты допускается отдельное условие:
+
+\[
+I_{\mathrm{critical}}
+=
+\mathbf 1
+\left[
+\min_i
+q_{\mathrm{critical},i}
+\geq
+q_{\mathrm{critical,min}}
+\right].
+\]
+
+Низкое качество одной критической компоненты не может быть компенсировано высоким качеством другой.
+
+Связь с методом формирования выборки:
+
+\[
+I_{\mathrm{data}}
+\land
+I_{\mathrm{GT}}
+\longrightarrow
+I_{\mathrm{quality}}
+\longrightarrow
+Ready(t).
+\]
+
+Если дефект устраним без изменения клинического содержания, выполняется исправление и повторная проверка. Если дефект неустраним, объект исключается, маркируется как неопределенный либо переносится в исследовательскую группу согласно протоколу.
+
+\hypertarget{ux43fux440ux43eux441ux43bux435ux436ux438ux432ux430ux435ux43cux43eux441ux442ux44c-ux438-ux432ux435ux440ux441ux438ux438-ux434ux430ux43dux43dux44bux445}{%
+\subsection{2.4.6. Прослеживаемость и версии данных}\label{ux43fux440ux43eux441ux43bux435ux436ux438ux432ux430ux435ux43cux43eux441ux442ux44c-ux438-ux432ux435ux440ux441ux438ux438-ux434ux430ux43dux43dux44bux445}}
+
+Для каждого объекта сохраняются:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  источник и идентификатор исходного объекта;
+\item
+  дата извлечения;
+\item
+  версия схемы;
+\item
+  версия справочников;
+\item
+  последовательность преобразований;
+\item
+  идентификатор оператора или сервиса;
+\item
+  контрольная сумма объекта;
+\item
+  результаты всех проверок;
+\item
+  причина исправления или исключения;
+\item
+  связь с записью Ground Truth.
+\end{enumerate}
+
+Манифест набора содержит:
+
+\[
+\mathcal M_D
+=
+\left(
+\mathrm{version},\,
+\mathrm{schema},\,
+\mathrm{rules},\,
+\mathrm{source},\,
+\mathrm{hash},\,
+\mathrm{timestamp}
+\right).
+\]
+
+Изменение схемы, правил, исходного объекта или результата верификации создает новую версию набора.
+
+\hypertarget{ux430ux434ux430ux43fux442ux435ux440ux44b-ux438ux441ux442ux43eux447ux43dux438ux43aux43eux432}{%
+\subsection{2.4.7. Адаптеры источников}\label{ux430ux434ux430ux43fux442ux435ux440ux44b-ux438ux441ux442ux43eux447ux43dux438ux43aux43eux432}}
+
+Метод не зависит от конкретного поставщика данных. Источник подключается через адаптер, который преобразует исходный формат во внутреннюю модель:
+
+\[
+\mathrm{SourceObject}
+\xrightarrow{\mathrm{adapter}}
+\mathrm{CanonicalObject}
+\xrightarrow{\mathrm{validator}}
+\left(
+\mathrm{status},\,
+v_i,\,
+\ell_i
+\right).
+\]
+
+HL7 CDA, HL7 FHIR {[}35, 36{]}, DICOM, JSON, XML, СЭМД {[}26{]}, МИС и PACS являются возможными реализациями адаптеров. Конкретные СУБД, API и объектные хранилища относятся к программной архитектуре раздела 2.5, а не к обязательной части абстрактного метода.
+
+Деперсонализация выполняется по утвержденному регламенту доступа и защиты данных. Само маскирование идентификаторов не является доказательством юридической приемлемости набора.
+
+\hypertarget{ux430ux43bux433ux43eux440ux438ux442ux43c-ux43cux43dux43eux433ux43eux443ux440ux43eux432ux43dux435ux432ux43eux439-ux432ux435ux440ux438ux444ux438ux43aux430ux446ux438ux438}{%
+\subsection{2.4.8. Алгоритм многоуровневой верификации}\label{ux430ux43bux433ux43eux440ux438ux442ux43c-ux43cux43dux43eux433ux43eux443ux440ux43eux432ux43dux435ux432ux43eux439-ux432ux435ux440ux438ux444ux438ux43aux430ux446ux438ux438}}
+
+\begin{verbatim}
+Algorithm Verify_Clinical_Data
+
+Input:
+  source objects
+  schema version and dictionaries
+  validation rules
+  GT register from Section 2.3
+  trial protocol
+
+Output:
+  validated objects
+  rejected or uncertain objects
+  quality vector Q_data
+  provenance manifest
+  status
+
+1. Register source, schema, rules and protocol versions.
+2. Convert each source object through its source adapter.
+3. Run L1 structural validation.
+4. If a mandatory structural condition fails:
+       register the defect;
+       return "structurally invalid" for the object.
+5. Run L2 logical, range and temporal checks.
+6. If a conflict is resolvable by an approved deterministic rule:
+       correct only the derived representation;
+       save the original and transformed values.
+7. If a conflict affects clinical meaning:
+       send the object to review;
+       do not silently rewrite the diagnosis.
+8. Run L3 linkage with the GT register.
+9. If the GT record is absent or uncertain:
+       invoke Build_Ground_Truth from Section 2.3;
+       preserve the returned status and provenance.
+10. Calculate object-level indicators and the set-level Q_data.
+11. If a critical threshold fails:
+       assign status "not ready" or "research only".
+12. Create a manifest and freeze the accepted dataset version.
+13. Return outputs and the complete audit trail.
+\end{verbatim}
+
+\hypertarget{ux441ux445ux435ux43cux430-ux43cux435ux442ux43eux434ux430}{%
+\subsection{2.4.9. Схема метода}\label{ux441ux445ux435ux43cux430-ux43cux435ux442ux43eux434ux430}}
+
+\begin{verbatim}
+flowchart TD
+    A["Исходный объект"] --> B["Адаптер источника"]
+    B --> C["Каноническая модель"]
+    C --> D["L1: схема, типы, обязательные поля"]
+    D --> E{"L1 пройден?"}
+    E -- "Нет" --> F["Дефект и отказ"]
+    E -- "Да" --> G["L2: логика, диапазоны, время, дубли"]
+    G --> H{"Клинический конфликт?"}
+    H -- "Нет" --> I["L3: связь с GT-регистром"]
+    H -- "Да" --> J["Review без автоматического исправления диагноза"]
+    J --> I
+    I --> K{"GT надежен?"}
+    K -- "Нет" --> L["Build_Ground_Truth из 2.3"]
+    K -- "Да" --> M["I_GT"]
+    L --> M
+    M --> N["Q_data и provenance"]
+    N --> O{"Порог качества выполнен?"}
+    O -- "Нет" --> P["Not ready / research only"]
+    O -- "Да" --> Q["Версия набора для Ready(t)"]
+\end{verbatim}
+
+\hypertarget{ux441ux432ux44fux437ux44c-ux441-ux440ux430ux437ux434ux435ux43bux430ux43cux438-2.2-2.3-ux438-2.5}{%
+\subsection{2.4.10. Связь с разделами 2.2, 2.3 и 2.5}\label{ux441ux432ux44fux437ux44c-ux441-ux440ux430ux437ux434ux435ux43bux430ux43cux438-2.2-2.3-ux438-2.5}}
+
+Раздел 2.2 передает структуру и состав \(D_{\mathrm{candidate}}\). Раздел 2.3 передает или формирует GT-регистр. Раздел 2.4 выполняет финальную проверку и возвращает:
+
+\[
+\left(
+D_{\mathrm{candidate}},
+\mathrm{GT\ Register},
+\mathcal M_D
+\right)
+\longrightarrow
+\left(
+Q_{\mathrm{data}},
+I_{\mathrm{data}},
+I_{\mathrm{GT}},
+\mathrm{provenance},
+\mathrm{status},
+D_{\mathrm{test}}^{\mathrm{frozen}}
+\right).
+\]
+
+Раздел 2.5 описывает программную архитектуру хранения и исполнения этого конвейера. Поэтому конкретные СУБД и интеграционные сервисы не должны повторно формулироваться как научный метод в 2.4.
+
+\hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux43cux435ux442ux43eux434ux430}{%
+\subsection{2.4.11. Ограничения метода}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux43cux435ux442ux43eux434ux430}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Качество измеряется только по доступным и заранее определенным признакам.
+\item
+  Техническая валидность не доказывает клиническую истинность диагноза.
+\item
+  Логические правила могут выявлять конфликт, но не всегда позволяют выбрать правильное значение.
+\item
+  Деперсонализация и контроль доступа требуют отдельного организационно-правового регламента.
+\item
+  Изменение схем, источников и оборудования требует новой версии манифеста и повторной проверки.
+\item
+  Малый объем данных может не позволить надежно оценить редкие типы дефектов.
+\item
+  Набор со статусом «research only» не используется для окончательного решения о соответствии.
+\end{enumerate}
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+В разделе сформирован алгоритм многоуровневой технической верификации данных, включающий адаптацию источника, структурный контроль L1, логическую и временную проверку L2, связь с клиническим Ground Truth через L3, расчет показателей качества и формирование воспроизводимого манифеста набора.
+
+Количественная оценка представляется раздельными компонентами \(Q_{\mathrm{data}}\), а надежность эталона передается из раздела 2.3 через \(I_{\mathrm{GT}}\). Провал критической компоненты не компенсируется другими показателями. Результат метода передается в критерий готовности \(Ready(t)\) (разделы 1.5 и 3.7), а конкретная реализация адаптеров, хранилищ и ETL-сервисов относится к разделу 2.5.

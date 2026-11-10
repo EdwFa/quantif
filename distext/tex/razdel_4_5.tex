@@ -1,0 +1,249 @@
+\hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430-ux43cux435ux442ux43eux434ux430-ux43eux446ux435ux43dux43aux438-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux435ux43dux43dux43eux441ux442ux438-ux441ux438ux438}{%
+\section{4.5. Экспериментальная проверка метода оценки неопределенности СИИ}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430-ux43cux435ux442ux43eux434ux430-ux43eux446ux435ux43dux43aux438-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux435ux43dux43dux43eux441ux442ux438-ux441ux438ux438}}
+
+Цель эксперимента --- проверить, позволяет ли разработанный метод отличать надежную квантификацию неопределенности от формально вероятностного, но некалиброванного выхода СИИ, а также определить возможность безопасного отказа от решения.
+
+\hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux44bux435-ux434ux430ux43dux43dux44bux435}{%
+\subsection{4.5.1. Экспериментальные данные}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux44bux435-ux434ux430ux43dux43dux44bux435}}
+
+Для каждого случая необходимы:
+
+\begin{itemize}
+\tightlist
+\item
+  эталонный класс;
+\item
+  дискретный прогноз;
+\item
+  вероятности всех классов;
+\item
+  собственная оценка неопределенности, если она предусмотрена;
+\item
+  медицинский центр и критические страты;
+\item
+  результаты повторных прогонов или ансамбля, если оценивается эпистемическая неопределенность.
+\end{itemize}
+
+Данные разделяются на калибровочную и тестовую выборки на уровне пациента. На калибровочной выборке допускаются настройка температуры, conformal calibration и выбор клинического порога отказа. Тестовая выборка не используется для настройки.
+
+\hypertarget{ux441ux440ux430ux432ux43dux438ux432ux430ux435ux43cux44bux435-ux432ux430ux440ux438ux430ux43dux442ux44b}{%
+\subsection{4.5.2. Сравниваемые варианты}\label{ux441ux440ux430ux432ux43dux438ux432ux430ux435ux43cux44bux435-ux432ux430ux440ux438ux430ux43dux442ux44b}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Исходные вероятности СИИ без дополнительной калибровки.
+\item
+  Вероятности после заранее выбранной калибровки.
+\item
+  Максимальная вероятность класса как базовый уровень неопределенности.
+\item
+  Энтропия вероятностного выхода.
+\item
+  Собственная оценка неопределенности СИИ.
+\item
+  Ансамблевая дисперсия, если доступны повторные прогнозы.
+\item
+  Конформные множества прогнозов.
+\end{enumerate}
+
+Методы сравниваются на одной и той же тестовой выборке.
+
+\hypertarget{ux43fux440ux43eux432ux435ux440ux43aux430-ux43aux430ux43bux438ux431ux440ux43eux432ux43aux438}{%
+\subsection{4.5.3. Проверка калибровки}\label{ux43fux440ux43eux432ux435ux440ux43aux430-ux43aux430ux43bux438ux431ux440ux43eux432ux43aux438}}
+
+Рассчитываются:
+
+\begin{itemize}
+\tightlist
+\item
+  Brier Score;
+\item
+  Log Loss;
+\item
+  ECE и Maximum Calibration Error;
+\item
+  calibration slope и intercept;
+\item
+  reliability diagram;
+\item
+  показатели отдельно по классам и критическим стратам.
+\end{itemize}
+
+Для Brier Score, ECE и сложных calibration-показателей строятся BCa или кластерные BCa-интервалы. Brier, Log Loss и ECE проверяются по верхней границе, calibration intercept/slope --- по целевому диапазону. Снижение ECE не считается достаточным, если оно сопровождается ухудшением Log Loss или дискриминационной способности.
+
+\hypertarget{ux432ux44bux44fux432ux43bux435ux43dux438ux435-ux43eux448ux438ux431ux43eux447ux43dux44bux445-ux440ux435ux448ux435ux43dux438ux439}{%
+\subsection{4.5.4. Выявление ошибочных решений}\label{ux432ux44bux44fux432ux43bux435ux43dux438ux435-ux43eux448ux438ux431ux43eux447ux43dux44bux445-ux440ux435ux448ux435ux43dux438ux439}}
+
+Для каждой оценки неопределенности строится ROC- и PR-кривая выявления ошибок классификации. Основными результатами являются:
+
+\[
+AUC_{\mathrm{error}}
+\]
+
+и доверительный интервал этого показателя.
+
+Дополнительно сравнивается частота ошибок по децилям неопределенности. Ожидается монотонный рост доли ошибок с увеличением неопределенности.
+
+\hypertarget{ux441ux435ux43bux435ux43aux442ux438ux432ux43dux44bux439-ux43eux442ux43aux430ux437}{%
+\subsection{4.5.5. Селективный отказ}\label{ux441ux435ux43bux435ux43aux442ux438ux432ux43dux44bux439-ux43eux442ux43aux430ux437}}
+
+Для набора порогов \(\tau\) строится Risk--Coverage Curve. В каждой точке рассчитываются:
+
+\[
+Coverage(\tau),
+\]
+
+\[
+Risk(\tau),
+\]
+
+а также чувствительность и специфичность среди автоматически принятых решений.
+
+Сравниваются:
+
+\begin{itemize}
+\tightlist
+\item
+  случайный отказ при том же покрытии;
+\item
+  отказ по максимальной вероятности;
+\item
+  отказ по энтропии;
+\item
+  отказ по собственной оценке неопределенности СИИ.
+\end{itemize}
+
+Метод считается полезным, если при одинаковом покрытии обеспечивает статистически подтвержденное снижение риска относительно baseline.
+
+\hypertarget{ux43fux440ux43eux432ux435ux440ux43aux430-ux43aux43eux43dux444ux43eux440ux43cux43dux43eux433ux43e-ux43fux43eux43aux440ux44bux442ux438ux44f}{%
+\subsection{4.5.6. Проверка конформного покрытия}\label{ux43fux440ux43eux432ux435ux440ux43aux430-ux43aux43eux43dux444ux43eux440ux43cux43dux43eux433ux43e-ux43fux43eux43aux440ux44bux442ux438ux44f}}
+
+Для заранее настроенных на \(D_{\mathrm{cal}}\) уровней \(\alpha\) проверяется:
+
+\[
+P
+\left(
+Y_i\in\Gamma_{\alpha}(X_i)
+\right)
+\geq
+1-\alpha.
+\]
+
+Представляются:
+
+\begin{itemize}
+\tightlist
+\item
+  фактическое и нижнее доверительное покрытие;
+\item
+  средний размер множества;
+\item
+  доля одноэлементных множеств;
+\item
+  class-conditional coverage;
+\item
+  покрытие по медицинским центрам.
+\end{itemize}
+
+Глобальное покрытие не считается достаточным при нарушении требования для критического класса.
+
+\hypertarget{ux43fux440ux43eux432ux435ux440ux43aux430-ux43fux440ux438-ux441ux434ux432ux438ux433ux435-ux434ux430ux43dux43dux44bux445}{%
+\subsection{4.5.7. Проверка при сдвиге данных}\label{ux43fux440ux43eux432ux435ux440ux43aux430-ux43fux440ux438-ux441ux434ux432ux438ux433ux435-ux434ux430ux43dux43dux44bux445}}
+
+Показатели повторно рассчитываются:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  по медицинским центрам;
+\item
+  по периодам получения данных;
+\item
+  по типам оборудования;
+\item
+  по демографическим группам;
+\item
+  для случаев сниженного качества входных данных.
+\end{enumerate}
+
+Исследуется, сопровождается ли снижение диагностической точности ростом неопределенности и сохраняется ли калибровка после сдвига.
+
+\hypertarget{ux43fux440ux43eux432ux435ux440ux43aux430-ux43aux43eux43cux43fux43bux435ux43aux441ux43dux43eux433ux43e-ux43aux440ux438ux442ux435ux440ux438ux44f}{%
+\subsection{4.5.8. Проверка комплексного критерия}\label{ux43fux440ux43eux432ux435ux440ux43aux430-ux43aux43eux43cux43fux43bux435ux43aux441ux43dux43eux433ux43e-ux43aux440ux438ux442ux435ux440ux438ux44f}}
+
+Для заранее установленных порогов проверяется:
+
+\[
+Q_U(t,M)\in\{\text{pass},\text{fail},\text{inconclusive}\},
+\]
+
+где \texttt{fail} --- доказанное нарушение хотя бы одного обязательного компонента, \texttt{pass} --- доказанное выполнение всех обязательных компонентов (раздел 3.4.11).
+
+Компоненты, недоступные конкретной СИИ и не являющиеся обязательными в \(\mathcal R(t)\), получают статус \texttt{not\_applicable}.
+
+Формируются три статуса:
+
+\begin{itemize}
+\tightlist
+\item
+  «соответствует» --- выполнение всех обязательных условий доказано интервалами;
+\item
+  «не соответствует» --- нарушение хотя бы одного обязательного условия доказано (интервал целиком по недопустимую сторону порога);
+\item
+  «неопределенно» --- нарушение не доказано, но и выполнение не доказано: интервал содержит порог или объем данных недостаточен для вывода.
+\end{itemize}
+
+Статусы определяются трехзначным правилом разделов 3.1 и 3.4.11.
+
+\hypertarget{ux43aux440ux438ux442ux435ux440ux438ux438-ux43fux43eux434ux442ux432ux435ux440ux436ux434ux435ux43dux438ux44f-ux43cux435ux442ux43eux434ux430}{%
+\subsection{4.5.9. Критерии подтверждения метода}\label{ux43aux440ux438ux442ux435ux440ux438ux438-ux43fux43eux434ux442ux432ux435ux440ux436ux434ux435ux43dux438ux44f-ux43cux435ux442ux43eux434ux430}}
+
+Разработанный метод считается экспериментально подтвержденным, если:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  выявляет некалиброванную переуверенность, не обнаруживаемую обычной Accuracy;
+\item
+  обеспечивает воспроизводимое сравнение нескольких оценок неопределенности;
+\item
+  связывает порог отказа с измеряемыми Coverage и Risk;
+\item
+  обнаруживает деградацию в критических классах или центрах;
+\item
+  не использует тестовую выборку для настройки калибровки и порога.
+\end{enumerate}
+
+\hypertarget{ux442ux440ux435ux431ux43eux432ux430ux43dux438ux44f-ux43a-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux44e-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}{%
+\subsection{4.5.10. Требования к представлению результатов}\label{ux442ux440ux435ux431ux43eux432ux430ux43dux438ux44f-ux43a-ux43fux440ux435ux434ux441ux442ux430ux432ux43bux435ux43dux438ux44e-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}}
+
+В итоговую версию включаются:
+
+\begin{itemize}
+\tightlist
+\item
+  численность калибровочной и тестовой выборок;
+\item
+  доля ошибок;
+\item
+  таблица показателей с доверительными интервалами;
+\item
+  reliability diagrams;
+\item
+  Risk--Coverage Curves;
+\item
+  результаты по классам и центрам;
+\item
+  параметры калибровки;
+\item
+  описание всех отказов и пропущенных выходов СИИ.
+\end{itemize}
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+Эксперимент должен показать не только наличие вероятностного выхода, но и измеримое качество его квантификации. Clinical utility остается за границами эксперимента; оцениваются калибровка, выявление ошибок, контролируемое снижение риска при отказе, покрытие и устойчивость по стратам.

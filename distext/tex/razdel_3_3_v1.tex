@@ -1,0 +1,495 @@
+\hypertarget{ux43cux435ux442ux43eux434-ux43fux430ux440ux43dux43eux433ux43e-ux441ux440ux430ux432ux43dux435ux43dux438ux44f-ux438-ux440ux430ux43dux436ux438ux440ux43eux432ux430ux43dux438ux44f-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux438ux445-ux441ux438ux438}{%
+\section{3.3. Метод парного сравнения и ранжирования диагностических СИИ}\label{ux43cux435ux442ux43eux434-ux43fux430ux440ux43dux43eux433ux43e-ux441ux440ux430ux432ux43dux435ux43dux438ux44f-ux438-ux440ux430ux43dux436ux438ux440ux43eux432ux430ux43dux438ux44f-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux438ux445-ux441ux438ux438}}
+
+\hypertarget{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43cux435ux442ux43eux434ux430}{%
+\subsection{3.3.1. Назначение метода}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43cux435ux442ux43eux434ux430}}
+
+Раздел устанавливает метод сравнения двух и более диагностических СИИ, получивших прогнозы на одной замороженной тестовой выборке. Общая выборка устраняет часть вариабельности, связанную с различием пациентов, но создает требование учитывать парность и зависимость наблюдений.
+
+Метод не заменяет индивидуальную проверку соответствия требованиям. Сначала для каждой системы выполняется процедура разделов 3.1--3.2. Только системы со статусом, допускающим сравнение, передаются на анализ превосходства, клинической неразличимости и ранжирования.
+
+Результат метода включает:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  парные разности основных показателей;
+\item
+  интервалы неопределенности разностей;
+\item
+  решение о превосходстве, неразличимости или неопределенности;
+\item
+  анализ критических страт;
+\item
+  Pareto-множество недоминируемых систем;
+\item
+  условный рейтинг с указанием чувствительности к весам;
+\item
+  ограничения применимости и аудиторский след.
+\end{enumerate}
+
+\hypertarget{ux438ux441ux445ux43eux434ux43dux44bux435-ux434ux430ux43dux43dux44bux435-ux438-ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}{%
+\subsection{3.3.2. Исходные данные и ограничения}\label{ux438ux441ux445ux43eux434ux43dux44bux435-ux434ux430ux43dux43dux44bux435-ux438-ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}}
+
+Пусть
+
+\[
+D_{\mathrm{test}}^{\mathrm{frozen}}
+=
+\{d_1,\ldots,d_N\}
+\]
+
+содержит эталонные значения, признаки страт и прогнозы систем
+
+\[
+M=\{m_1,\ldots,m_J\}.
+\]
+
+Для каждого случая фиксируются:
+
+\begin{itemize}
+\tightlist
+\item
+  истинное значение \(y_i\);
+\item
+  решение \(\widehat y_{ji}\) системы \(m_j\);
+\item
+  вероятностный прогноз \(\widehat{\mathbf p}_{ji}\), если он доступен;
+\item
+  идентификатор пациента и центра;
+\item
+  клиническая и техническая страта;
+\item
+  версия протокола и модели.
+\end{itemize}
+
+Сравнение допускается только при выполнении условий:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  системы решают одну диагностическую задачу;
+\item
+  применены к одним и тем же случаям либо к заранее определенной парной подвыборке;
+\item
+  версии систем заблокированы до анализа;
+\item
+  критерии, метрики, клинические границы и веса зафиксированы до просмотра результатов;
+\item
+  состав \(D_{\mathrm{test}}^{\mathrm{frozen}}\) не изменяется после получения прогнозов.
+\end{enumerate}
+
+При повторных наблюдениях единица парного анализа совпадает с единицей независимости, заданной в разделе 3.2: пациент, центр или иерархический кластер. Простое сравнение отдельных записей запрещается, если оно нарушает структуру зависимости.
+
+\hypertarget{ux43fux430ux440ux43dux44bux439-estimand}{%
+\subsection{3.3.3. Парный estimand}\label{ux43fux430ux440ux43dux44bux439-estimand}}
+
+Для показателя \(P_i\) и пары систем \(A,B\) задается парная разность:
+
+\[
+D_i(A,B)
+=
+P_i(A;D_{\mathrm{test}}^{\mathrm{frozen}})
+-
+P_i(B;D_{\mathrm{test}}^{\mathrm{frozen}}).
+\]
+
+Для показателей, где меньшее значение лучше, знак разности преобразуется к общей шкале качества:
+
+\[
+D_i^{+}(A,B)
+=
+\begin{cases}
+P_i(A)-P_i(B),
+& \operatorname{dir}(P_i)=\text{higher-is-better},\\
+P_i(B)-P_i(A),
+& \operatorname{dir}(P_i)=\text{lower-is-better}.
+\end{cases}
+\]
+
+Для target-range метрик сравнение по одной разности не используется. Сначала проверяется принадлежность интервалов обеих систем целевому диапазону \(\mathcal I_{i,\mathrm{req}}\), затем при необходимости сравнивается расстояние до целевого значения.
+
+Клиническая граница неразличимости \(\delta_i\) фиксируется до сравнения. Для \(D_i^{+}\) задается:
+
+\begin{itemize}
+\tightlist
+\item
+  \(D_i^{+}\geq\delta_i\) --- клинически значимое преимущество \(A\);
+\item
+  \(D_i^{+}\leq-\delta_i\) --- клинически значимое преимущество \(B\);
+\item
+  \(|D_i^{+}|<\delta_i\) --- клиническая неразличимость.
+\end{itemize}
+
+\hypertarget{ux43cux435ux442ux43eux434ux44b-ux43eux446ux435ux43dux43aux438-ux43fux430ux440ux43dux44bux445-ux440ux430ux437ux43dux43eux441ux442ux435ux439}{%
+\subsection{3.3.4. Методы оценки парных разностей}\label{ux43cux435ux442ux43eux434ux44b-ux43eux446ux435ux43dux43aux438-ux43fux430ux440ux43dux44bux445-ux440ux430ux437ux43dux43eux441ux442ux435ux439}}
+
+Метод выбирается по типу показателя и структуре данных.
+
+\hypertarget{ux431ux438ux43dux430ux440ux43dux430ux44f-ux434ux43eux43bux44f-ux43fux440ux430ux432ux438ux43bux44cux43dux44bux445-ux440ux435ux448ux435ux43dux438ux439}{%
+\subsubsection{Бинарная доля правильных решений}\label{ux431ux438ux43dux430ux440ux43dux430ux44f-ux434ux43eux43bux44f-ux43fux440ux430ux432ux438ux43bux44cux43dux44bux445-ux440ux435ux448ux435ux43dux438ux439}}
+
+Для общей доли правильных решений двух систем формируется таблица парных исходов. Критерий Мак-Немара {[}52{]} применяется только к двум взаимно несовпадающим ячейкам:
+
+\begin{itemize}
+\tightlist
+\item
+  \(b\) --- правильно \(A\), ошибочно \(B\);
+\item
+  \(c\) --- ошибочно \(A\), правильно \(B\).
+\end{itemize}
+
+Критерий проверяет симметрию \(b\) и \(c\). Он не является универсальным методом сравнения \(Se\), \(Sp\), \(PPV\), \(NPV\) или калибровки.
+
+\hypertarget{ux447ux443ux432ux441ux442ux432ux438ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux438-ux441ux43fux435ux446ux438ux444ux438ux447ux43dux43eux441ux442ux44c}{%
+\subsubsection{Чувствительность и специфичность}\label{ux447ux443ux432ux441ux442ux432ux438ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux438-ux441ux43fux435ux446ux438ux444ux438ux447ux43dux43eux441ux442ux44c}}
+
+Чувствительность сравнивается на подмножестве случаев с \(y=1\), специфичность --- на подмножестве с \(y=0\). Для каждой подгруппы оценивается парная разность решений. При малых объемах и стратификации используется BCa или кластерный BCa из раздела 3.2.
+
+\hypertarget{ux43fux440ux43eux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux438ux435-ux446ux435ux43dux43dux43eux441ux442ux438}{%
+\subsubsection{Прогностические ценности}\label{ux43fux440ux43eux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux438ux435-ux446ux435ux43dux43dux43eux441ux442ux438}}
+
+PPV и NPV зависят от распространенности. Их сравнение выполняется:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  на потоковой парной выборке с целевой распространенностью; или
+\item
+  по заранее заданному внешнему estimand с одинаковыми целевыми весами для обеих систем.
+\end{enumerate}
+
+Сравнение PPV и NPV на разных обогащенных выборках не интерпретируется как сравнение систем.
+
+\hypertarget{ux432ux435ux440ux43eux44fux442ux43dux43eux441ux442ux43dux44bux435-ux43fux440ux43eux433ux43dux43eux437ux44b}{%
+\subsubsection{Вероятностные прогнозы}\label{ux432ux435ux440ux43eux44fux442ux43dux43eux441ux442ux43dux44bux435-ux43fux440ux43eux433ux43dux43eux437ux44b}}
+
+Brier Score, Log Loss и калибровочные показатели сравниваются парными разностями на одних и тех же случаях. Доверительный интервал строится стратифицированным или кластерным BCa-бутстрапом. Для Brier и Log Loss улучшением считается отрицательная исходная разность \(P(A)-P(B)\), преобразованная в \(D_i^+\).
+
+\hypertarget{roc-auc}{%
+\subsubsection{ROC-AUC}\label{roc-auc}}
+
+Парный метод DeLong {[}51{]} применяется только при наличии непрерывных или ранжирующих оценок и корректно определенной ROC-задаче. Если имеются сложные страты, повторные наблюдения или малое число независимых кластеров, применяется парный кластерный bootstrap.
+
+\hypertarget{ux438ux43dux442ux435ux440ux432ux430ux43bux44cux43dux43eux435-ux440ux435ux448ux435ux43dux438ux435-ux43e-ux43fux440ux435ux432ux43eux441ux445ux43eux434ux441ux442ux432ux435}{%
+\subsection{3.3.5. Интервальное решение о превосходстве}\label{ux438ux43dux442ux435ux440ux432ux430ux43bux44cux43dux43eux435-ux440ux435ux448ux435ux43dux438ux435-ux43e-ux43fux440ux435ux432ux43eux441ux445ux43eux434ux441ux442ux432ux435}}
+
+Пусть \(CI(D_i^+)\) --- доверительный интервал парной разности на уровне \(1-\alpha_i\). Для показателей, приведенных к шкале «больше --- лучше»:
+
+\[
+\operatorname{PairDecision}_i(A,B)=
+\begin{cases}
+A\succ_i B,
+& CI_{\mathrm{low}}(D_i^+)>\delta_i,\\
+B\succ_i A,
+& CI_{\mathrm{up}}(D_i^+)<-\delta_i,\\
+\text{неразличимы},
+& CI(D_i^+)\subset(-\delta_i,\delta_i),\\
+\text{неопределенно},
+& \text{если интервал не позволяет принять решение}.
+\end{cases}
+\]
+
+Граница сравнения может быть нулевой только при отсутствии клинически значимой разности. Для обязательных показателей применяется более строгая проверка: преимущество по одной метрике не принимается, если сопровождается недопустимым ухудшением другой обязательной метрики.
+
+\hypertarget{ux43cux43dux43eux436ux435ux441ux442ux432ux435ux43dux43dux44bux435-ux441ux440ux430ux432ux43dux435ux43dux438ux44f}{%
+\subsection{3.3.6. Множественные сравнения}\label{ux43cux43dux43eux436ux435ux441ux442ux432ux435ux43dux43dux44bux435-ux441ux440ux430ux432ux43dux435ux43dux438ux44f}}
+
+При \(J>2\) системах формируется заранее определенное семейство гипотез. Семейство должно содержать:
+
+\begin{itemize}
+\tightlist
+\item
+  сравнения всех пар;
+\item
+  либо сравнения с референтной системой;
+\item
+  либо только клинически допустимые пары.
+\end{itemize}
+
+До анализа фиксируются:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  контролируемая ошибка --- FWER или FDR;
+\item
+  процедура коррекции --- Holm, Hochberg, Benjamini--Hochberg или иная обоснованная процедура;
+\item
+  единица семейства;
+\item
+  перечень первичных и вторичных сравнений.
+\end{enumerate}
+
+Повторная проверка только «интересных» пар после просмотра результатов запрещается. Коррекция множественных сравнений не компенсирует post hoc выбор метрик или страт.
+
+\hypertarget{ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux432-ux43aux440ux438ux442ux438ux447ux435ux441ux43aux438ux445-ux441ux442ux440ux430ux442ux430ux445}{%
+\subsection{3.3.7. Сравнение в критических стратах}\label{ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux432-ux43aux440ux438ux442ux438ux447ux435ux441ux43aux438ux445-ux441ux442ux440ux430ux442ux430ux445}}
+
+Для заранее заданной страты \(h\) рассчитывается:
+
+\[
+D_{i,h}^{+}(A,B)
+=
+P_{i,h}^{+}(A)-P_{i,h}^{+}(B).
+\]
+
+Система \(A\) не получает итогового преимущества, если:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  глобальное преимущество отсутствует в критической страте;
+\item
+  в обязательной страте имеется клинически значимое ухудшение;
+\item
+  интервалы в критической страте не позволяют определить направление результата.
+\end{enumerate}
+
+Объединенная оценка не должна скрывать провал редкой, но клинически критической подгруппы. Число страт и их статус фиксируются в \(\mathcal R(t)\) и \texttt{TestSetManifest}.
+
+\hypertarget{pareto-ux434ux43eux43cux438ux43dux438ux440ux43eux432ux430ux43dux438ux435}{%
+\subsection{3.3.8. Pareto-доминирование}\label{pareto-ux434ux43eux43cux438ux43dux438ux440ux43eux432ux430ux43dux438ux435}}
+
+Перед Pareto-анализом все показатели преобразуются в единую ориентацию «больше --- лучше». Для target-range метрики используется функция соответствия целевому диапазону, а не необоснованное монотонное преобразование.
+
+Для системы \(A\) и показателя \(P_i\) задается нормированный статус:
+
+\[
+U_i(A)=
+\begin{cases}
+\dfrac{P_i(A)-P_{i,\mathrm{req}}}{P_{i,\mathrm{ref}}-P_{i,\mathrm{req}}},
+& \text{higher-is-better},\\[1.2ex]
+\dfrac{P_{i,\mathrm{req}}-P_i(A)}{P_{i,\mathrm{req}}-P_{i,\mathrm{ref}}},
+& \text{lower-is-better},\\[1.2ex]
+1-\dfrac{\operatorname{dist}(P_i(A),\mathcal I_{i,\mathrm{req}})}{d_{i,\max}},
+& \text{target-range}.
+\end{cases}
+\]
+
+Формула применяется только при заранее заданных \(P_{i,\mathrm{ref}}\) и \(d_{i,\max}\). При отсутствии содержательной общей шкалы применяется ранжирование по исходным метрикам без их свертки.
+
+Система \(A\) доминирует \(B\), если:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(A\) не хуже \(B\) по всем обязательным показателям с учетом их направления;
+\item
+  \(A\) лучше \(B\) хотя бы по одному показателю;
+\item
+  \(A\) не имеет недопустимого ухудшения в критической страте;
+\item
+  решение не противоречит интервальному анализу.
+\end{enumerate}
+
+Если интервалы пересекаются, результат маркируется как неопределенное доминирование и не используется для жесткого исключения системы.
+
+\hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux43dux430ux44f-ux438ux43dux442ux435ux433ux440ux430ux43bux44cux43dux430ux44f-ux43eux446ux435ux43dux43aux430}{%
+\subsection{3.3.9. Ограниченная интегральная оценка}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux43dux430ux44f-ux438ux43dux442ux435ux433ux440ux430ux43bux44cux43dux430ux44f-ux43eux446ux435ux43dux43aux430}}
+
+Единый рейтинг допускается только после проверки обязательных требований. Интегральная оценка не должна компенсировать провал обязательной метрики высоким значением другой.
+
+При необходимости используется нормированный показатель:
+
+\[
+V_{\mathrm{rank}}(A)
+=
+\sum_{i\in\mathcal I_{\mathrm{secondary}}}
+w_i U_i(A),
+\qquad
+\sum_i w_i=1,
+\quad w_i\geq0,
+\]
+
+где в сумму включаются только вторичные показатели или показатели, признанные допустимыми к свертке.
+
+Для обязательных показателей вводится ограничение:
+
+\[
+I_{\mathrm{primary}}(A)
+=
+\bigwedge_{i\in\mathcal I_{\mathrm{primary}}}
+\operatorname{Accept}_i(A).
+\]
+
+Рейтинг системы с \(I_{\mathrm{primary}}(A)=0\) не может быть интерпретирован как рекомендация к внедрению. В отчете одновременно показываются \(V_{\mathrm{rank}}\), исходные показатели, интервалы и причины исключения.
+
+Веса \(w_i\) фиксируются до анализа. Выполняется sensitivity analysis по допустимому множеству весов. Если изменение весов меняет лидера, итог формулируется как зависимый от предпочтений, а не как однозначное ранжирование.
+
+\hypertarget{hard-cases-ux438-ux43fux430ux440ux43dux43eux435-ux43fux440ux435ux438ux43cux443ux449ux435ux441ux442ux432ux43e}{%
+\subsection{3.3.10. Hard Cases и парное преимущество}\label{hard-cases-ux438-ux43fux430ux440ux43dux43eux435-ux43fux440ux435ux438ux43cux443ux449ux435ux441ux442ux432ux43e}}
+
+Hard Cases формируются только по критериям, зафиксированным до получения прогнозов:
+
+\begin{itemize}
+\tightlist
+\item
+  экспертно определенная клиническая сложность;
+\item
+  редкая или критическая страта;
+\item
+  качество входных данных в заранее заданном диапазоне;
+\item
+  неоднозначность Ground Truth, установленная до запуска СИИ;
+\item
+  заранее определенный тип клинической ошибки.
+\end{itemize}
+
+Запрещается определять трудные случаи (Hard Cases) как случаи, где большинство систем ошиблись, если это решение принято после получения прогнозов. Такая подвыборка может использоваться только как exploratory analysis и не должна определять официальный рейтинг.
+
+Для независимой или заранее определенной hard-case страты оценивается парная разность стоимости ошибок:
+
+\[
+D_{\mathrm{cost}}(A,B)
+=
+\frac1{N_H}
+\sum_{i\in H}
+\left[
+W(y_i,\widehat y_{Ai})
+-
+W(y_i,\widehat y_{Bi})
+\right].
+\]
+
+Предпочтение \(A\) возможно, если верхняя граница \(D_{\mathrm{cost}}(A,B)\) ниже клинически допустимого уровня и результат устойчив в критических подгруппах.
+
+\hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c-ranking-si}{%
+\subsection{3.3.11. Формальный алгоритм Ranking-SI}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c-ranking-si}}
+
+\begin{verbatim}
+Algorithm Paired_Compare_and_Rank
+
+Input:
+  D_test_frozen
+  systems M with locked versions
+  requirement passport R(t)
+  primary and secondary metrics
+  estimands, directions and clinical margins delta_i
+  strata and independent resampling unit
+  multiplicity procedure
+  optional hard-case protocol
+
+1. Validate common dataset, locked models and frozen protocol.
+2. For each system:
+     compute primary metrics and intervals;
+     assign compliance status using Accept_i.
+3. Exclude systems with insufficient data from superiority claims,
+   while retaining their diagnostic report.
+4. For each pair (A, B):
+     define paired estimands;
+     calculate paired differences by metric;
+     calculate cluster-aware intervals;
+     apply multiplicity correction;
+     determine superiority, non-inferiority, indistinguishability
+     or uncertainty.
+5. Repeat the comparison for mandatory critical strata.
+6. Construct Pareto set using metric directions and interval rules.
+7. If allowed, calculate V_rank using only secondary metrics.
+8. Run sensitivity analysis over weights, strata and resampling schemes.
+9. Analyze pre-specified hard cases without changing the primary ranking.
+10. Return pairwise results, Pareto set, conditional ranking,
+    uncertainty and limitations.
+\end{verbatim}
+
+\hypertarget{ux441ux445ux435ux43cux430-ux43cux435ux442ux43eux434ux430}{%
+\subsection{3.3.12. Схема метода}\label{ux441ux445ux435ux43cux430-ux43cux435ux442ux43eux434ux430}}
+
+\begin{verbatim}
+flowchart TD
+    A["D_test_frozen, R(t), locked systems"] --> B["Проверка индивидуального соответствия"]
+    B --> C{"Есть системы для сравнения?"}
+    C -- "Нет" --> Z["Отчет без ranking"]
+    C -- "Да" --> D["Фиксация парных estimand и delta_i"]
+    D --> E["Парные разности и cluster-aware CI"]
+    E --> F["Коррекция множественных сравнений"]
+    F --> G["Проверка критических страт"]
+    G --> H["Pareto-анализ с направлениями метрик"]
+    H --> I{"Разрешена свертка вторичных метрик?"}
+    I -- "Нет" --> J["Pareto-множество и pairwise results"]
+    I -- "Да" --> K["V_rank + sensitivity analysis"]
+    J --> L["Hard Cases по pre-specified protocol"]
+    K --> L
+    L --> M["Итоговый отчет и условный рейтинг"]
+\end{verbatim}
+
+\hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}{%
+\subsection{3.3.13. Экспериментальная проверка}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}}
+
+Метод проверяется на смоделированных и клинических данных с несколькими системами и одной замороженной выборкой. Сравниваются:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  независимое сравнение точечных оценок;
+\item
+  парное сравнение;
+\item
+  парный кластерный bootstrap;
+\item
+  McNemar для общей бинарной ошибки;
+\item
+  DeLong для ROC-AUC при выполнении его предпосылок;
+\item
+  корректированный и нескорректированный анализ множественных сравнений;
+\item
+  свертка с различными наборами весов;
+\item
+  Pareto-анализ с учетом и без учета неопределенности.
+\end{enumerate}
+
+Критерии:
+
+\begin{itemize}
+\tightlist
+\item
+  частота ложного объявления превосходства;
+\item
+  покрытие интервала разности;
+\item
+  мощность при заданной клинической разности;
+\item
+  устойчивость к дисбалансу и кластеризации;
+\item
+  частота смены лидера при изменении весов;
+\item
+  сохранение обязательных метрик в критических стратах;
+\item
+  воспроизводимость рейтинга.
+\end{itemize}
+
+\hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux43cux435ux442ux43eux434ux430}{%
+\subsection{3.3.14. Ограничения метода}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux43cux435ux442ux43eux434ux430}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Парность не устраняет смещение исходной выборки или ошибки Ground Truth.
+\item
+  Рейтинг не является доказательством клинической полезности и не заменяет решение о соответствии.
+\item
+  Pareto-множество может содержать несколько равноценных систем.
+\item
+  Интегральная оценка зависит от весов и нормировочных ориентиров.
+\item
+  При малом числе независимых кластеров интервалы разностей могут быть нестабильны.
+\item
+  Hard-case анализ не подтверждает общую точность системы без отдельного основного estimand.
+\item
+  Сравнение PPV и NPV требует одинаковой распространенности или одинаковых внешних весов.
+\end{enumerate}
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+В разделе сформирован метод парного сравнения и условного ранжирования диагностических СИИ на общей замороженной выборке. Метод разделяет индивидуальную проверку соответствия, оценку парных разностей, анализ критических страт, Pareto-доминирование и свертку вторичных показателей.
+
+Парные статистические процедуры выбираются по типу показателя и структуре зависимости. Направление метрики, клиническая граница неразличимости, единица ресэмплинга и коррекция множественных сравнений фиксируются до анализа. Рейтинг не может компенсировать провал обязательного показателя и сопровождается анализом неопределенности, чувствительности и ограничений.

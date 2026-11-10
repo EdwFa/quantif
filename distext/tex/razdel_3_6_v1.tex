@@ -1,0 +1,526 @@
+\hypertarget{ux43cux435ux442ux43eux434-ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux43eux439-ux43fux440ux43eux432ux435ux440ux43aux438-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux438-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux43eux439-ux442ux43eux447ux43dux43eux441ux442ux438}{%
+\section{3.6. Метод межцентровой проверки устойчивости диагностической точности}\label{ux43cux435ux442ux43eux434-ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux43eux439-ux43fux440ux43eux432ux435ux440ux43aux438-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux438-ux434ux438ux430ux433ux43dux43eux441ux442ux438ux447ux435ux441ux43aux43eux439-ux442ux43eux447ux43dux43eux441ux442ux438}}
+
+\hypertarget{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43cux435ux442ux43eux434ux430}{%
+\subsection{3.6.1. Назначение метода}\label{ux43dux430ux437ux43dux430ux447ux435ux43dux438ux435-ux43cux435ux442ux43eux434ux430}}
+
+Межцентровая проверка предназначена для определения того, сохраняет ли диагностическая СИИ заданные характеристики при переносе между медицинскими организациями, популяциями, периодами и техническими условиями.
+
+Высокая объединенная точность не является достаточным доказательством устойчивости. Она может скрывать деградацию в отдельном центре из-за различий:
+
+\begin{itemize}
+\tightlist
+\item
+  клинического спектра и case-mix;
+\item
+  распространенности состояний;
+\item
+  оборудования и протоколов исследования;
+\item
+  качества входных данных;
+\item
+  состава пациентов;
+\item
+  временного сдвига;
+\item
+  организации экспертной разметки.
+\end{itemize}
+
+Метод не объявляет межцентровую устойчивость свойством, которое можно доказать одной общей метрикой. Он формирует локальные и глобальные оценки, разделяет недостаток данных и доказанный провал, а также фиксирует ограничения переноса результата.
+
+\hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux430ux44f-ux43cux43eux434ux435ux43bux44c}{%
+\subsection{3.6.2. Формальная модель}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux430ux44f-ux43cux43eux434ux435ux43bux44c}}
+
+Пусть
+
+\[
+D_{\mathrm{test}}^{\mathrm{frozen}}
+=
+\bigcup_{k=1}^{K}D_k
+\]
+
+--- замороженная тестовая выборка, разделенная по центрам \(s_k\). Для случая \(i\) доступны:
+
+\[
+d_i=
+(x_i,y_i,\widehat y_i,\widehat{\mathbf p}_i,
+\pi_i,s_i,h_i,\tau_i,e_i,q_i),
+\]
+
+где \(s_i\) --- центр, \(h_i\) --- клинико-техническая страта, \(\tau_i\) --- время, \(e_i\) --- оборудование и протокол, \(q_i\) --- показатели качества.
+
+Для каждого основного показателя \(P_i\) определяется межцентровой estimand:
+
+\[
+\Theta_i=
+\mathbb E_{S\sim\pi_{\mathrm{target}}}
+\left[
+P_i(S)
+\right],
+\]
+
+где \(\pi_{\mathrm{target}}\) --- заранее заданное распределение центров целевой популяции.
+
+Если целью является равный вклад центров, используется:
+
+\[
+\Theta_i^{\mathrm{equal}}
+=
+\frac1K\sum_{k=1}^{K}P_{i,k}.
+\]
+
+Если целью является оценка потока пациентов, используются целевые веса:
+
+\[
+w_k=
+\frac{\pi_{\mathrm{target},k}}
+{\pi_{\mathrm{sample},k}},
+\qquad
+\sum_{k=1}^{K}w_k=1.
+\]
+
+Целевой estimand и веса фиксируются до просмотра прогнозов. Результаты с разными estimand нельзя сравнивать как одну глобальную оценку.
+
+\hypertarget{ux441ux442ux440ux443ux43aux442ux443ux440ux430-ux437ux430ux432ux438ux441ux438ux43cux43eux441ux442ux438}{%
+\subsection{3.6.3. Структура зависимости}\label{ux441ux442ux440ux443ux43aux442ux443ux440ux430-ux437ux430ux432ux438ux441ux438ux43cux43eux441ux442ux438}}
+
+Межцентровые данные имеют иерархическую структуру:
+
+\[
+\text{центр}
+\rightarrow
+\text{пациент}
+\rightarrow
+\text{наблюдение}.
+\]
+
+Единица независимости фиксируется протоколом:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  пациент --- при одном или нескольких исследованиях пациента;
+\item
+  центр --- при оценке переноса на множество организаций;
+\item
+  иерархический кластер --- при одновременной зависимости центра и пациента.
+\end{enumerate}
+
+Для локальных интервалов используются кластерный BCa или иерархическая модель из раздела 3.2. Выбор отдельных наблюдений при наличии повторов запрещается, если он разрушает зависимость.
+
+Минимальные требования задаются отдельно для:
+
+\begin{itemize}
+\tightlist
+\item
+  числа независимых пациентов в центре;
+\item
+  числа положительных и отрицательных случаев;
+\item
+  числа критических классов;
+\item
+  числа независимых центров;
+\item
+  числа наблюдений для uncertainty-метрик.
+\end{itemize}
+
+\hypertarget{ux43bux43eux43aux430ux43bux44cux43dux44bux435-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438}{%
+\subsection{3.6.4. Локальные показатели}\label{ux43bux43eux43aux430ux43bux44cux43dux44bux435-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438}}
+
+Для каждого центра и основного показателя рассчитываются:
+
+\[
+\widehat P_{i,k},
+\qquad
+CI_{i,k},
+\qquad
+n_{i,k},
+\qquad
+n_{\mathrm{cluster},k}.
+\]
+
+Правило локальной приемки наследует направление показателя:
+
+\[
+\operatorname{Accept}_{i,k}=
+\begin{cases}
+CI_{\mathrm{low}}(P_{i,k})
+\geq P_{i,\mathrm{req}},
+& \text{higher-is-better},\\
+CI_{\mathrm{up}}(P_{i,k})
+\leq P_{i,\mathrm{req}},
+& \text{lower-is-better},\\
+CI(P_{i,k})
+\subseteq\mathcal I_{i,\mathrm{req}},
+& \text{target-range}.
+\end{cases}
+\]
+
+Для \(Se\), \(Sp\), \(PPV\) и \(NPV\) проверяются соответствующие классовые и потоковые знаменатели. Для Brier, Log Loss, calibration и selective risk применяются критерии раздела 3.4.
+
+\hypertarget{ux441ux442ux430ux442ux443ux441ux44b-ux446ux435ux43dux442ux440ux430}{%
+\subsection{3.6.5. Статусы центра}\label{ux441ux442ux430ux442ux443ux441ux44b-ux446ux435ux43dux442ux440ux430}}
+
+Для каждого подтверждающего центра по локальным интервалам рассчитываются статусы показателей \(S_{i,k}\) по трехзначному правилу раздела 3.1 (с условием \(\operatorname{Reject}_{i,k}\), построенным аналогично \(\operatorname{Accept}_{i,k}\) по интервалу уровня \(1-\alpha_i/k_R\); каждый показатель в каждом подтверждающем центре учитывается в \(k_R\) как отдельная проверка, подраздел 3.1.2.2) и совокупный статус \(S_{\mathrm{acc},k}\). Каждый центр получает один из статусов:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{pass} --- независимый объем не ниже заданного минимума и \(S_{\mathrm{acc},k}=\text{pass}\);
+\item
+  \texttt{fail} --- \(S_{\mathrm{acc},k}=\text{fail}\), то есть нарушение хотя бы одного обязательного показателя доказано локальным интервалом. Доказанное нарушение фиксируется и при объеме ниже минимума, так как широкий интервал малого центра уже учтен в самом правиле;
+\item
+  \texttt{insufficient\_data} --- нарушение не доказано, но доказать выполнение требований нельзя: объем или число независимых кластеров ниже минимума либо \(S_{\mathrm{acc},k}=\text{inconclusive}\);
+\item
+  \texttt{exploratory} --- центр включен для исследования, но не участвует в приемочном решении;
+\item
+  \texttt{not\_comparable} --- протокол, эталон или популяция несовместимы с основным estimand.
+\end{itemize}
+
+Статусы \texttt{insufficient\_data} и \texttt{not\_comparable} не преобразуются автоматически в \texttt{fail}. Они ограничивают область вывода и требуют отдельного решения протокола.
+
+\hypertarget{ux433ux43bux43eux431ux430ux43bux44cux43dux430ux44f-ux438-ux438ux435ux440ux430ux440ux445ux438ux447ux435ux441ux43aux430ux44f-ux43eux446ux435ux43dux43aux430}{%
+\subsection{3.6.6. Глобальная и иерархическая оценка}\label{ux433ux43bux43eux431ux430ux43bux44cux43dux430ux44f-ux438-ux438ux435ux440ux430ux440ux445ux438ux447ux435ux441ux43aux430ux44f-ux43eux446ux435ux43dux43aux430}}
+
+Для счетчиков бинарной классификации объединенная оценка допускается только при одинаковом определении исхода и знаменателя:
+
+\[
+\widehat{Se}_{\mathrm{pooled}}
+=
+\frac{\sum_k TP_k}
+{\sum_k(TP_k+FN_k)},
+\]
+
+\[
+\widehat{Sp}_{\mathrm{pooled}}
+=
+\frac{\sum_k TN_k}
+{\sum_k(TN_k+FP_k)}.
+\]
+
+Для PPV и NPV дополнительно проверяется соответствие распространенности целевой популяции или применяются внешние веса.
+
+Взвешенное объединение локальных оценок:
+
+\[
+\widehat\Theta_i
+=
+\sum_{k=1}^{K}w_k\widehat P_{i,k}.
+\]
+
+При неоднородности центров используется иерархическая модель или метааналитическая модель с оценкой:
+
+\begin{itemize}
+\tightlist
+\item
+  средней межцентровой величины;
+\item
+  межцентровой дисперсии;
+\item
+  интервала прогноза для нового центра;
+\item
+  доли вариабельности, объясняемой различием структуры случаев (case-mix) и техническими факторами.
+\end{itemize}
+
+Среднее процентов без заданной целевой интерпретации не используется как самостоятельный глобальный estimand.
+
+\hypertarget{ux440ux430ux437ux434ux435ux43bux435ux43dux438ux435-ux43fux440ux438ux447ux438ux43d-ux43dux435ux43eux434ux43dux43eux440ux43eux434ux43dux43eux441ux442ux438}{%
+\subsection{3.6.7. Разделение причин неоднородности}\label{ux440ux430ux437ux434ux435ux43bux435ux43dux438ux435-ux43fux440ux438ux447ux438ux43d-ux43dux435ux43eux434ux43dux43eux440ux43eux434ux43dux43eux441ux442ux438}}
+
+Наблюдаемая разность между центрами раскладывается на:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  различия case-mix;
+\item
+  различия prevalence;
+\item
+  различия оборудования и протокола;
+\item
+  различия временного периода;
+\item
+  различия качества входных данных;
+\item
+  различия Ground Truth;
+\item
+  остаточную неоднородность эффекта СИИ.
+\end{enumerate}
+
+Корректировка case-mix выполняется только по заранее определенной модели и не должна скрывать реальный локальный провал. В отчете приводятся:
+
+\begin{itemize}
+\tightlist
+\item
+  сырые локальные оценки;
+\item
+  скорректированные оценки;
+\item
+  ковариаты корректировки;
+\item
+  целевая популяция;
+\item
+  чувствительность к спецификации модели.
+\end{itemize}
+
+\hypertarget{ux441ux438ux43bux44cux43dux43eux435-ux443ux441ux43bux43eux432ux438ux435-ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux43eux439-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux438}{%
+\subsection{3.6.8. Сильное условие межцентровой устойчивости}\label{ux441ux438ux43bux44cux43dux43eux435-ux443ux441ux43bux43eux432ux438ux435-ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux43eux439-ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux438}}
+
+Для множества подтверждающих центров \(K_{\mathrm{conf}}\) вводится:
+
+\[
+I_{\mathrm{center}}
+=
+\bigwedge_{k\in K_{\mathrm{conf}}}
+\left[
+Status_k=\text{pass}
+\right].
+\]
+
+Центр со статусом \texttt{insufficient\_data} не обеспечивает доказательство соответствия и не должен заменяться объединенной оценкой. Если протокол допускает ограниченную обобщаемость, это явно фиксируется как ограничение:
+
+\[
+K_{\mathrm{target}}
+\subseteq
+K_{\mathrm{conf}}.
+\]
+
+Итоговый статус межцентровой проверки:
+
+\[
+\Delta_{\mathrm{center}}=
+\begin{cases}
+\text{неустойчиво},&
+\exists k\in K_{\mathrm{conf}}:Status_k=\text{fail},\\
+\text{устойчиво},&
+I_{\mathrm{center}}=1
+\land
+I_{\mathrm{heterogeneity}}=1,\\
+\text{неопределенно},&
+\text{иначе}.
+\end{cases}
+\]
+
+Строки проверяются сверху вниз. Последняя строка охватывает центры со статусом \texttt{insufficient\_data}, недостаточный estimand и случай, когда все центры имеют статус \texttt{pass}, но условие \(I_{\mathrm{heterogeneity}}\) не подтверждено.
+
+Глобальное соответствие не отменяет локальный \texttt{fail} в критическом подтверждающем центре.
+
+\textbf{Мощность сильного условия.} Статус «устойчиво» требует статуса \texttt{pass} в каждом подтверждающем центре. При независимых данных центров вероятность этого для системы, качество которой во всех центрах равно ожидаемому, равна произведению локальных мощностей:
+
+\[
+\pi_{\mathrm{center}}
+=
+\prod_{k\in K_{\mathrm{conf}}}
+\prod_{i\in\mathcal I_{\mathrm{primary}}}
+\pi_{i,k}(n_{i,k}).
+\]
+
+При трех подтверждающих центрах и двух основных показателях с мощностью 80\% каждая \(\pi_{\mathrm{center}}=0{,}8^6\approx 26\%\). Поэтому объем каждого подтверждающего центра планируется с мощностью \((1-\beta)^{1/(m|K_{\mathrm{conf}}|)}\) на проверку, где \(m\) --- число основных показателей (подраздел 3.1.6.3, раздел 3.5), а число подтверждающих центров \(|K_{\mathrm{conf}}|\) фиксируется в протоколе с учетом доступного объема. Центры, для которых такой объем недостижим, заранее относятся к исследовательским (\texttt{exploratory}) и не включаются в сильное условие, а ограничение области вывода фиксируется в \(\mathcal R(t)\). Альтернативой при большом числе малых центров является проверка нижней границы интервала прогноза для нового центра по иерархической модели (подраздел 3.6.6); выбор между двумя правилами фиксируется до испытания.
+
+\hypertarget{ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux430ux44f-ux43eux446ux435ux43dux43aux430-uncertainty}{%
+\subsection{3.6.9. Межцентровая оценка uncertainty}\label{ux43cux435ux436ux446ux435ux43dux442ux440ux43eux432ux430ux44f-ux43eux446ux435ux43dux43aux430-uncertainty}}
+
+Если СИИ предоставляет вероятности, uncertainty score, selective или conformal outputs, по каждому центру проверяются соответствующие показатели из 3.4:
+
+\begin{itemize}
+\tightlist
+\item
+  Brier и Log Loss;
+\item
+  calibration-in-the-large и slope;
+\item
+  \(AUC_{\mathrm{error}}\);
+\item
+  Coverage и selective Risk;
+\item
+  conformal coverage;
+\item
+  покрытие критических классов.
+\end{itemize}
+
+Для каждой метрики применяются ее собственные направления:
+
+\begin{itemize}
+\tightlist
+\item
+  нижняя граница --- для coverage и \(AUC_{\mathrm{error}}\);
+\item
+  верхняя граница --- для loss и selective risk;
+\item
+  целевой диапазон --- для calibration intercept и slope.
+\end{itemize}
+
+Глобальная калибровка не компенсирует систематическую переуверенность в отдельном центре.
+
+\hypertarget{ux43eux43fux438ux441ux430ux442ux435ux43bux44cux43dux44bux435-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438-ux432ux430ux440ux438ux430ux431ux435ux43bux44cux43dux43eux441ux442ux438}{%
+\subsection{3.6.10. Описательные показатели вариабельности}\label{ux43eux43fux438ux441ux430ux442ux435ux43bux44cux43dux44bux435-ux43fux43eux43aux430ux437ux430ux442ux435ux43bux438-ux432ux430ux440ux438ux430ux431ux435ux43bux44cux43dux43eux441ux442ux438}}
+
+Индекс
+
+\[
+I_{DC}
+=
+1-
+\frac{s(P_{i,1},\ldots,P_{i,K})}
+{\overline P_i}
+\]
+
+может использоваться только как описательная характеристика при \(\overline P_i>0\). Он не является критерием соответствия, не заменяет интервал прогноза и не используется для сравнения показателей разных шкал.
+
+Основными характеристиками устойчивости являются:
+
+\begin{itemize}
+\tightlist
+\item
+  диапазон локальных оценок;
+\item
+  диапазон локальных доверительных границ;
+\item
+  межцентровая дисперсия;
+\item
+  интервал прогноза для нового центра;
+\item
+  доля центров со статусом \texttt{pass};
+\item
+  доля центров с недостатком данных.
+\end{itemize}
+
+\hypertarget{ux434ux435ux446ux435ux43dux442ux440ux430ux43bux438ux437ux43eux432ux430ux43dux43dux44bux439-ux440ux430ux441ux447ux435ux442}{%
+\subsection{3.6.11. Децентрализованный расчет}\label{ux434ux435ux446ux435ux43dux442ux440ux430ux43bux438ux437ux43eux432ux430ux43dux43dux44bux439-ux440ux430ux441ux447ux435ux442}}
+
+При запрете передачи первичных данных локальный валидатор выполняется в каждом центре. Передаваемый пакет должен содержать только заранее определенные sufficient statistics:
+
+\begin{itemize}
+\tightlist
+\item
+  счетчики ошибок по обязательным классам;
+\item
+  суммы и суммы квадратов для Brier;
+\item
+  калибровочные агрегаты или согласованные локальные модели;
+\item
+  параметры и результаты кластерного ресэмплинга;
+\item
+  размеры кластеров;
+\item
+  версии схем, правил и Ground Truth;
+\item
+  контрольные суммы и provenance.
+\end{itemize}
+
+Для сложных метрик, требующих первичных парных прогнозов или полного bootstrap, агрегированных счетчиков может быть недостаточно. В этом случае метод обязан указать, какие результаты недоступны в децентрализованном режиме.
+
+Федеративная технология является способом исполнения и не доказывает статистическую сопоставимость центров.
+
+\hypertarget{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}{%
+\subsection{3.6.12. Формальный алгоритм}\label{ux444ux43eux440ux43cux430ux43bux44cux43dux44bux439-ux430ux43bux433ux43eux440ux438ux442ux43c}}
+
+\begin{verbatim}
+Algorithm Evaluate_Center_Stability
+
+Input:
+  D_test_frozen partitioned by centers
+  requirement passport R(t)
+  center target estimand and weights
+  critical strata
+  dependency unit
+  case-mix adjustment protocol
+  uncertainty requirements from Section 3.4
+
+1. Validate center identity, protocol, Ground Truth and provenance.
+2. Define independent units and minimum local sample requirements.
+3. For each center:
+     calculate local metrics and cluster-aware intervals;
+     check denominators and critical strata;
+     assign pass, fail, insufficient_data,
+     exploratory or not_comparable.
+4. Calculate raw global and target-weighted estimands.
+5. If prespecified, calculate case-mix-adjusted estimands.
+6. Fit hierarchical or meta-analytic model and calculate
+   heterogeneity and prediction interval for a new center.
+7. Repeat uncertainty evaluation from Section 3.4 by center.
+8. Perform sensitivity analysis for weights, case-mix model
+   and centers with insufficient data.
+9. Calculate I_center and Delta_center.
+10. Return local reports, global estimands, heterogeneity,
+    provenance and limitations.
+\end{verbatim}
+
+\hypertarget{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}{%
+\subsection{3.6.13. Экспериментальная проверка}\label{ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430}}
+
+Метод проверяется на данных с известной структурой:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  однородные центры;
+\item
+  один деградировавший центр;
+\item
+  различный case-mix при одинаковом качестве СИИ;
+\item
+  различная prevalence;
+\item
+  малый центр;
+\item
+  повторные наблюдения пациентов;
+\item
+  межцентровой временной сдвиг;
+\item
+  централизованный и децентрализованный расчет.
+\end{enumerate}
+
+Оцениваются:
+
+\begin{itemize}
+\tightlist
+\item
+  частота обнаружения локального провала;
+\item
+  ложные тревоги при различном case-mix;
+\item
+  покрытие локальных интервалов;
+\item
+  смещение глобального estimand;
+\item
+  точность интервала прогноза нового центра;
+\item
+  устойчивость к изменению весов;
+\item
+  согласованность централизованного и децентрализованного расчета;
+\item
+  доля центров со статусом \texttt{insufficient\_data}.
+\end{itemize}
+
+\hypertarget{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}{%
+\subsection{3.6.14. Ограничения}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Малое число центров ограничивает оценку межцентровой дисперсии.
+\item
+  Case-mix adjustment может быть нестабильной при малом числе событий.
+\item
+  Нельзя отличить деградацию СИИ от ошибки Ground Truth без дополнительной проверки.
+\item
+  Глобальный estimand зависит от целевых весов и prevalence.
+\item
+  \texttt{insufficient\_data} ограничивает переносимость результата.
+\item
+  Федеративная реализация не устраняет статистическую неоднородность.
+\item
+  Устойчивость точности не доказывает устойчивость clinical utility или безопасности внедрения.
+\end{enumerate}
+
+\hypertarget{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}{%
+\subsection{Вывод по разделу}\label{ux432ux44bux432ux43eux434-ux43fux43e-ux440ux430ux437ux434ux435ux43bux443}}
+
+В разделе сформирован метод межцентровой проверки устойчивости диагностической точности. Метод задает target estimand, локальные показатели, иерархическую структуру, статусы центров, правила корректировки на структуру случаев (case-mix), глобальной агрегации и децентрализованного выполнения.
+
+Ключевым результатом является разделение локального несоответствия и недостатка данных. Глобальное соответствие не компенсирует доказанный провал в критическом центре, а центр со статусом \texttt{insufficient\_data} не интерпретируется автоматически как несоответствующий.
