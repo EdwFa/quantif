@@ -1,6 +1,6 @@
 # Одинаковая точность — разное доверие: квантификация неопределённости результатов диагностических систем с искусственным интеллектом
 
-Версия 5. Предыдущий текст сохранён в `uncertainty-method-ver4.md`. English title: Same Accuracy, Different Trust: Uncertainty Quantification in AI Diagnostic Systems.
+Версия 5. Предыдущий текст сохранён в `uncertainty-method-ver4.md`. English title: Same Accuracy, Different Trust: Uncertainty Quantification in Clinical AI Diagnostics.
 
 **Авторы:** Фартушный Э.¹, Лебедев Г.¹, Орлов Ю.¹
 
