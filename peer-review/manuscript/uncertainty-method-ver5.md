@@ -1,6 +1,6 @@
-# Одинаковая точность — разное доверие: правило приёмки квантификации неопределённости результатов диагностических систем с искусственным интеллектом
+# Одинаковая точность — разное доверие: квантификация неопределённости результатов диагностических систем с искусственным интеллектом
 
-Версия 5. Предыдущий текст сохранён в `uncertainty-method-ver4.md`. English title: Same Accuracy, Different Trust: An Acceptance Rule for Uncertainty Quantification of Artificial Intelligence Diagnostic Systems.
+Версия 5. Предыдущий текст сохранён в `uncertainty-method-ver4.md`. English title: Same Accuracy, Different Trust: Uncertainty Quantification of Results of Artificial Intelligence Diagnostic Systems.
 
 **Авторы:** Фартушный Э.¹, Лебедев Г.¹
 
