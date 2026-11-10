@@ -234,6 +234,11 @@ def convert(md: str) -> str:
                 refs.append(re.sub(r"^\d+\.\s", "", stripped))
             i += 1
             continue
+        if stripped.startswith("## Приложение"):
+            flush_abstract()
+            chunks.append(r"\section*{%s}" % inline(stripped[3:]))
+            i += 1
+            continue
         if stripped.startswith("## "):
             flush_abstract()
             heading = stripped[3:]
@@ -325,6 +330,15 @@ def convert(md: str) -> str:
             chunks.extend(r"\item " + inline(item) for item in items)
             chunks.append(r"\end{enumerate}")
             continue
+        if stripped.startswith("- "):
+            items = []
+            while i < len(lines) and lines[i].strip().startswith("- "):
+                items.append(lines[i].strip()[2:])
+                i += 1
+            chunks.append(r"\begin{itemize}[leftmargin=1.6em,itemsep=0.2em]")
+            chunks.extend(r"\item " + inline(item) for item in items)
+            chunks.append(r"\end{itemize}")
+            continue
         if not stripped:
             i += 1
             continue
@@ -332,7 +346,7 @@ def convert(md: str) -> str:
         if in_abstract:
             abstract_parts.append(paragraph + r"\par")
         else:
-            chunks.append(paragraph)
+            chunks.append(paragraph + "\n")
         i += 1
 
     if in_refs:
