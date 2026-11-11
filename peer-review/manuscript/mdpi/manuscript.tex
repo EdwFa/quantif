@@ -149,7 +149,7 @@ The first line is checked before the second, so a proven violation is reported e
 
 \begin{proposition}\label{prop:rule}
 Let the intervals of all checks have one-sided coverage of at least $1-\alpha/2$.
-\begin{enumerate}[label=(\alph*),leftmargin=2em]
+\begin{enumerate}[label=(\alph*),leftmargin=*,labelsep=0.6em]
 \item If the true value of at least one check $j$ lies outside its acceptable region, $\theta_j\notin A_j$, then $P(\DU=\text{pass})\le\alpha/2$, regardless of the number of components and centers.
 \item If $\theta_j\in A_j$ for all checks, then $P(\DU=\text{fail})\le\sum_{j\in J}\beta_j$.
 \item If, as the test size grows, the denominators of all checks grow without bound, the data are ready with probability tending to 1, and the endpoints of each interval converge in probability to $\theta_j$, then $P(\DU=\text{pass})\to1$ when every $\theta_j$ lies in the interior of $A_j$, and $P(\DU=\text{fail})\to1$ when at least one $\theta_j$ lies outside the closure of $A_j$.

@@ -8,5 +8,4 @@
 - Build: `pdflatex manuscript.tex` (twice).
 - To be completed by the authors: e-mail and ORCID, Author Contributions (CRediT), confirmation of the
   generative-AI statement in Acknowledgments, full author lists for references marked "et al." if the journal asks.
-- To move into the official MDPI LaTeX or Word template, copy the sections; the template itself is not stored here
-  (MDPI does not allow redistribution of its templates).
+- A version in the official MDPI LaTeX template (journal *AI*) is in `../mdpi-ai/`.
