@@ -1,0 +1,88 @@
+{
+  "protocol_id": "UNCERTAINTY-SCREENING-2026-02",
+  "amends": "UNCERTAINTY-ARTICLE-2026-01, screening_passport",
+  "status": "protocol amendment; the locked confirmatory cycle of the binary passport (seed 20260925) is not changed",
+  "amendment_reasons": [
+    "In v1 tau was the 80th percentile of u over the whole calibration set. In screening every 'do not refer' result had u below that tau, so automatic closure took all negative results and no miss was returned to the physician (seed 20260930: 8547 of 8547 closed, 0 of 61 misses returned).",
+    "Closure risk with threshold 0.05 = 1 - 0.95 repeated the NPV requirement of the quality layer and did not separate the systems.",
+    "Per-center coverage of the pooled prediction set was carried by the healthy majority; pooled coverage of the target class was 0.045.",
+    "A constant shift of the logit passed the v1 passport (supplement: 193 of 200 not 'fail')."
+  ],
+  "seed_illustration": 20260930,
+  "seed_replications": 20261110,
+  "n_replications": 500,
+  "auc_bootstrap_replicates": 999,
+  "confidence_level": 0.95,
+  "probability_clip": 1e-12,
+  "signal": 2.2,
+  "intercept": -4.65,
+  "n_cal": 4000,
+  "n_test": 12000,
+  "centers": [
+    6000,
+    6000
+  ],
+  "target_sensitivity": 0.9,
+  "operating_point": "largest t on D_cal such that empirical sensitivity is at least 0.90; refer if p_hat >= t",
+  "probability_use": "the probability is printed in the report and orders the confirmation queue; therefore calibration of the probability is a mandatory component",
+  "deferral": {
+    "share_of_negative_results_returned": 0.2,
+    "tau": "80th percentile of u among D_cal cases with result 'do not refer'",
+    "automatic_closure": "result 'do not refer' and u <= tau; otherwise the case is returned to the physician"
+  },
+  "quality_layer": {
+    "sensitivity_wilson_lower_min": 0.8,
+    "npv_wilson_lower_min": 0.95
+  },
+  "delta_u": {
+    "slope_range": [
+      0.75,
+      1.25
+    ],
+    "citl_range": [
+      -0.25,
+      0.25
+    ],
+    "auc_miss_lower_min": 0.6,
+    "miss_return_lower_min": 0.4,
+    "target_coverage_per_center_lower_min": 0.8,
+    "conformal_alpha": 0.1
+  },
+  "definitions": {
+    "slope": "b in logit P(Y=1) = a + b logit(p_hat); Wald 95% interval",
+    "citl": "a in logit P(Y=1) = a + logit(p_hat) (offset, slope fixed at 1); Wald 95% interval",
+    "auc_miss": "AUC of u for the target condition among 'do not refer' results; bias-corrected bootstrap",
+    "miss_return": "share of misses (target condition with 'do not refer') that were returned to the physician because u > tau; Wilson. Threshold 0.40 is twice the share of negative results returned, i.e. twice what a score unrelated to misses returns in expectation",
+    "target_coverage_per_center": "class-conditional (Mondrian by class) split conformal set; quantile of 1 - p_hat over target-class cases of D_cal at alpha 0.10; share of target-class test cases whose set contains the target class, Wilson within each prespecified center; any center fail is a component fail"
+  },
+  "descriptive_only": [
+    "closure_risk",
+    "pooled_target_coverage_v1",
+    "share_referred"
+  ],
+  "minimums": {
+    "min_class_count": 30,
+    "min_false_negatives": 30,
+    "min_center_target": 20
+  },
+  "systems": {
+    "calibrated": "p_hat = p, u = u(p_hat)",
+    "overconfident": "p_hat = expit(3 logit p), u = u(p_hat)",
+    "random_score": "p_hat = p, u ~ U(0, 1)",
+    "risk_underestimate": "p_hat = expit(logit p - 1.0), u = u(p_hat); same ranking and same hard results as calibrated",
+    "center_b_degraded": "center B (25% of test, absent from D_cal): p_hat = expit(logit p - 1.5); centers A and B prespecified"
+  },
+  "v1_comparison": "for every replication the v1 decision (slope, AUC by misses, closure risk with tau over all of D_cal, per-center pooled coverage) is computed on the same data",
+  "delta_u_threshold_notes": {
+    "target_coverage_per_center": "nominal 0.90 minus margin 0.10. With about 300 target cases per center the Wilson half-width near 0.90 is about 0.035; the v1 margin 0.05 left a correct system 'inconclusive' in a large share of runs. The margin was widened after the v1 illustration at seed 20260930 had been seen; the replicated series uses a new seed (20261110).",
+    "miss_return": "0.40 = 2 x 0.20, the share of negative results returned to the physician",
+    "citl": "[-0.25, 0.25] on the logit scale, odds ratio about 0.78-1.28"
+  },
+  "center_b": {
+    "share": 0.25,
+    "noise_sd": 0.0,
+    "logit_shift": -1.5,
+    "calibration_from": "A",
+    "meaning": "a center not represented in D_cal (25% of the test set) where the system output is shifted by -1.5 on the logit scale (e.g. another scanner vendor); centers A and B are the prespecified list"
+  }
+}

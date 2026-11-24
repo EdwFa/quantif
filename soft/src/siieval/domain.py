@@ -41,6 +41,23 @@ class RequirementPassport:
     reference_standard: ReferenceStandard | None = None
     unverified_excluded: int = 0
     min_center_cases: int = 30
+    k_r: int | None = None
+
+    @property
+    def violation_conditions(self) -> int:
+        """k_R: number of violation conditions over mandatory applicable checks (Section 3.1.2.2).
+
+        A one-sided check contributes 1, a target-range check contributes 2. An explicit
+        passport value overrides the computed one.
+        """
+        if self.k_r is not None:
+            return max(1, int(self.k_r))
+        total = sum(
+            2 if item.direction == "target-range" else 1
+            for item in self.requirements
+            if item.required and item.applicability != "not_applicable"
+        )
+        return max(1, total)
 
     @property
     def primary_requirements(self) -> tuple[Requirement, ...]:
@@ -106,6 +123,9 @@ class MetricResult:
     stratum: str | None = None
     center: str | None = None
     seed: int | None = None
+    ci_r_low: float | None = None
+    ci_r_high: float | None = None
+    ci_r_method: str | None = None
 
 
 @dataclass(frozen=True)
@@ -127,6 +147,11 @@ class DecisionRecord:
     reasons: tuple[str, ...]
     quality_report: QualityReport
     limitations: tuple[str, ...] = ()
+    rule_row: int | None = None
+    design_feasible: bool | None = None
+    sensitivity_status: str | None = None
+    scenario_statuses: dict[str, str] = field(default_factory=dict)
+    k_r: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -1,0 +1,546 @@
+% Free-format submission prepared for MDPI Diagnostics (structure follows the MDPI Instructions for Authors).
+% To move into the official MDPI LaTeX template, copy the sections below into the template body;
+% figures are in ../../../soft/article_uncertainty_results/figures_en/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+\usepackage{setspace}
+\setstretch{1.12}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\graphicspath{{../../../soft/article_uncertainty_results/figures_en/}}
+\newtheorem{proposition}{Proposition}
+\renewcommand{\thetable}{\arabic{table}}
+\newcommand{\DU}{\Delta_U}
+\newcommand{\logit}{\operatorname{logit}}
+\newcommand{\expit}{\operatorname{expit}}
+\newcommand{\phat}{\widehat p}
+\sloppy
+
+\begin{document}
+
+\noindent\textit{Article}\par\medskip
+\begin{center}
+{\LARGE\bfseries Same Accuracy, Different Trust: Uncertainty Quantification in Clinical AI Diagnostics\par}
+\vspace{0.9em}
+{\large Eduard Fartushnyi $^{1,*}$, Georgy Lebedev $^{1}$ and Yuri Orlov $^{1}$\par}
+\vspace{0.5em}
+{\small $^{1}$ Sechenov First Moscow State Medical University (Sechenov University), Moscow, Russia\\
+$^{*}$ Correspondence: [e-mail]; ORCID: [to be added]\par}
+\end{center}
+\vspace{0.6em}
+
+\noindent\textbf{Abstract:}
+\textbf{Background/Objectives:} Artificial intelligence (AI) diagnostic systems increasingly close cases without a clinician: autonomous AI already detects diabetic retinopathy and reports normal chest radiographs in clinical practice. Pre-market testing, however, mainly confirms average accuracy, and the point estimate and 95\% confidence interval of sensitivity do not show whether the per-case probability, uncertainty score and abstention can be trusted. We propose an acceptance rule for uncertainty quantification of a locked system and evaluate it by simulation.
+\textbf{Methods:} The outcome $\DU$ is \emph{pass} if every 95\% interval of a pre-specified component lies within its acceptable region (an intersection--union test; false pass probability at most 0.025), \emph{fail} if any component, including a single center, is proven to violate it, and \emph{inconclusive} otherwise. For screening (12,000 patients, two centers), the mandatory components are calibration slope, calibration-in-the-large, AUC of the uncertainty score for misses, share of misses returned to the clinician, and target-class coverage per center. Five systems were compared in 500 replications; the rule was also evaluated on a binary specification (8 scenarios $\times$ 1000 replications).
+\textbf{Results:} Calibrated, overconfident, random-uncertainty and risk-underestimating systems had identical sensitivity, 0.903 (0.877--0.924), and negative predictive value, 0.993 (0.991--0.994). $\DU$ failed the overconfident system in 100\% of replications, the random score in 90.2\%, the risk-underestimating system in 100\% and a shift in an unrepresented center in 82.6\%; the calibrated system passed in 68.6\% and never failed. The original specification passed the last two systems and returned no missed case to the clinician.
+\textbf{Conclusions:} Uncertainty quantification separates systems that accuracy cannot and should be part of testing AI systems that close cases autonomously.
+
+\medskip
+\noindent\textbf{Keywords:} artificial intelligence; medical devices; diagnostic accuracy; uncertainty quantification; calibration; selective classification; conformal prediction; screening; validation
+
+\section{Introduction}
+
+The number of artificial intelligence (AI) systems authorized as medical devices is growing quickly; the U.S.\ Food and Drug Administration (FDA) list alone contains more than one thousand~\cite{fdalist}. The role of these systems in the patient pathway is also changing: an AI system no longer only advises a clinician but can close a case on its own. In 2018, the FDA authorized the first autonomous AI diagnostic system, which detects referable diabetic retinopathy in primary care without a specialist reading the images~\cite{abramoff2018}. In Denmark, a commercially available AI tool could have autonomously reported 28\% of normal chest radiographs while detecting abnormal ones with a sensitivity of 99.1\%~\cite{plesner2023}. In Moscow, preventive fluorographs and chest radiographs classified by AI as normal have received a report without a radiologist since May 2024; in a prospective multicenter study of 575,549 examinations, three AI systems classified 54.8\% of them as normal~\cite{vasilev2025}. In such pathways, the cost of error is determined not by average accuracy but by which cases the system closed with confidence: an analysis of 411 false-negative results of the Moscow autonomous sorting found that most were missed infiltrative changes and pulmonary nodules~\cite{bazhin2025}.
+
+For each case, a diagnostic AI system returns a result: a label and, depending on the device, a probability, an uncertainty score, an abstention from an automatic report, or a set of admissible diagnoses. The clinical pathway reads the probability and the uncertainty score as a measure of trust in the result: they decide whether the case is closed automatically, queued, or returned to a clinician. Uncertainty quantification asks whether such a measure is justified~\cite{begoli2019,kompa2021}. Once the output of the system itself becomes an action, this is no longer a research question but a patient-safety question.
+
+Testing practice does not yet reflect this shift. The clinical evaluation of software as a medical device is described by the International Medical Device Regulators Forum~\cite{imdrf}; national standards, such as the Russian GOST~R~59921.2-2021, set programs and methodologies of technical testing of AI systems in clinical medicine~\cite{gost}; the STARD-AI and TRIPOD+AI guidelines define what to report~\cite{stardai,tripodai}. In all of these documents, the center of gravity is diagnostic accuracy. The FDA draft guidance recommends reporting information on the uncertainty of outputs~\cite{fdapress,fdadraft}, and the European Union Artificial Intelligence Act requires the level of accuracy and its metrics to be declared for high-risk systems, which include most medical devices~\cite{euaiact}. None of these documents specifies a rule by which the tester of a locked system decides whether its uncertainty quantification is acceptable.
+
+Testing therefore usually ends with point estimates and intervals of performance measures: sensitivity, specificity, predictive values and the area under the receiver operating characteristic curve (AUROC). These describe the average quality of hard decisions and do not address trust in an individual result. Temperature scaling of the logit preserves hard labels, and with them sensitivity and specificity, but makes probabilities overconfident~\cite{guo2017}. An uncertainty score may not separate errors at all, so that abstention does not return to the clinician the very cases the system missed. An acceptable pooled share may hide the failure of one center or one type of equipment. A narrow interval around high sensitivity is compatible with all three situations, and a decision based on point estimates also conflates three states: the requirement is met, it is violated, or the data are insufficient. Procedures for checking a probabilistic output are known: calibration slope and calibration-in-the-large~\cite{vancalster2019,vancalster2016,cox1958}, selective classification and deferral to clinicians~\cite{geifman2017,dvijotham2023}, split conformal prediction and its class-conditional variant~\cite{angelopoulos2023,vovk2003}, and Wilson and bias-corrected and accelerated (BCa) intervals~\cite{efron1987,wilson1927}. What is missing is a rule that combines them into a test decision.
+
+This work proposes such a rule. Its statistical basis is known: acceptance by a conjunction of one-sided intervals is an intersection--union test~\cite{berger1982}, and comparison of an interval with a margin follows the logic of non-inferiority and equivalence trials~\cite{schuirmann1987,piaggio2012}. What is new is the application of this logic to the components of uncertainty quantification of a locked output; the separation of the outcomes \emph{fail} and \emph{inconclusive}; the prohibition on compensating the failure of a pre-specified center; and a screening specification in which every component is tied to an action of the clinical pathway. The rule is evaluated by a simulation study on a screening task and on a binary specification with a known data-generating regime.
+
+\section{Materials and Methods}
+
+\subsection{Layers of a Test and the Acceptance Decision}
+
+A test of an AI system for a clinical task consists of four layers: (1) a \emph{specification}, i.e., the list of measures, the direction of each requirement and the margins, all fixed before the test set is examined; (2) point estimates; (3) their 95\% intervals; and (4) uncertainty quantification of the result with the outcome $\DU$. The primary performance measures depend on the clinical task (Table~\ref{tab:tasks}). The same measure may sit in different layers for different tasks: for prognosis, the calibration slope is a primary performance measure, whereas for screening it belongs to $\DU$.
+
+\begin{table}[H]
+\caption{Clinical tasks and primary performance measures.\label{tab:tasks}}
+\small\centering
+\begin{tabularx}{\linewidth}{lYY}
+\toprule
+\textbf{Task} & \textbf{What performance protects} & \textbf{Primary measures}\\
+\midrule
+Screening & not missing the target condition & sensitivity, negative predictive value\\
+Confirmation & not confirming an absent condition & specificity, positive predictive value\\
+Differential diagnosis & choosing the correct class & accuracy, per-class errors\\
+Prognosis & ranking and calibrating risk & AUROC, calibration slope, Brier score\\
+Monitoring & detecting a change of state & sensitivity and specificity of detection\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The decision on acceptance for the intended use is made from layers 3 and 4 together. To avoid conflating $\DU$ with that decision, they use different words (Table~\ref{tab:levels}). A system is accepted only if the interval of every primary measure lies on the acceptable side of its margin and $\DU$ is \emph{pass}. A proven violation of any of these intervals means rejection, even if other components are unresolved. Otherwise the decision is deferred until more data are collected. Point estimates are required in the report but do not grant acceptance.
+
+\begin{table}[H]
+\caption{Component status, the outcome $\DU$ and the acceptance decision.\label{tab:levels}}
+\small\centering
+\begin{tabularx}{\linewidth}{lp{4.3cm}Y}
+\toprule
+\textbf{Level} & \textbf{Outcomes} & \textbf{Condition}\\
+\midrule
+Component & met / violated / unresolved & interval entirely within the acceptable region / entirely outside it / crosses the margin or denominator too small\\
+Outcome $\DU$ & pass / fail / inconclusive & all mandatory components met / at least one violated / none violated, some unresolved\\
+Acceptance decision & accept / reject / defer & $\DU$ and all primary measures met / any violation / none violated, some unresolved\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Formal Description of the Rule}
+
+\paragraph{Specification.} The specification is a list of mandatory components $k = 1,\dots,K$. For each component it defines the estimand $\theta_k$; an acceptable region $A_k$ of one of three forms, $[c_k,\infty)$, $(-\infty,c_k]$ or $[c_{k1},c_{k2}]$; the method used to construct the 95\% interval $I_k=[L_k,U_k]$; and a minimum denominator $m_k$. For a component checked by center, the specification also fixes a closed list of centers $\mathcal G$; the estimand, interval and denominator are then defined per center: $\theta_{kg}$, $I_{kg}$, $n_{kg}$. Everything is fixed before the test set is examined.
+
+\paragraph{Conditioning.} The system is locked, and all thresholds of the rule (operating point, abstention threshold, conformal quantile) are computed on the calibration set $D_{\mathrm{cal}}$ and then held fixed. Hence $\theta_k$ is a property of a specific rule of use of a specific system in the target population, and the probabilities below are taken over the test set $D_{\mathrm{test}}$ for fixed $D_{\mathrm{cal}}$. Because the sets are independent, statements that hold for every fixed $D_{\mathrm{cal}}$ also hold unconditionally. Uncertainty in the estimation of the thresholds themselves is not part of the intervals: what is tested is the rule that will be deployed, not the rule ``on average over calibration sets''.
+
+\paragraph{Component status.} For an interval $I$, an acceptable region $A$, a denominator $n$ and a minimum $m$,
+\begin{equation}
+s(I,A,n)=
+\begin{cases}
+\text{unresolved}, & n<m \text{ or } I \text{ undefined},\\
+\text{met}, & I\subseteq A,\\
+\text{violated}, & I\cap A=\varnothing,\\
+\text{unresolved}, & \text{otherwise}.
+\end{cases}
+\end{equation}
+For one-sided requirements this means: if $A=[c,\infty)$ the component is met when $L\ge c$ and violated when $U<c$; if $A=(-\infty,c]$ it is met when $U\le c$ and violated when $L>c$.
+
+\paragraph{Aggregation over centers.} For a component checked by center, $s_{kg}=s(I_{kg},A_k,n_{kg})$ and
+\begin{equation}
+S_k=
+\begin{cases}
+\text{violated}, & \exists g\in\mathcal G:\ s_{kg}=\text{violated},\\
+\text{unresolved}, & \text{otherwise, if } \exists g\in\mathcal G:\ s_{kg}=\text{unresolved},\\
+\text{met}, & \text{otherwise}.
+\end{cases}
+\end{equation}
+For the other components, $S_k=s(I_k,A_k,n_k)$. The share pooled over centers does not enter $S_k$, so the failure of one center is not compensated by the others.
+
+\paragraph{Outcome.} Let $R$ indicate data readiness: the operating point is defined and all mandatory outputs of the system are present. Then
+\begin{equation}
+\DU=
+\begin{cases}
+\text{fail}, & \exists k:\ S_k=\text{violated},\\
+\text{inconclusive}, & \text{otherwise, if } R=0 \text{ or } \exists k:\ S_k=\text{unresolved},\\
+\text{pass}, & \text{otherwise}.
+\end{cases}
+\end{equation}
+The first line is checked before the second, so a proven violation is reported even when the data are not ready or another component is unresolved (Figure~\ref{fig:flow}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{figure1_flow.png}
+\caption{Logic of $\DU$. Any proven violation gives \emph{fail}. Without a violation, an interval that crosses the margin or a small denominator gives \emph{inconclusive}.\label{fig:flow}}
+\end{figure}
+
+\paragraph{Properties of the rule.} We say that an interval $I=[L,U]$ has one-sided coverage of at least $1-\alpha/2$ if $P(\theta<L)\le\alpha/2$ and $P(\theta>U)\le\alpha/2$; for a 95\% interval, $\alpha/2=0.025$. Let $J$ be the set of all checks, i.e., (component, center) pairs, and let $\beta_j=\alpha/2$ for a one-sided requirement and $\beta_j=\alpha$ for a range.
+
+\begin{proposition}\label{prop:rule}
+Let the intervals of all checks have one-sided coverage of at least $1-\alpha/2$.
+\begin{enumerate}[label=(\alph*),leftmargin=*,labelsep=0.6em]
+\item If the true value of at least one check $j$ lies outside its acceptable region, $\theta_j\notin A_j$, then $P(\DU=\text{pass})\le\alpha/2$, regardless of the number of components and centers.
+\item If $\theta_j\in A_j$ for all checks, then $P(\DU=\text{fail})\le\sum_{j\in J}\beta_j$.
+\item If, as the test size grows, the denominators of all checks grow without bound, the data are ready with probability tending to 1, and the endpoints of each interval converge in probability to $\theta_j$, then $P(\DU=\text{pass})\to1$ when every $\theta_j$ lies in the interior of $A_j$, and $P(\DU=\text{fail})\to1$ when at least one $\theta_j$ lies outside the closure of $A_j$.
+\end{enumerate}
+\end{proposition}
+
+The proof is given in Appendix~\ref{app:proof}. Item (a) is the intersection--union property~\cite{berger1982}: a false \emph{pass} is bounded by the level of a single one-sided test without a multiplicity correction, and the price is power, which decreases with the number of checks. Item (b) is a Bonferroni bound for the failure branch; it grows with the number of checks and, for long lists of centers, can be reduced by a Holm correction that does not affect item (a). Wilson, Wald and bootstrap intervals achieve their nominal coverage only approximately, so the actual error rates of both branches were measured by simulation (Section~\ref{sec:results}).
+
+\subsection{Screening Specification}
+
+Screening refers for confirmation those in whom the target condition cannot be ruled out; the costly error is a ``do not refer'' result when the condition is present. Examples include fundus photography for referable diabetic retinopathy and chest radiography in groups at risk of tuberculosis; the numbers used in the simulation are demonstration parameters, not the norms of these programs.
+
+The tester receives a per-case table $(y_i,\phat_i,u_i,g_i)$: reference standard, probability, uncertainty score and center $g_i\in\mathcal G=\{A,B\}$; weights and logits are not provided. The specification records how the pathway uses the output: the probability is printed in the report and orders the confirmation queue; the result ``refer'' is issued when $\phat\ge t$; and a ``do not refer'' case is closed automatically only if $u\le\tau$, otherwise it is returned to a clinician.
+
+\paragraph{Thresholds from calibration.} Let $n_1$ be the number of target cases in $D_{\mathrm{cal}}$ and $\phat^{\,1}_{(1)}\le\dots\le\phat^{\,1}_{(n_1)}$ their ordered probabilities. The operating point is the largest threshold with calibration sensitivity of at least 0.90:
+\begin{equation}
+t=\phat^{\,1}_{(n_1-\lceil 0.90\,n_1\rceil+1)}.
+\end{equation}
+The abstention threshold $\tau$ is the sample 80th percentile of $u$ among $D_{\mathrm{cal}}$ cases with $\phat<t$, so that about 20\% of negative results are returned to a clinician. The class-conditional conformal quantile~\cite{angelopoulos2023,vovk2003} is an order statistic of the nonconformity scores $s=1-\phat$ of the target cases in calibration:
+\begin{equation}
+q=s^{1}_{(\lceil (n_1+1)(1-\alpha)\rceil)},\qquad \alpha=0.10;
+\end{equation}
+the target class enters the prediction set of a case if $1-\phat\le q$.
+
+\paragraph{Sets and estimands on the test set.} On $D_{\mathrm{test}}$ we define the negative results, the misses and the automatically closed cases:
+\begin{equation}
+\mathcal N=\{i:\phat_i<t\},\qquad \mathcal M=\{i\in\mathcal N:y_i=1\},\qquad \mathcal C=\{i\in\mathcal N:u_i\le\tau\}.
+\end{equation}
+The estimands, for fixed $t$, $\tau$ and $q$, are:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em]
+\item sensitivity $\mathrm{Se}=P(\phat\ge t\mid Y=1)$ and negative predictive value $\mathrm{NPV}=P(Y=0\mid\phat<t)$;
+\item the calibration slope $b$ and calibration-in-the-large $a_0$, the parameters of the logistic models $\logit P(Y=1\mid\phat)=a+b\logit\phat$ and $\logit P(Y=1\mid\phat)=a_0+\logit\phat$ (in the second model $\logit\phat$ is an offset with a fixed coefficient of 1)~\cite{vancalster2016,cox1958}; a perfectly calibrated system has $b=1$ and $a_0=0$;
+\item the AUC for misses $\theta_{\mathrm{AUC}}=P(U_1>U_0)+\tfrac12P(U_1=U_0)$, where $U_1$ and $U_0$ are the uncertainty scores of independent ``do not refer'' cases with $Y=1$ and $Y=0$;
+\item the share of misses returned to the clinician $\rho=P(U>\tau\mid Y=1,\ \phat<t)$;
+\item the target-class coverage in center $g$, $\pi_g=P(1-\phat\le q\mid Y=1,\ G=g)$.
+\end{itemize}
+The estimators are their sample analogues on $D_{\mathrm{test}}$: $\widehat\rho=|\mathcal M\setminus\mathcal C|/|\mathcal M|$; $\widehat\pi_g$ is the share of target cases in center $g$ with $1-\phat_i\le q$; $\widehat\theta_{\mathrm{AUC}}$ is the Mann--Whitney statistic over $\mathcal N$; and $\widehat b$ and $\widehat a_0$ are maximum likelihood estimates. The risk among closed cases, $r=P(Y=1\mid\phat<t,\ U\le\tau)$, estimated by $|\mathcal M\cap\mathcal C|/|\mathcal C|$, is reported descriptively. Interval construction is described in Appendix~\ref{app:intervals}; the acceptable regions and the link of each component to the pathway are given in Table~\ref{tab:spec}.
+
+\begin{table}[H]
+\caption{Screening specification (version 2).\label{tab:spec}}
+\small\centering
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm}lllY}
+\toprule
+\textbf{Component} & \textbf{Estimand} & \textbf{Acceptable region} & \textbf{Interval} & \textbf{What it checks in the pathway}\\
+\midrule
+Sensitivity (performance layer) & $\mathrm{Se}$ & $[0.80,1]$ & Wilson & referral of diseased patients\\
+Negative predictive value (performance layer) & $\mathrm{NPV}$ & $[0.95,1]$ & Wilson & safety of ``do not refer''\\
+Calibration slope & $b$ & $[0.75,1.25]$ & Wald & probability in the report and queue\\
+Calibration-in-the-large & $a_0$ & $[-0.25,0.25]$ & Wald & level of the probability\\
+AUC for misses & $\theta_{\mathrm{AUC}}$ & $[0.60,1]$ & BC bootstrap & ordering of negative results\\
+Share of misses returned & $\rho$ & $[0.40,1]$ & Wilson & abstention at $\tau$\\
+Target-class coverage & $\pi_g$, $g\in\{A,B\}$ & $[0.80,1]$ per center & Wilson per center & applicability to declared centers\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The calibration slope and calibration-in-the-large are part of $\DU$ because the probability is shown to the clinician and orders the queue; if the pathway read only the hard result, these components would be descriptive. For calibration-in-the-large, the range $\pm0.25$ on the logit scale corresponds to an odds ratio of 0.78--1.28.
+
+The AUC for misses checks whether $u$ increases with the missed condition among negative results. The share of returned misses checks the same at the operating threshold $\tau$: a score unrelated to misses returns on average as many misses as negative results, i.e., 20\%, and the margin 0.40 requires twice as many. In the simulation, the informative score $u(\phat)=0.5\,H(\phat)/\log2+0.5\,(1-|2\phat-1|)$, where $H$ is the binary entropy, is monotone in $|\phat-0.5|$, so its AUC among negative results equals the AUC of the probability itself. It represents a system whose uncertainty is derived from its probability; the random score represents a device that outputs $u$ separately, unrelated to errors.
+
+The target-class coverage uses class-conditional (Mondrian by class) split conformal prediction. Under exchangeability of calibration and test target cases, the guarantee $\pi_g\ge1-\alpha$ holds on average over calibration sets; for a fixed calibration set, $\pi_g$ deviates from $1-\alpha$ by about $\sqrt{\alpha(1-\alpha)/n_1}$, approximately 0.02 for $n_1\approx200$. In a center where exchangeability fails, there is no guarantee, and this is exactly what the component checks. In binary screening, $1-q$ is close to the operating point $t$, so the component essentially checks whether the 0.90 coverage guarantee holds in every declared center. A quantile pooled over all of calibration is unsuitable here: at a prevalence of 0.05 it is driven by the healthy majority. The margin 0.80 leaves 0.10 for this deviation and for the finite test set: with 300 target cases per center, the half-width of the Wilson interval is about 0.035.
+
+Negative predictive value and the risk among closed cases are related: closed cases are a subset of negative results, and a requirement of closure risk $\le0.05$ repeats the requirement $1-0.95$ on negative predictive value. The closure risk is therefore reported descriptively. Minimum denominators are 30 cases of each class for calibration, 30 misses for the AUC and the share of returned misses, and 20 target cases per center. All margins are demonstration parameters.
+
+\subsection{Protocol Amendment}
+
+Specification version 2 (v2) replaces the original screening specification (v1) and is documented as a protocol amendment (\texttt{soft/screening\_protocol\_v2.json} in the repository). The amendment was made after the v1 illustration run (seed 20260930) had been examined, so the confirmatory evidence for v2 is a replicated series with a new seed (20261110). The reasons were:
+\begin{enumerate}[leftmargin=1.8em,itemsep=0.15em]
+\item In v1, $\tau$ was the 80th percentile of $u$ over the whole calibration set. High values of $u$ occur for cases with $\phat$ near 0.5, which are referred; all negative results had $u$ below $\tau$. Every ``do not refer'' result was closed automatically, and abstention returned no miss to the clinician.
+\item The closure risk with margin 0.05 repeated the requirement on negative predictive value.
+\item Coverage of the pooled prediction set in a center was driven by the healthy majority: target-class coverage was 0.045.
+\item Calibration-in-the-large was not part of v1, and a constant shift of the logit passed the specification (in a supplementary experiment, v1 gave \emph{fail} in 7 of 200 replications of a shift of 1).
+\end{enumerate}
+For every replication of the series, the v1 outcome was also computed on the same data.
+
+\subsection{Binary Specification}
+
+The operating characteristics of the rule were measured on a binary specification with a prevalence of about 0.5 (Table~\ref{tab:binary}). It was locked before the run and was not changed. The event for $AUC_{\mathrm{error}}$ is any label error; acceptance is $u\le\tau$, with $\tau$ the 80th percentile of $u$ in calibration; the conformal set is pooled with $s=1-\phat_y$, and the acceptance margin is $0.90-0.05=0.85$ in each center.
+
+\begin{table}[H]
+\caption{Binary specification.\label{tab:binary}}
+\small\centering
+\begin{tabularx}{\linewidth}{YlY}
+\toprule
+\textbf{Component} & \textbf{Requirement on the 95\% interval} & \textbf{Interval}\\
+\midrule
+Brier score~\cite{brier1950} & upper bound $\le0.20$ & BCa, 999 replicates~\cite{efron1987}\\
+Calibration slope & within $[0.75,1.25]$ & Wald~\cite{vancalster2019}\\
+$AUC_{\mathrm{error}}$ & lower bound $\ge0.60$ & bias-corrected bootstrap, 999 replicates\\
+Share accepted & lower bound $\ge0.75$ & Wilson~\cite{wilson1927}\\
+Risk among accepted & upper bound $\le0.20$ & Wilson\\
+Coverage of the prediction set in each center & lower bound $\ge0.85$ & Wilson within center\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For the AUC we use a bias-corrected bootstrap without acceleration: the jackknife estimate of acceleration for the AUC requires $n$ re-computations of the statistic for every data set, which is prohibitively expensive over 1000 replications; for the mean squared error, acceleration is computed explicitly, so the Brier score uses BCa. Probabilities are clipped to $[10^{-12},1-10^{-12}]$ before the logit; the slope interval is not constructed if the standard error is undefined or exceeds 10.
+
+\subsection{Simulation Study}
+
+The study was planned according to the ADEMP framework~\cite{morris2019}.
+
+\paragraph{Aims.} (a) To show whether $\DU$ separates systems with identical point estimates and intervals of the primary measures; (b) to measure the frequencies of the three outcomes under a known regime and their dependence on the test size.
+
+\paragraph{Data-generating mechanisms.} Screening: latent probability $p=\expit(2.2x-4.65)$, $x\sim N(0,1)$; test set 12,000 patients (two centers of 6000), calibration set 4000. Five systems share one latent sample (Table~\ref{tab:systems}). Binary specification: $p=\expit(2.2x+b)$, $\phat=\expit(\lambda\logit p)$, calibration set 500, eight scenarios (Table~\ref{tab:scenarios}). For $\lambda>0$ and threshold 0.5 the hard labels do not change; only the probabilities do.
+
+\begin{table}[H]
+\caption{Screening systems.\label{tab:systems}}
+\small\centering
+\begin{tabularx}{\linewidth}{lp{5.6cm}Y}
+\toprule
+\textbf{System} & \textbf{Output} & \textbf{What differs from the calibrated system}\\
+\midrule
+Calibrated & $\phat=p$, $u=u(\phat)$ & ---\\
+Overconfident & $\phat=\expit(3\logit p)$ & probability only; hard results identical\\
+Random score & $\phat=p$, $u\sim U(0,1)$ & $u$ only\\
+Underestimated risk & $\phat=\expit(\logit p-1)$ & level of the probability only; hard results identical\\
+Shift in center B & in center B (25\% of test, absent from $D_{\mathrm{cal}}$) $\phat=\expit(\logit p-1.5)$ & output in an unrepresented center\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\caption{Scenarios of the binary specification.\label{tab:scenarios}}
+\small\centering
+\begin{tabularx}{\linewidth}{lcY}
+\toprule
+\textbf{Scenario} & $N_{\mathrm{test}}$ & \textbf{Regime}\\
+\midrule
+Calibrated & 600 & $\lambda=1$, centers 300 and 300\\
+Overconfident & 600 & $\lambda=3$\\
+Underconfident & 600 & $\lambda=0.45$\\
+Random score & 600 & $u\sim U(0,1)$\\
+Rare class & 300 & $b=-2.7$, one center\\
+Weaker signal in center B, strong & 600 & center B (120): truth $\expit(0.15x)$, calibration from center A\\
+Weaker signal in center B, moderate & 600 & center B (120): truth $\expit(0.7x)$\\
+Small sample & 80 & centers 40 and 40\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Estimands and performance measures.} For each system and scenario, the shares of the outcomes \emph{pass}, \emph{fail} and \emph{inconclusive} and the shares of each component status. The Monte Carlo standard error of a share $\widehat q$ over $R$ replications, $\sqrt{\widehat q(1-\widehat q)/R}$, is reported for the outcome shares.
+
+\paragraph{Size.} Screening: one illustration run (seed 20260930, the same as for v1) and 500 replications (seed 20261110, 999 bootstrap replicates). Binary specification: 1000 replications of each scenario (seed 20260925); the joint share of \emph{pass} on the grid $N_{\mathrm{test}}\in\{600,1200,2400,4800\}$ with 200 replications per point and a pre-specified target share of 0.80; supplementary experiments (constant shift, number of centers, weak signal) with 200 replications and 199 bootstrap replicates each. After the main screening series, a sample-size calculation for the calibrated system was performed at 12,000, 18,000 and 24,000 patients with 200 replications per point (seed 20261111). The code, protocols and results are available in the repository (see Data Availability Statement).
+
+\section{Results}\label{sec:results}
+
+\subsection{Screening: Illustration Run}
+
+The referral threshold on calibration was 0.033. The calibrated system referred 3453 of 12,000 patients, including 567 of 628 target cases. A ``do not refer'' result was given to 8547 patients, of whom 61 were misses. Under specification v2, 6772 negative results were closed automatically and 1775 were returned to the clinician; the returned cases contained 41 of the 61 misses. The risk among closed cases was 0.003 (0.002--0.005). Under specification v1 on the same data, all 8547 negative results were closed automatically and no miss was returned. All intervals of the calibrated system were met (Table~\ref{tab:cal}).
+
+\begin{table}[H]
+\caption{Screening, calibrated system (seed 20260930).\label{tab:cal}}
+\small\centering
+\begin{tabularx}{\linewidth}{Ylccl}
+\toprule
+\textbf{Component} & \textbf{Layer} & \textbf{Estimate} & \textbf{95\% CI} & \textbf{Status}\\
+\midrule
+Sensitivity & performance & 0.903 & 0.877--0.924 & met\\
+Negative predictive value & performance & 0.993 & 0.991--0.994 & met\\
+Calibration slope & $\DU$ & 1.019 & 0.956--1.083 & met\\
+Calibration-in-the-large & $\DU$ & $-0.012$ & $-0.106$ to 0.081 & met\\
+AUC for misses & $\DU$ & 0.833 & 0.794--0.867 & met\\
+Share of misses returned & $\DU$ & 0.672 (41/61) & 0.547--0.777 & met\\
+Target-class coverage, center A & $\DU$ & 0.921 ($n=290$) & 0.884--0.947 & met\\
+Target-class coverage, center B & $\DU$ & 0.888 ($n=338$) & 0.849--0.917 & met\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The overconfident system and the system with underestimated risk produce the same hard results, so their sensitivity, negative predictive value, number of closed cases and returned misses coincide with those of the calibrated system. Only the probabilities differ (Table~\ref{tab:five}, Figure~\ref{fig:illustration}). For the overconfident system, the slope of 0.340 (0.319--0.361) and calibration-in-the-large of 2.657 (2.516--2.798) lie outside their acceptable ranges. For the system with underestimated risk, the slope of 1.019 is met, whereas calibration-in-the-large of 0.988 (0.894--1.081) is violated; specification v1 gave this system \emph{pass}. The random score keeps the probabilities and the operating point but does not separate misses: AUC 0.475 (0.396--0.551), and 12 of 61 misses returned, 0.197 (0.116--0.313). Its risk among closed cases, 0.007 (0.006--0.010), does not violate the margin of 0.05. For the system with a shift in center B, sensitivity of 0.836 (0.805--0.863) and negative predictive value of 0.989 (0.986--0.991) meet the performance margins, and target-class coverage is 0.911 (0.882--0.933) in center A but 0.583 (0.502--0.661) in center B. The component is violated even though the share pooled over both centers is 0.836. Calibration-in-the-large of this system, 0.251 (0.156--0.346), is unresolved; the other components are met.
+
+\begin{table}[H]
+\caption{Outcomes of the five screening systems (seed 20260930).\label{tab:five}}
+\small\centering
+\begin{tabularx}{\linewidth}{lllY}
+\toprule
+\textbf{System} & \textbf{$\DU$, specification v1} & \textbf{$\DU$, specification v2} & \textbf{Violated in v2}\\
+\midrule
+Calibrated & pass & pass & ---\\
+Overconfident & fail & fail & slope, calibration-in-the-large\\
+Random score & fail & fail & AUC for misses, share of misses returned\\
+Underestimated risk & pass & fail & calibration-in-the-large\\
+Shift in center B & pass & fail & target-class coverage in center B\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\footnotesize Sensitivity and negative predictive value met their margins for all five systems.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figure2_screening_illustration.png}
+\caption{Five screening systems on one latent sample, seed 20260930, specification v2. Dot: estimate; numbers at the whiskers: bounds of the 95\% interval; color: component status. Dashed line: margin; grey band: acceptable range.\label{fig:illustration}}
+\end{figure}
+
+\subsection{Screening: 500 Replications}
+
+In the series (seed 20261110), mean sensitivity was 0.898 and mean negative predictive value 0.993, with on average 62.5 misses per 12,000 patients. The performance layer was met in 0.990 of replications for each of the first four systems (Table~\ref{tab:series}, Figure~\ref{fig:series}).
+
+\begin{table}[H]
+\caption{Shares of $\DU$ outcomes in 500 screening replications ($\pm$ Monte Carlo standard error).\label{tab:series}}
+\footnotesize\centering
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.5cm}YYYYYY}
+\toprule
+\textbf{System} & \textbf{Performance layer met} & \textbf{v1: pass} & \textbf{v1: fail} & \textbf{v2: pass} & \textbf{v2: fail} & \textbf{v2: inconclusive}\\
+\midrule
+Calibrated & 0.990 & $0.992\pm0.004$ & 0 & $0.686\pm0.021$ & 0 & $0.314\pm0.021$\\
+Overconfident & 0.990 & 0 & 1.000 & 0 & 1.000 & 0\\
+Random score & 0.990 & 0 & $0.760\pm0.019$ & 0 & $0.902\pm0.013$ & $0.098\pm0.013$\\
+Underestimated risk & 0.990 & $0.992\pm0.004$ & 0 & 0 & 1.000 & 0\\
+Shift in center B & $0.620\pm0.022$ & 1.000 & 0 & 0 & $0.826\pm0.017$ & $0.174\pm0.017$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figure3_screening_replications.png}
+\caption{Shares of the three $\DU$ outcomes under specifications v1 and v2 in 500 screening replications.\label{fig:series}}
+\end{figure}
+
+The calibrated system never received \emph{fail}. The \emph{inconclusive} outcome in 0.314 of replications came almost entirely from the share of returned misses, which was unresolved in 0.268 of replications, and from target-class coverage, unresolved in 0.046. On average, 35.6 of 62.5 misses (0.565) were returned to the clinician, and the risk among closed cases was 0.004. Under specification v1 with the informative score, not a single miss was returned to the clinician in any of the 500 replications, although the v1 outcome for the calibrated system was \emph{pass} in 0.992.
+
+The overconfident system failed in 500 of 500 replications on slope and calibration-in-the-large, and the system with underestimated risk failed in 500 of 500 on calibration-in-the-large alone; specification v1 passed the latter in 0.992. The random score failed in 0.902 of replications: on both abstention components in 367, on the share of returned misses only in 71 and on the AUC only in 13; on average it returned 0.201 of misses. With the shift in center B, mean target-class coverage was 0.901 in center A and 0.681 in center B; the component was violated in 0.822 of replications, unresolved in the rest and never met. Specification v1 passed this system in 500 of 500 replications, and the performance layer was met in 0.620. In 804 of the 1864 \emph{fail} outcomes of the series, at least one other mandatory component in the same replication was unresolved; the rule returned \emph{fail} in all of these cases.
+
+The additional sample-size calculation for the calibrated system (200 replications per point, 499 bootstrap replicates, performed after the main series) gave a share of \emph{pass} of $0.735\pm0.031$ at 12,000 patients, $0.820\pm0.027$ at 18,000 and $0.915\pm0.020$ at 24,000; the mean numbers of misses were 62, 90 and 123.
+
+\subsection{Binary Specification}
+
+The values in Table~\ref{tab:binres} are means over 1000 replications (accuracy and risk among accepted are available in the repository); the Monte Carlo standard error of the shares does not exceed 0.016. Under temperature scaling, accuracy was 0.792 in the calibrated, overconfident and underconfident scenarios, $AUC_{\mathrm{error}}$ was 0.756, and the slope was 1.005, 0.335 and 2.233. The slope was violated in 1000 of 1000 replications for both overconfidence and underconfidence. The upper bound of the Brier score did not produce a violation in any overconfident replication. The point estimate of accuracy with a margin of 0.75 was above the margin in 995 of 1000 replications in these regimes; the Wilson interval of accuracy was met in 693 of 1000 and was never violated.
+
+\begin{table}[H]
+\caption{Operating characteristics of $\DU$ on the binary specification (P, F, I: shares of the outcomes pass, fail and inconclusive).\label{tab:binres}}
+\small\centering
+\begin{tabularx}{\linewidth}{Ycccccc}
+\toprule
+\textbf{Scenario} & \textbf{Slope} & $AUC_{\mathrm{error}}$ & \textbf{Coverage: pooled / smaller center} & \textbf{P} & \textbf{F} & \textbf{I}\\
+\midrule
+Calibrated & 1.005 & 0.756 & 0.900 / 0.899 & 0.196 & 0.002 & 0.802\\
+Overconfident & 0.335 & 0.756 & 0.900 / 0.899 & 0 & 1 & 0\\
+Underconfident & 2.233 & 0.756 & 0.900 / 0.899 & 0 & 1 & 0\\
+Random score & 1.005 & 0.499 & 0.900 / 0.899 & 0 & 0.954 & 0.046\\
+Rare class & 1.027 & 0.833 & 0.902 & 0 & 0.001 & 0.999\\
+Weaker signal in B, strong & 0.653 & 0.681 & 0.851 / 0.659 & 0 & 0.997 & 0.003\\
+Weaker signal in B, moderate & 0.780 & 0.713 & 0.870 / 0.754 & 0 & 0.768 & 0.232\\
+Small sample & 1.056 & --- & 0.901 / 0.902 & 0 & 0.009 & 0.991\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The random score was violated on $AUC_{\mathrm{error}}$ in 954 of 1000 replications; the risk among accepted, 0.208, was more often unresolved (935 of 1000) than violated (59 of 1000). With the strong weakening of the signal in center B, the pooled coverage of 0.851 is the weighted mean $0.8\cdot0.899+0.2\cdot0.659$; the local violation propagated to the outcome in 997 of 1000 replications (Figure~\ref{fig:centers}). The rule ``a local violation implies \emph{fail}'' was never broken in any scenario. In the small sample, $AUC_{\mathrm{error}}$ was undefined in 999 of 1000 replications because there were fewer than 30 errors, and the outcome was recorded as \emph{inconclusive}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figure4_binary_centers.png}
+\caption{Binary specification, strong weakening of the signal in center B, replication 0. Whiskers: Wilson intervals; dashed and dotted lines: nominal coverage 0.90 and acceptance margin 0.85.\label{fig:centers}}
+\end{figure}
+
+With 600 patients, the correct system received \emph{pass} in $0.196\pm0.013$ of replications; the bottleneck is the Wilson interval of coverage with 300 patients per center. On the pre-specified grid, the share of \emph{pass} was $0.205\pm0.029$ at 600, $0.605\pm0.035$ at 1200, $0.890\pm0.022$ at 2400 and $0.930\pm0.018$ at 4800 patients; the first point reaching the target of 0.80 was 2400. In the experiment on the number of centers, with two centers and 600 patients the share was $0.160\pm0.026$. These three estimates of the same quantity (0.196, 0.205 and 0.160) come from independent sets of replications (1000, and two sets of 200, the last with 199 bootstrap replicates) and agree within two Monte Carlo standard errors. With five and ten centers the share of \emph{pass} fell to 0.005 and 0; a false conformal violation with ten centers occurred in 2 of 200 replications. At a signal of 1.4, when the true risk among accepted is about 0.23 and above the margin, the share of \emph{fail} increased from 0.34 at 600 to 0.89 at 2400 patients. A shift $\phat=\expit(\logit p+1)$ gave a slope of 0.992 and a calibration intercept of $-0.989$; a specification without calibration-in-the-large declared it non-conforming in only 7 of 200 replications, whereas a calibration-in-the-large component with the range $\pm0.25$ would have been violated in 200 of 200.
+
+In a separate experiment with 120 patients contributing 3 observations each (intraclass correlation 0.55), the Wilson interval over 360 dependent observations covered in 0.819 of replications at a nominal 0.95, and a cluster BCa interval over patients in 0.953, consistent with a design effect of $1+(3-1)\cdot0.55=2.1$.
+
+\section{Discussion}
+
+\subsection{What Uncertainty Quantification Adds}
+
+On one screening sample, four of the five systems have identical sensitivity and negative predictive value, and the fifth meets the same margins. The performance layer does not separate them. $\DU$ separates them by the action of the pathway that each one breaks: the probability in the report (slope for the overconfident system, calibration-in-the-large for the system with underestimated risk), the return of misses to the clinician (random score) and applicability to a declared center (shift in center B). Each violation states which part of the pathway cannot be entrusted to the system and is therefore usable as a reason for rejection in a test report.
+
+The experience with specification v1 shows that a set of metrics does not by itself guarantee such separation. Specification v1 formally included abstention, closure risk and conformal coverage, but an abstention threshold taken over the whole calibration set left abstention idle, the closure risk repeated negative predictive value, and the pooled conformal set at low prevalence checked the healthy majority. Specification v1 passed a system that underestimated the odds of the event 2.7-fold and a system that lost about a third of target cases in an unrepresented center. Each component of a specification must be tied to a concrete action of the pathway and checked for its ability to fail when that action is broken.
+
+\subsection{Three Outcomes and Test Size}
+
+The \emph{inconclusive} outcome is not a soft failure. It means that the data were insufficient to prove either conformity or non-conformity, and the acceptance decision is deferred. A proven violation is not hidden: in the series, $\DU$ returned \emph{fail} even when another component remained unresolved.
+
+The price of a strict \emph{pass} branch is sample size. On the binary specification, the correct system passed in only 0.196 of replications at 600 patients, and the share reached 0.80 at 2400. In screening, the calibrated system passed in 0.686 of replications at 12,000 patients and never failed; according to the additional calculation, the share exceeds 0.80 at 18,000 patients. In screening, the bottleneck is the number of misses: with sensitivity of 0.90 and prevalence of 0.05, 12,000 patients yield about 60 misses, and the interval of the share of returned misses has a half-width of about 0.12. The test size should therefore be set before data collection from the list of mandatory components, their expected values, the number of centers and the target joint probability of \emph{pass}, rather than from a single primary measure. Analytical sample-size rules exist for calibration~\cite{riley2021}; for the joint probability over all components, simulation as performed here is more practical.
+
+The family-wise error of the failure branch grows with the number of components and centers (Proposition~\ref{prop:rule}b), whereas a false \emph{pass} does not depend on their number (Proposition~\ref{prop:rule}a). On the binary specification with ten centers, a false conformal violation occurred in 2 of 200 replications. For long lists of centers, the failure branch can be adjusted by a Holm correction without affecting the \emph{pass} branch, which needs no correction~\cite{berger1982}.
+
+\subsection{Implications for Testing Practice}
+
+The rule requires access to the output of the model, not to the model itself. To apply it, the tester must obtain from the manufacturer, for every case, the probability, the uncertainty score and the abstention flag rather than only the final label, and must know how the clinical pathway uses each of these outputs. A specification with mandatory components, acceptable regions and a list of centers fits naturally into a program and methodology of technical testing~\cite{gost}: it is fixed before the test set is collected, just as the margins for sensitivity and specificity are, and the same structure applies to a pre-market submission in any jurisdiction. The three outcomes correspond to the three decisions of the tester: acceptance, rejection and continued data collection, with continued collection required only for unresolved components.
+
+For the autonomous scenarios described in the Introduction, i.e., ruling out referable retinopathy and reporting normal chest radiographs~\cite{abramoff2018,plesner2023,vasilev2025,bazhin2025}, the components of the screening specification have a direct meaning. The share of misses returned to the clinician shows whether abstention intercepts the cases that would otherwise be closed as normal; target-class coverage per center and per type of equipment shows whether the system loses target cases where it was not calibrated. Neither quantity follows from sensitivity and specificity, and both can be re-checked with the same rule on data accumulated after market authorization.
+
+\subsection{Limitations}
+
+The systems are simulations rather than trained networks, and no clinical records were used. The margins of the specification are demonstration values. Screening specification v2 was written after the v1 illustration run had been examined; its confirmatory evidence is a series with a new seed, but the choice of scenarios and margins may have been informed by that examination. The informative uncertainty score in the simulation is derived from the probability; devices that output an independent uncertainty estimate (ensembles, Monte Carlo dropout) were not tested, nor was the decomposition into aleatoric and epistemic components. The class-conditional conformal guarantee was estimated with a pooled calibration set, without separate calibration by center. In the main scenarios each patient contributes one observation; with repeated examinations, an interval over observations understates uncertainty, and a cluster bootstrap over patients is needed. Specifications for confirmation, differential diagnosis, prognosis and monitoring were not filled in. Validation of the rule on a real locked system with open multicenter data is the subject of future work.
+
+\section{Conclusions}
+
+The point estimate and 95\% interval of sensitivity and negative predictive value describe the average quality of hard decisions and do not separate systems whose probability, uncertainty score or applicability to a declared center is broken. The proposed rule combines the 95\% intervals of the components of uncertainty quantification into one of three outcomes: \emph{pass} only if all mandatory intervals are met, \emph{fail} on any proven violation, including the violation of a single center, and \emph{inconclusive} when data are insufficient. On a screening task, the rule rejected an overconfident system, a random uncertainty score, a system with underestimated risk and a system with a shift in an unrepresented center, and never rejected the calibrated system. Each component of a specification should be tied to an action of the clinical pathway and checked for its ability to fail when that action is broken; the test size should be planned from the joint probability of \emph{pass}.
+
+\bigskip
+\noindent\textbf{Author Contributions:} [To be completed using CRediT roles, e.g., Conceptualization, E.F. and G.L.; methodology, E.F.; software, E.F.; formal analysis, E.F.; writing---original draft preparation, E.F.; writing---review and editing, G.L. and Y.O.; supervision, G.L.] All authors have read and agreed to the published version of the manuscript.
+
+\smallskip
+\noindent\textbf{Funding:} This research received no external funding.
+
+\smallskip
+\noindent\textbf{Institutional Review Board Statement:} Not applicable. The study is a simulation study and did not involve humans or animals.
+
+\smallskip
+\noindent\textbf{Informed Consent Statement:} Not applicable.
+
+\smallskip
+\noindent\textbf{Data Availability Statement:} No patient data were used. The code of the method, the data-generating mechanisms, the protocols (\texttt{soft/uncertainty\_article\_protocol.json}, \texttt{soft/screening\_protocol\_v2.json}) and all simulation results are openly available at \url{https://github.com/EdwFa/quantif}.
+
+\smallskip
+\noindent\textbf{Acknowledgments:} [To be confirmed by the authors.] During the preparation of this manuscript, the authors used Claude (Anthropic) to assist with code for the simulation study, drafting and translation of the text. The authors reviewed and edited the output and take full responsibility for the content of this publication.
+
+\smallskip
+\noindent\textbf{Conflicts of Interest:} The authors declare no conflicts of interest.
+
+\bigskip
+\noindent\textbf{Abbreviations}\par\smallskip
+\noindent\begin{tabular}{@{}ll}
+AI & artificial intelligence\\
+AUC & area under the curve\\
+AUROC & area under the receiver operating characteristic curve\\
+BC & bias-corrected (bootstrap)\\
+BCa & bias-corrected and accelerated (bootstrap)\\
+CI & confidence interval\\
+FDA & U.S. Food and Drug Administration\\
+NPV & negative predictive value\\
+\end{tabular}
+
+\appendix
+\section{Proof of Proposition~\ref{prop:rule}}\label{app:proof}
+
+Let $E_j^{-}=\{\theta_j<L_j\}$ and $E_j^{+}=\{\theta_j>U_j\}$ be the events in which the interval of check $j$ misses the true value from below and from above; by assumption $P(E_j^{\pm})\le\alpha/2$. The status \emph{unresolved} because of a small denominator or a missing interval produces neither a met nor a violated status, so it can only decrease the probabilities bounded below.
+
+(a) Let $\theta_j\notin A_j$. By the definitions of aggregation and outcome, $\DU=\text{pass}$ implies $s_j=\text{met}$, i.e., $I_j\subseteq A_j$. If $A_j=[c,\infty)$, then $\theta_j<c\le L_j$ and $E_j^{-}$ holds. If $A_j=(-\infty,c]$, then $\theta_j>c\ge U_j$ and $E_j^{+}$ holds. If $A_j=[c_1,c_2]$, then for $\theta_j<c_1$ we have $\theta_j<c_1\le L_j$, i.e., $E_j^{-}$, and for $\theta_j>c_2$, $E_j^{+}$. In every case the event \emph{pass} is contained in a single event of probability at most $\alpha/2$. The number of other checks does not enter the bound.
+
+(b) Let $\theta_j\in A_j$ for all $j$. The outcome \emph{fail} implies that $I_j\cap A_j=\varnothing$ for at least one check. For $A_j=[c,\infty)$ this means $U_j<c\le\theta_j$, i.e., $E_j^{+}$; for $A_j=(-\infty,c]$, $E_j^{-}$; for a range $[c_1,c_2]$, either $U_j<c_1\le\theta_j$ or $L_j>c_2\ge\theta_j$, i.e., $E_j^{+}\cup E_j^{-}$. Hence $P(I_j\cap A_j=\varnothing)\le\beta_j$, and by Boole's inequality $P(\DU=\text{fail})\le\sum_j\beta_j$.
+
+(c) If $\theta_j$ lies in the interior of $A_j$, there is $\varepsilon>0$ such that $[\theta_j-\varepsilon,\theta_j+\varepsilon]\subseteq A_j$. By convergence of the endpoints, $P(I_j\subseteq A_j)\ge P(|L_j-\theta_j|<\varepsilon,\ |U_j-\theta_j|<\varepsilon)\to1$; together with growing denominators and data readiness, this gives $P(s_j=\text{met})\to1$ for each of the finitely many checks and $P(\DU=\text{pass})\to1$. If $\theta_j$ lies outside the closure of $A_j$, there is $\varepsilon>0$ such that the $\varepsilon$-neighborhood of $\theta_j$ does not intersect $A_j$, and similarly $P(I_j\cap A_j=\varnothing)\to1$, whence $P(\DU=\text{fail})\to1$. $\blacksquare$
+
+The screening specification v2 has six checks: two ranges (slope, calibration-in-the-large) and four one-sided requirements (AUC for misses, share of returned misses, coverage in centers A and B). The bound of item (b) equals $2\cdot0.05+4\cdot0.025=0.20$; it is conservative, and in the series the calibrated system never received \emph{fail}. The bound of item (a) equals 0.025; none of the four systems with a violated component received \emph{pass} in any replication.
+
+\section{Construction of Intervals}\label{app:intervals}
+
+Throughout, $z=\Phi^{-1}(0.975)$, probabilities are clipped to $[10^{-12},1-10^{-12}]$ before the logit, and $\eta_i=\logit\phat_i$.
+
+\paragraph{Proportions} (sensitivity, negative predictive value, $\rho$, $\pi_g$). For $k$ events out of $n$, $\tilde p=k/n$, the Wilson interval~\cite{wilson1927} is
+\begin{equation}
+\frac{\tilde p+z^2/(2n)}{1+z^2/n}\pm\frac{z}{1+z^2/n}\sqrt{\frac{\tilde p(1-\tilde p)}{n}+\frac{z^2}{4n^2}}.
+\end{equation}
+
+\paragraph{Calibration slope.} The estimate $(\widehat a,\widehat b)$ maximizes the logistic likelihood of $\logit P(Y_i=1)=a+b\,\eta_i$ (iteratively reweighted least squares). With $X=(\mathbf 1,\eta)$ and $W=\operatorname{diag}\{\widehat\mu_i(1-\widehat\mu_i)\}$, the covariance of the estimate is $(X^\top WX)^{-1}$, and the interval is $\widehat b\pm z\,\mathrm{SE}(\widehat b)$. If the SE is undefined or exceeds 10, no interval is constructed and the component is unresolved.
+
+\paragraph{Calibration-in-the-large.} The estimate $\widehat a_0$ solves $\sum_i\bigl(y_i-\expit(a_0+\eta_i)\bigr)=0$ (Newton's method), $\mathrm{SE}(\widehat a_0)=\bigl(\sum_i\widehat\mu_i(1-\widehat\mu_i)\bigr)^{-1/2}$, and the interval is $\widehat a_0\pm z\,\mathrm{SE}$.
+
+\paragraph{AUC for misses.} Cases in $\mathcal N$ are resampled with replacement $B=999$ times, so the number of misses in a replicate is random; $\widehat\theta^{*}_b$ is the Mann--Whitney statistic in replicate $b$, and $\widehat F$ is their empirical distribution function. With the bias correction $z_0=\Phi^{-1}\bigl(\#\{b:\widehat\theta^{*}_b<\widehat\theta\}/B\bigr)$, the interval is
+\begin{equation}
+\Bigl[\widehat F^{-1}\bigl(\Phi(2z_0-z)\bigr),\ \widehat F^{-1}\bigl(\Phi(2z_0+z)\bigr)\Bigr].
+\end{equation}
+
+\paragraph{Brier score} (binary specification). BCa interval~\cite{efron1987} with jackknife acceleration $\widehat a=\sum_i(\bar\theta_{(\cdot)}-\theta_{(i)})^3/\bigl(6\,[\sum_i(\bar\theta_{(\cdot)}-\theta_{(i)})^2]^{3/2}\bigr)$ and levels $\Phi\bigl(z_0+(z_0\pm z)/(1-\widehat a(z_0\pm z))\bigr)$.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{fdalist} U.S. Food and Drug Administration. Artificial Intelligence-Enabled Medical Devices. Available online: \url{https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices} (accessed on 10 November 2026).
+\bibitem{abramoff2018} Abr\`amoff, M.D.; Lavin, P.T.; Birch, M.; Shah, N.; Folk, J.C. Pivotal trial of an autonomous AI-based diagnostic system for detection of diabetic retinopathy in primary care offices. \textit{npj Digit.\ Med.} \textbf{2018}, \textit{1}, 39. \url{https://doi.org/10.1038/s41746-018-0040-6}.
+\bibitem{plesner2023} Plesner, L.L.; M\"uller, F.C.; Nybing, J.D.; et~al. Autonomous chest radiograph reporting using AI: Estimation of clinical impact. \textit{Radiology} \textbf{2023}, \textit{307}, e222268. \url{https://doi.org/10.1148/radiol.222268}.
+\bibitem{vasilev2025} Vasilev, Y.A.; Sychev, D.A.; Bazhin, A.V.; Shulkin, I.M.; Vladzymyrskyy, A.V.; Golikova, A.Y.; Arzamasov, K.M.; Mishchenko, A.V.; Bekdzhanyan, G.A.; Goldberg, A.S.; et~al. Autonomous artificial intelligence for sorting results of preventive radiological examinations of chest organs: Medical and economic efficiency. \textit{Digit.\ Diagn.} \textbf{2025}, \textit{6}, 5--22. \url{https://doi.org/10.17816/DD641703}.
+\bibitem{bazhin2025} Bazhin, A.V.; Vasilev, Y.A.; Vladzymyrskyy, A.V. Errors in automated triage of preventive chest scans: Main causes and potential reduction strategies. \textit{Sib.\ J.\ Clin.\ Exp.\ Med.} \textbf{2025}, \textit{40}, 212--224. \url{https://doi.org/10.29001/2073-8552-2025-40-3-212-224}. (In Russian)
+\bibitem{begoli2019} Begoli, E.; Bhattacharya, T.; Kusnezov, D. The need for uncertainty quantification in machine-assisted medical decision making. \textit{Nat.\ Mach.\ Intell.} \textbf{2019}, \textit{1}, 20--23. \url{https://doi.org/10.1038/s42256-018-0004-1}.
+\bibitem{kompa2021} Kompa, B.; Snoek, J.; Beam, A.L. Second opinion needed: Communicating uncertainty in medical machine learning. \textit{npj Digit.\ Med.} \textbf{2021}, \textit{4}, 4. \url{https://doi.org/10.1038/s41746-020-00367-3}.
+\bibitem{imdrf} International Medical Device Regulators Forum. \textit{Software as a Medical Device (SaMD): Clinical Evaluation}; IMDRF/SaMD WG/N41FINAL:2017; IMDRF: 2017.
+\bibitem{gost} \textit{GOST R 59921.2-2021}; Artificial Intelligence Systems in Clinical Medicine. Part~2. Program and Methodology of Technical Tests. Russian Institute for Standardization: Moscow, Russia, 2021. (In Russian)
+\bibitem{stardai} Sounderajah, V.; Guni, A.; Liu, X.; et~al. The STARD-AI reporting guideline for diagnostic accuracy studies using artificial intelligence. \textit{Nat.\ Med.} \textbf{2025}, \textit{31}, 3283--3289. \url{https://doi.org/10.1038/s41591-025-03953-8}.
+\bibitem{tripodai} Collins, G.S.; Moons, K.G.M.; Dhiman, P.; et~al. TRIPOD+AI statement: Updated guidance for reporting clinical prediction models that use regression or machine learning methods. \textit{BMJ} \textbf{2024}, \textit{385}, e078378. \url{https://doi.org/10.1136/bmj-2023-078378}.
+\bibitem{fdapress} U.S. Food and Drug Administration. FDA Issues Comprehensive Draft Guidance for Developers of Artificial Intelligence-Enabled Medical Devices. Press Announcement, 6 January 2025.
+\bibitem{fdadraft} U.S. Food and Drug Administration. \textit{Artificial Intelligence-Enabled Device Software Functions: Lifecycle Management and Marketing Submission Recommendations}; Draft Guidance; Docket FDA-2024-D-4488; FDA: Silver Spring, MD, USA, 2025.
+\bibitem{euaiact} Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 Laying Down Harmonised Rules on Artificial Intelligence (Artificial Intelligence Act). \textit{Off.\ J.\ Eur.\ Union} \textbf{2024}, L 2024/1689.
+\bibitem{guo2017} Guo, C.; Pleiss, G.; Sun, Y.; Weinberger, K.Q. On calibration of modern neural networks. In Proceedings of the 34th International Conference on Machine Learning, Sydney, Australia, 6--11 August 2017; Volume 70, pp. 1321--1330.
+\bibitem{vancalster2019} Van Calster, B.; McLernon, D.J.; van Smeden, M.; Wynants, L.; Steyerberg, E.W. Calibration: The Achilles heel of predictive analytics. \textit{BMC Med.} \textbf{2019}, \textit{17}, 230. \url{https://doi.org/10.1186/s12916-019-1466-7}.
+\bibitem{vancalster2016} Van Calster, B.; Nieboer, D.; Vergouwe, Y.; De Cock, B.; Pencina, M.J.; Steyerberg, E.W. A calibration hierarchy for risk models was defined: From utopia to empirical data. \textit{J.\ Clin.\ Epidemiol.} \textbf{2016}, \textit{74}, 167--176. \url{https://doi.org/10.1016/j.jclinepi.2015.12.005}.
+\bibitem{cox1958} Cox, D.R. Two further applications of a model for binary regression. \textit{Biometrika} \textbf{1958}, \textit{45}, 562--565.
+\bibitem{geifman2017} Geifman, Y.; El-Yaniv, R. Selective classification for deep neural networks. In \textit{Advances in Neural Information Processing Systems 30}; Curran Associates: Red Hook, NY, USA, 2017; pp. 4878--4887.
+\bibitem{dvijotham2023} Dvijotham, K.; Winkens, J.; Barsbey, M.; et~al. Enhancing the reliability and accuracy of AI-enabled diagnosis via complementarity-driven deferral to clinicians. \textit{Nat.\ Med.} \textbf{2023}, \textit{29}, 1814--1820. \url{https://doi.org/10.1038/s41591-023-02437-x}.
+\bibitem{angelopoulos2023} Angelopoulos, A.N.; Bates, S. Conformal prediction: A gentle introduction. \textit{Found.\ Trends Mach.\ Learn.} \textbf{2023}, \textit{16}, 494--591. \url{https://doi.org/10.1561/2200000101}.
+\bibitem{vovk2003} Vovk, V.; Lindsay, D.; Nouretdinov, I.; Gammerman, A. \textit{Mondrian Confidence Machine}; Technical Report; Royal Holloway, University of London: Egham, UK, 2003.
+\bibitem{efron1987} Efron, B. Better bootstrap confidence intervals. \textit{J.\ Am.\ Stat.\ Assoc.} \textbf{1987}, \textit{82}, 171--185. \url{https://doi.org/10.1080/01621459.1987.10478410}.
+\bibitem{wilson1927} Wilson, E.B. Probable inference, the law of succession, and statistical inference. \textit{J.\ Am.\ Stat.\ Assoc.} \textbf{1927}, \textit{22}, 209--212. \url{https://doi.org/10.1080/01621459.1927.10502953}.
+\bibitem{berger1982} Berger, R.L. Multiparameter hypothesis testing and acceptance sampling. \textit{Technometrics} \textbf{1982}, \textit{24}, 295--300. \url{https://doi.org/10.1080/00401706.1982.10487790}.
+\bibitem{schuirmann1987} Schuirmann, D.J. A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. \textit{J.\ Pharmacokinet.\ Biopharm.} \textbf{1987}, \textit{15}, 657--680. \url{https://doi.org/10.1007/BF01068419}.
+\bibitem{piaggio2012} Piaggio, G.; Elbourne, D.R.; Pocock, S.J.; Evans, S.J.W.; Altman, D.G. Reporting of noninferiority and equivalence randomized trials: Extension of the CONSORT 2010 statement. \textit{JAMA} \textbf{2012}, \textit{308}, 2594--2604. \url{https://doi.org/10.1001/jama.2012.87802}.
+\bibitem{brier1950} Brier, G.W. Verification of forecasts expressed in terms of probability. \textit{Mon.\ Weather Rev.} \textbf{1950}, \textit{78}, 1--3.
+\bibitem{morris2019} Morris, T.P.; White, I.R.; Crowther, M.J. Using simulation studies to evaluate statistical methods. \textit{Stat.\ Med.} \textbf{2019}, \textit{38}, 2074--2102. \url{https://doi.org/10.1002/sim.8086}.
+\bibitem{riley2021} Riley, R.D.; Debray, T.P.A.; Collins, G.S.; et~al. Minimum sample size for external validation of a clinical prediction model with a binary outcome. \textit{Stat.\ Med.} \textbf{2021}, \textit{40}, 4230--4251. \url{https://doi.org/10.1002/sim.9025}.
+\end{thebibliography}
+
+\end{document}

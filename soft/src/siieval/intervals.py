@@ -244,6 +244,62 @@ def wilson_interval(successes: int, trials: int, confidence: float = 0.95) -> tu
     return max(0.0, centre - radius), min(1.0, centre + radius)
 
 
+def _binom_cdf(k: int, n: int, p: float) -> float:
+    """P(X <= k) for X ~ Bin(n, p), summed in log space for numerical stability."""
+    if k < 0:
+        return 0.0
+    if k >= n:
+        return 1.0
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 0.0
+    log_p, log_q = math.log(p), math.log1p(-p)
+    terms = [
+        math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * log_p + (n - i) * log_q
+        for i in range(k + 1)
+    ]
+    top = max(terms)
+    return min(1.0, math.exp(top) * sum(math.exp(t - top) for t in terms))
+
+
+def clopper_pearson_interval(
+    successes: int, trials: int, confidence: float = 0.95
+) -> tuple[float, float]:
+    """Exact (Clopper–Pearson) interval; each tail has probability at most (1 - confidence) / 2.
+
+    Used for the violation condition Reject (Section 3.1.2.2): the Wilson interval does not
+    keep the one-sided error at the level 1 - alpha / k_R (Section 4.3, Table 4.2).
+    """
+    if trials <= 0:
+        raise ValueError("Число испытаний должно быть положительным.")
+    if successes < 0 or successes > trials:
+        raise ValueError("Число успехов должно лежать в [0, trials].")
+    tail = (1 - confidence) / 2
+
+    def solve(target, condition) -> float:
+        low, high = 0.0, 1.0
+        for _ in range(80):
+            middle = (low + high) / 2
+            if condition(middle, target):
+                low = middle
+            else:
+                high = middle
+        return (low + high) / 2
+
+    if successes == 0:
+        lower = 0.0
+    else:
+        # P(X >= successes | p) = tail  <=>  1 - cdf(successes - 1) = tail
+        lower = solve(tail, lambda q, t: 1 - _binom_cdf(successes - 1, trials, q) < t)
+    if successes == trials:
+        upper = 1.0
+    else:
+        # P(X <= successes | p) = tail
+        upper = solve(tail, lambda q, t: _binom_cdf(successes, trials, q) > t)
+    return lower, upper
+
+
 def _quantile(values: list[float], probability: float) -> float:
     ordered = sorted(values)
     if not ordered:

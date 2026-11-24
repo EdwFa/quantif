@@ -14,7 +14,7 @@
 
 ## Рукопись
 
-Журнальный текст: [`peer-review/manuscript/uncertainty-method-revised.md`](peer-review/manuscript/uncertainty-method-revised.md).
+Текущая версия: [`peer-review/manuscript/uncertainty-method-ver5.md`](peer-review/manuscript/uncertainty-method-ver5.md) (PDF собирается командой `python3 peer-review/manuscript/build_pdf_ver5.py`).
 
 ## Воспроизведение имитации
 
@@ -37,6 +37,17 @@ PYTHONPATH=soft python3 soft/experiment_uncertainty_article.py --mode full
 Таблицы и рисунки: [`soft/article_uncertainty_results/`](soft/article_uncertainty_results/).
 
 Режим `smoke` нужен для короткой проверки запуска. Числа в рукописи получены режимом `full`.
+
+## Скрининг, паспорт v2 (поправка к протоколу)
+
+Протокол: [`soft/screening_protocol_v2.json`](soft/screening_protocol_v2.json). Результаты: [`soft/article_uncertainty_results/screening_v2/`](soft/article_uncertainty_results/screening_v2/).
+
+```bash
+PYTHONPATH=soft python3 -m unittest soft/tests/test_screening_v2.py
+PYTHONPATH=soft python3 soft/experiment_screening_v2.py --mode illustration   # seed 20260930
+PYTHONPATH=soft python3 soft/experiment_screening_v2.py --mode full --workers 2  # 500 имитаций, seed 20261110
+PYTHONPATH=soft python3 soft/experiment_screening_v2_power.py                   # расчёт объёма, seed 20261111
+```
 
 ## Приложение оценки
 

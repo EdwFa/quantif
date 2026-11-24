@@ -6,6 +6,7 @@ import math
 from collections import Counter
 
 from .acceptance import assess_metric, assess_scalar_metric
+from .decision import apply_rule, core_decision
 from .domain import (
     DecisionRecord,
     EvaluationRun,
@@ -18,6 +19,7 @@ from .domain import (
 from .intervals import (
     bca_binomial_interval,
     binary_icc,
+    clopper_pearson_interval,
     cluster_bca_interval,
     design_effect,
     required_binomial_n,
@@ -122,8 +124,15 @@ def evaluate(
     ground_truth: list[GTRecord],
     evaluation: EvaluationRun,
     passport: RequirementPassport,
+    design_feasible: bool = True,
 ) -> DecisionRecord:
+    """Evaluate one analysis scenario and apply rule 3.7.9 (rows 1 and 3).
+
+    Row 2 (sensitivity to admissible scenarios) is applied by
+    :func:`siieval.decision.decide_with_sensitivity` over several ``evaluate`` results.
+    """
     validation = validate_inputs(cases, ground_truth, evaluation, passport)
+    k_r = passport.violation_conditions
     gt_by_case = {item.case_id: item for item in ground_truth}
     aligned = [
         (
@@ -168,6 +177,9 @@ def evaluate(
         base_name, _, class_name = name.partition(":")
         rows = _success_rows(aligned, base_name, class_name or default_positive)
         low = high = None
+        r_low = r_high = None
+        r_method = None
+        confidence_r = 1 - (1 - requirement.confidence) / k_r
         notes: list[str] = []
         method = requirement.interval_method
         required_denominator = _planned_denominator(requirement, planning_cache)
@@ -190,6 +202,13 @@ def evaluate(
                         requirement.bootstrap_replicates,
                         min_clusters=MIN_PATIENT_CLUSTERS,
                     )
+                    r_low, r_high = cluster_bca_interval(
+                        _clusters(rows),
+                        confidence_r,
+                        requirement.bootstrap_replicates,
+                        min_clusters=MIN_PATIENT_CLUSTERS,
+                    )
+                    r_method = "cluster_bca"
                 except ValueError as exc:
                     notes.append(f"Ресэмплинг по пациентам невозможен: {exc}")
             elif method == "bca":
@@ -220,6 +239,10 @@ def evaluate(
                         notes.append(str(exc))
             else:
                 low, high = wilson_interval(numerator, denominator, requirement.confidence)
+            if r_method is None and low is not None and high is not None:
+                # Reject_i for a proportion: exact interval of level 1 - alpha / k_R (Section 3.1.2.2)
+                r_low, r_high = clopper_pearson_interval(numerator, denominator, confidence_r)
+                r_method = "clopper_pearson"
         result = MetricResult(
             name,
             value,
@@ -234,6 +257,9 @@ def evaluate(
             requirement.applicability,
             requirement.estimand or name,
             requirement.stratum,
+            ci_r_low=r_low,
+            ci_r_high=r_high,
+            ci_r_method=r_method,
         )
         if not validation.ready:
             results.append(
@@ -362,6 +388,19 @@ def evaluate(
                         message="Компонент не применим к текущим выходам СИИ.",
                     )
                 )
+            elif requirement.required and _output_missing(name, evaluation):
+                # Rule 3.7.9: a mandatory output that the system does not provide is a fail,
+                # unless R(t) explicitly allows not_applicable.
+                results.append(
+                    MetricResult(
+                        name=name,
+                        value=None,
+                        numerator=None,
+                        denominator=None,
+                        status="fail",
+                        message="Обязательный выход СИИ отсутствует, а not_applicable не разрешен паспортом.",
+                    )
+                )
             else:
                 results.append(
                     MetricResult(
@@ -411,18 +450,18 @@ def evaluate(
         and requirement.name in results_by_name
         and results_by_name[requirement.name].status != "not_applicable"
     ]
-    if not validation.ready:
-        status = "неопределенно"
-        reasons = validation.errors
-    elif any(item.status == "fail" for item in required_results):
-        status = "не соответствует"
-        reasons = tuple(f"Не выполнен критерий: {item.name}" for item in required_results if item.status == "fail")
-    elif any(item.status == "inconclusive" for item in required_results):
-        status = "неопределенно"
+    core = core_decision(item.status for item in required_results)
+    status, row, _ = apply_rule(core, validation.ready, design_feasible)
+    if row == 1:
+        reasons = tuple(validation.errors) if not validation.ready else ()
+        if not design_feasible:
+            reasons = reasons + ("План испытания невыполним (TrialDesignPassport: infeasible).",)
+    elif status == "не соответствует":
+        reasons = tuple(f"Доказано нарушение критерия: {item.name}" for item in required_results if item.status == "fail")
+    elif status == "неопределенно":
         reasons = tuple(f"Недостаточно данных: {item.name}" for item in required_results if item.status == "inconclusive")
     else:
-        status = "соответствует"
-        reasons = ("Все обязательные критерии выполнены.",)
+        reasons = ("Выполнение всех обязательных критериев доказано.",)
     return DecisionRecord(
         status,
         passport.protocol_id,
@@ -431,7 +470,24 @@ def evaluate(
         reasons,
         report,
         decision_limitations(cases, ground_truth, evaluation, passport, results, clustered),
+        rule_row=row,
+        design_feasible=design_feasible,
+        scenario_statuses={"sigma0": core},
+        k_r=k_r,
     )
+
+
+def _output_missing(name: str, evaluation: EvaluationRun) -> bool:
+    """True when the system does not provide the output a mandatory component needs."""
+    if name in {"error_AUROC", "error_AUPRC"}:
+        return not (evaluation.uncertainty_score or evaluation.uncertainty)
+    if name == "conformal_coverage":
+        return not (evaluation.uncertainty_score or evaluation.uncertainty) or not evaluation.calibration_scores
+    if name == "AUROC" or name.startswith("AUROC:"):
+        return not evaluation.probabilities
+    if name.split(":")[0] in {"PSI", "Wasserstein"}:
+        return not (evaluation.reference_features and evaluation.test_features)
+    return False
 
 
 def _conformal_by_center(cases, uncertainty_values, evaluation, requirement, passport) -> MetricResult:

@@ -1,0 +1,950 @@
+{
+  "seed": 20260930,
+  "protocol_id": "UNCERTAINTY-SCREENING-2026-02",
+  "systems": {
+    "calibrated": {
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 0.032972414072702634,
+      "n_referred": 3453,
+      "n_negative": 8547,
+      "n_miss": 61,
+      "tau": 0.06686321042798188,
+      "n_closed": 6772,
+      "n_returned": 1775,
+      "n_miss_returned": 41,
+      "conformal_quantile_target": 0.9670533764388047,
+      "pooled_target_coverage_v1": 0.044585987261146494,
+      "quality_decision": "pass",
+      "quality_reasons": [],
+      "decision_v2": "pass",
+      "reasons_v2": [],
+      "closure_risk": [
+        0.0029533372711163615,
+        0.001912703893436458,
+        0.004557556530053217
+      ],
+      "quality": [
+        {
+          "name": "sensitivity",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            0.8771964621635356,
+            0.9236373434234982
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "npv",
+          "estimate": 0.9928629928629928,
+          "ci": [
+            0.9908436764474366,
+            0.9944394726516517
+          ],
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "delta_v2": [
+        {
+          "name": "slope",
+          "estimate": 1.019248569769436,
+          "ci": [
+            0.9558391639514887,
+            1.0826579755873833
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "citl",
+          "estimate": -0.012376673169285705,
+          "ci": [
+            -0.10615163215377635,
+            0.08139828581520495
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "auc_miss",
+          "estimate": 0.8334634093569737,
+          "ci": [
+            0.7940397887308501,
+            0.8674809590101462
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "miss_return",
+          "estimate": 0.6721311475409836,
+          "ci": [
+            0.5472180630322045,
+            0.7766488020866877
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "target_coverage_centers",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            null,
+            null
+          ],
+          "status": "pass",
+          "reason": "local_aggregate"
+        }
+      ],
+      "target_centers": [
+        {
+          "center": 0,
+          "n": 290,
+          "estimate": 0.9206896551724137,
+          "ci_low": 0.8838074319239511,
+          "ci_high": 0.9465723278762088,
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "center": 1,
+          "n": 338,
+          "estimate": 0.8875739644970414,
+          "ci_low": 0.8494499044518852,
+          "ci_high": 0.916987264694059,
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "v1": {
+        "tau": 0.2103335549042392,
+        "n_closed": 8547,
+        "n_miss_returned": 0,
+        "components": [
+          {
+            "name": "slope",
+            "estimate": 1.019248569769436,
+            "ci": [
+              0.9558391639514887,
+              1.0826579755873833
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "auc_miss",
+            "estimate": 0.8334634093569737,
+            "ci": [
+              0.7940397887308501,
+              0.8674809590101462
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "closure_risk_v1",
+            "estimate": 0.007137007137007137,
+            "ci": [
+              0.005560527348348247,
+              0.009156323552563284
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "pooled_coverage_centers_v1",
+            "estimate": 0.893,
+            "ci": [
+              null,
+              null
+            ],
+            "status": "pass",
+            "reason": "local_aggregate"
+          }
+        ],
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "estimate": 0.898,
+            "ci_low": 0.890085644138674,
+            "ci_high": 0.90540504840423,
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "estimate": 0.888,
+            "ci_low": 0.879770710199449,
+            "ci_high": 0.8957327790132312,
+            "status": "pass",
+            "reason": ""
+          }
+        ],
+        "decision": "pass",
+        "reasons": []
+      }
+    },
+    "overconfident": {
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 3.9638611277948475e-05,
+      "n_referred": 3453,
+      "n_negative": 8547,
+      "n_miss": 61,
+      "tau": 3.085834542691448e-05,
+      "n_closed": 6772,
+      "n_returned": 1775,
+      "n_miss_returned": 41,
+      "conformal_quantile_target": 0.9999604574901759,
+      "pooled_target_coverage_v1": 0.044585987261146494,
+      "quality_decision": "pass",
+      "quality_reasons": [],
+      "decision_v2": "fail",
+      "reasons_v2": [
+        "fail:slope",
+        "fail:citl"
+      ],
+      "closure_risk": [
+        0.0029533372711163615,
+        0.001912703893436458,
+        0.004557556530053217
+      ],
+      "quality": [
+        {
+          "name": "sensitivity",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            0.8771964621635356,
+            0.9236373434234982
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "npv",
+          "estimate": 0.9928629928629928,
+          "ci": [
+            0.9908436764474366,
+            0.9944394726516517
+          ],
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "delta_v2": [
+        {
+          "name": "slope",
+          "estimate": 0.3397697914526158,
+          "ci": [
+            0.31863643318009227,
+            0.36090314972513937
+          ],
+          "status": "fail",
+          "reason": ""
+        },
+        {
+          "name": "citl",
+          "estimate": 2.656895437750957,
+          "ci": [
+            2.5157466138482585,
+            2.798044261653655
+          ],
+          "status": "fail",
+          "reason": ""
+        },
+        {
+          "name": "auc_miss",
+          "estimate": 0.8334634093569737,
+          "ci": [
+            0.7944163089862231,
+            0.8687231438106124
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "miss_return",
+          "estimate": 0.6721311475409836,
+          "ci": [
+            0.5472180630322045,
+            0.7766488020866877
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "target_coverage_centers",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            null,
+            null
+          ],
+          "status": "pass",
+          "reason": "local_aggregate"
+        }
+      ],
+      "target_centers": [
+        {
+          "center": 0,
+          "n": 290,
+          "estimate": 0.9206896551724137,
+          "ci_low": 0.8838074319239511,
+          "ci_high": 0.9465723278762088,
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "center": 1,
+          "n": 338,
+          "estimate": 0.8875739644970414,
+          "ci_low": 0.8494499044518852,
+          "ci_high": 0.916987264694059,
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "v1": {
+        "tau": 0.0015981819232833703,
+        "n_closed": 8547,
+        "n_miss_returned": 0,
+        "components": [
+          {
+            "name": "slope",
+            "estimate": 0.3397697914526158,
+            "ci": [
+              0.31863643318009227,
+              0.36090314972513937
+            ],
+            "status": "fail",
+            "reason": ""
+          },
+          {
+            "name": "auc_miss",
+            "estimate": 0.8334634093569737,
+            "ci": [
+              0.7944163089862231,
+              0.8687231438106124
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "closure_risk_v1",
+            "estimate": 0.007137007137007137,
+            "ci": [
+              0.005560527348348247,
+              0.009156323552563284
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "pooled_coverage_centers_v1",
+            "estimate": 0.893,
+            "ci": [
+              null,
+              null
+            ],
+            "status": "pass",
+            "reason": "local_aggregate"
+          }
+        ],
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "estimate": 0.898,
+            "ci_low": 0.890085644138674,
+            "ci_high": 0.90540504840423,
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "estimate": 0.888,
+            "ci_low": 0.879770710199449,
+            "ci_high": 0.8957327790132312,
+            "status": "pass",
+            "reason": ""
+          }
+        ],
+        "decision": "fail",
+        "reasons": [
+          "fail:slope"
+        ]
+      }
+    },
+    "random_score": {
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 0.032972414072702634,
+      "n_referred": 3453,
+      "n_negative": 8547,
+      "n_miss": 61,
+      "tau": 0.800915056227552,
+      "n_closed": 6785,
+      "n_returned": 1762,
+      "n_miss_returned": 12,
+      "conformal_quantile_target": 0.9670533764388047,
+      "pooled_target_coverage_v1": 0.044585987261146494,
+      "quality_decision": "pass",
+      "quality_reasons": [],
+      "decision_v2": "fail",
+      "reasons_v2": [
+        "fail:auc_miss",
+        "fail:miss_return"
+      ],
+      "closure_risk": [
+        0.007221812822402358,
+        0.005467256084181974,
+        0.009534045602495853
+      ],
+      "quality": [
+        {
+          "name": "sensitivity",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            0.8771964621635356,
+            0.9236373434234982
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "npv",
+          "estimate": 0.9928629928629928,
+          "ci": [
+            0.9908436764474366,
+            0.9944394726516517
+          ],
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "delta_v2": [
+        {
+          "name": "slope",
+          "estimate": 1.019248569769436,
+          "ci": [
+            0.9558391639514887,
+            1.0826579755873833
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "citl",
+          "estimate": -0.012376673169285705,
+          "ci": [
+            -0.10615163215377635,
+            0.08139828581520495
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "auc_miss",
+          "estimate": 0.4746564254335975,
+          "ci": [
+            0.3956799814914961,
+            0.5508961392962957
+          ],
+          "status": "fail",
+          "reason": ""
+        },
+        {
+          "name": "miss_return",
+          "estimate": 0.19672131147540983,
+          "ci": [
+            0.11627802226439908,
+            0.3130994058594573
+          ],
+          "status": "fail",
+          "reason": ""
+        },
+        {
+          "name": "target_coverage_centers",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            null,
+            null
+          ],
+          "status": "pass",
+          "reason": "local_aggregate"
+        }
+      ],
+      "target_centers": [
+        {
+          "center": 0,
+          "n": 290,
+          "estimate": 0.9206896551724137,
+          "ci_low": 0.8838074319239511,
+          "ci_high": 0.9465723278762088,
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "center": 1,
+          "n": 338,
+          "estimate": 0.8875739644970414,
+          "ci_low": 0.8494499044518852,
+          "ci_high": 0.916987264694059,
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "v1": {
+        "tau": 0.802827053382291,
+        "n_closed": 6803,
+        "n_miss_returned": 11,
+        "components": [
+          {
+            "name": "slope",
+            "estimate": 1.019248569769436,
+            "ci": [
+              0.9558391639514887,
+              1.0826579755873833
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "auc_miss",
+            "estimate": 0.4746564254335975,
+            "ci": [
+              0.3956799814914961,
+              0.5508961392962957
+            ],
+            "status": "fail",
+            "reason": ""
+          },
+          {
+            "name": "closure_risk_v1",
+            "estimate": 0.007349698662354844,
+            "ci": [
+              0.005579646021935848,
+              0.009675808281650138
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "pooled_coverage_centers_v1",
+            "estimate": 0.893,
+            "ci": [
+              null,
+              null
+            ],
+            "status": "pass",
+            "reason": "local_aggregate"
+          }
+        ],
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "estimate": 0.898,
+            "ci_low": 0.890085644138674,
+            "ci_high": 0.90540504840423,
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "estimate": 0.888,
+            "ci_low": 0.879770710199449,
+            "ci_high": 0.8957327790132312,
+            "status": "pass",
+            "reason": ""
+          }
+        ],
+        "decision": "fail",
+        "reasons": [
+          "fail:auc_miss"
+        ]
+      }
+    },
+    "risk_underestimate": {
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 0.012388072162743034,
+      "n_referred": 3453,
+      "n_negative": 8547,
+      "n_miss": 61,
+      "tau": 0.028529789233490373,
+      "n_closed": 6772,
+      "n_returned": 1775,
+      "n_miss_returned": 41,
+      "conformal_quantile_target": 0.9876218236887568,
+      "pooled_target_coverage_v1": 0.0015923566878980893,
+      "quality_decision": "pass",
+      "quality_reasons": [],
+      "decision_v2": "fail",
+      "reasons_v2": [
+        "fail:citl"
+      ],
+      "closure_risk": [
+        0.0029533372711163615,
+        0.001912703893436458,
+        0.004557556530053217
+      ],
+      "quality": [
+        {
+          "name": "sensitivity",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            0.8771964621635356,
+            0.9236373434234982
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "npv",
+          "estimate": 0.9928629928629928,
+          "ci": [
+            0.9908436764474366,
+            0.9944394726516517
+          ],
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "delta_v2": [
+        {
+          "name": "slope",
+          "estimate": 1.0192485697694667,
+          "ci": [
+            0.9558391639515169,
+            1.0826579755874164
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "citl",
+          "estimate": 0.9876233268307143,
+          "ci": [
+            0.8938483678462237,
+            1.081398285815205
+          ],
+          "status": "fail",
+          "reason": ""
+        },
+        {
+          "name": "auc_miss",
+          "estimate": 0.8334634093569737,
+          "ci": [
+            0.7880050196312115,
+            0.8653435326919583
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "miss_return",
+          "estimate": 0.6721311475409836,
+          "ci": [
+            0.5472180630322045,
+            0.7766488020866877
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "target_coverage_centers",
+          "estimate": 0.9028662420382165,
+          "ci": [
+            null,
+            null
+          ],
+          "status": "pass",
+          "reason": "local_aggregate"
+        }
+      ],
+      "target_centers": [
+        {
+          "center": 0,
+          "n": 290,
+          "estimate": 0.9206896551724137,
+          "ci_low": 0.8838074319239511,
+          "ci_high": 0.9465723278762088,
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "center": 1,
+          "n": 338,
+          "estimate": 0.8875739644970414,
+          "ci_low": 0.8494499044518852,
+          "ci_high": 0.916987264694059,
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "v1": {
+        "tau": 0.095196897670454,
+        "n_closed": 8547,
+        "n_miss_returned": 0,
+        "components": [
+          {
+            "name": "slope",
+            "estimate": 1.0192485697694667,
+            "ci": [
+              0.9558391639515169,
+              1.0826579755874164
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "auc_miss",
+            "estimate": 0.8334634093569737,
+            "ci": [
+              0.7880050196312115,
+              0.8653435326919583
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "closure_risk_v1",
+            "estimate": 0.007137007137007137,
+            "ci": [
+              0.005560527348348247,
+              0.009156323552563284
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "pooled_coverage_centers_v1",
+            "estimate": 0.8925833333333333,
+            "ci": [
+              null,
+              null
+            ],
+            "status": "pass",
+            "reason": "local_aggregate"
+          }
+        ],
+        "centers": [
+          {
+            "center": 0,
+            "n": 6000,
+            "estimate": 0.8975,
+            "ci_low": 0.8895693801266024,
+            "ci_high": 0.9049219522497903,
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "center": 1,
+            "n": 6000,
+            "estimate": 0.8876666666666667,
+            "ci_low": 0.8794272393856797,
+            "ci_high": 0.8954100097159932,
+            "status": "pass",
+            "reason": ""
+          }
+        ],
+        "decision": "pass",
+        "reasons": []
+      }
+    },
+    "center_b_degraded": {
+      "n": 12000,
+      "prevalence": 0.052333333333333336,
+      "operating_threshold": 0.032972414072702634,
+      "n_referred": 2914,
+      "n_negative": 9086,
+      "n_miss": 103,
+      "tau": 0.06686321042798188,
+      "n_closed": 7481,
+      "n_returned": 1605,
+      "n_miss_returned": 57,
+      "conformal_quantile_target": 0.9670533764388047,
+      "pooled_target_coverage_v1": 0.03503184713375796,
+      "quality_decision": "pass",
+      "quality_reasons": [],
+      "decision_v2": "fail",
+      "reasons_v2": [
+        "fail:target_coverage_centers"
+      ],
+      "closure_risk": [
+        0.006148910573452747,
+        0.004613333561738441,
+        0.008191407775015211
+      ],
+      "quality": [
+        {
+          "name": "sensitivity",
+          "estimate": 0.8359872611464968,
+          "ci": [
+            0.8049999754641805,
+            0.8628890876933853
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "npv",
+          "estimate": 0.988663878494387,
+          "ci": [
+            0.9862712491582638,
+            0.9906434792473545
+          ],
+          "status": "pass",
+          "reason": ""
+        }
+      ],
+      "delta_v2": [
+        {
+          "name": "slope",
+          "estimate": 0.9228769378251535,
+          "ci": [
+            0.8649616559126896,
+            0.9807922197376173
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "citl",
+          "estimate": 0.25094837470453196,
+          "ci": [
+            0.15623668244472236,
+            0.3456600669643416
+          ],
+          "status": "inconclusive",
+          "reason": ""
+        },
+        {
+          "name": "auc_miss",
+          "estimate": 0.810616385427058,
+          "ci": [
+            0.7772519869692075,
+            0.8388547963726136
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "miss_return",
+          "estimate": 0.5533980582524272,
+          "ci": [
+            0.45719211135336585,
+            0.645764176596829
+          ],
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "name": "target_coverage_centers",
+          "estimate": 0.8359872611464968,
+          "ci": [
+            null,
+            null
+          ],
+          "status": "fail",
+          "reason": "local_aggregate"
+        }
+      ],
+      "target_centers": [
+        {
+          "center": 0,
+          "n": 484,
+          "estimate": 0.9111570247933884,
+          "ci_low": 0.8824652538804469,
+          "ci_high": 0.9333735658809366,
+          "status": "pass",
+          "reason": ""
+        },
+        {
+          "center": 1,
+          "n": 144,
+          "estimate": 0.5833333333333334,
+          "ci_low": 0.5016686220068043,
+          "ci_high": 0.660667438462555,
+          "status": "fail",
+          "reason": ""
+        }
+      ],
+      "v1": {
+        "tau": 0.2103335549042392,
+        "n_closed": 9086,
+        "n_miss_returned": 0,
+        "components": [
+          {
+            "name": "slope",
+            "estimate": 0.9228769378251535,
+            "ci": [
+              0.8649616559126896,
+              0.9807922197376173
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "auc_miss",
+            "estimate": 0.810616385427058,
+            "ci": [
+              0.7772519869692075,
+              0.8388547963726136
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "closure_risk_v1",
+            "estimate": 0.011336121505613032,
+            "ci": [
+              0.009356520752645474,
+              0.013728750841736085
+            ],
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "name": "pooled_coverage_centers_v1",
+            "estimate": 0.90625,
+            "ci": [
+              null,
+              null
+            ],
+            "status": "pass",
+            "reason": "local_aggregate"
+          }
+        ],
+        "centers": [
+          {
+            "center": 0,
+            "n": 9000,
+            "estimate": 0.8931111111111111,
+            "ci_low": 0.8865592410019824,
+            "ci_high": 0.8993275421402357,
+            "status": "pass",
+            "reason": ""
+          },
+          {
+            "center": 1,
+            "n": 3000,
+            "estimate": 0.9456666666666667,
+            "ci_low": 0.9369706177212116,
+            "ci_high": 0.9532228351131122,
+            "status": "pass",
+            "reason": ""
+          }
+        ],
+        "decision": "pass",
+        "reasons": []
+      }
+    }
+  }
+}
