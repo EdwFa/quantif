@@ -10,7 +10,7 @@ import csv
 import json
 from pathlib import Path
 
-from uncertainty_method.figures import _arrow, _box, _edge_label, plt
+from uncertainty_method.figures import plt
 from uncertainty_method.figures_v2 import LANG, ORDER, STATUS_COLOR, illustration_figure
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,38 +47,95 @@ LANG["ru_clin"] = {
 
 
 def flow(path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(11.6, 8.6))
-    ax.set_xlim(0, 11.6)
-    ax.set_ylim(0, 8.7)
+    """Top-down decision scheme: three preparation steps, two questions, three outcomes."""
+    from matplotlib.patches import FancyBboxPatch
+
+    blue, red, yellow = STATUS_COLOR["pass"], STATUS_COLOR["fail"], STATUS_COLOR["inconclusive"]
+    fig, ax = plt.subplots(figsize=(10.6, 11.4))
+    ax.set_xlim(0, 10.6)
+    ax.set_ylim(0, 11.4)
     ax.axis("off")
-    _box(ax, 0.2, 7.35, 3.5, 1.05, "Результаты системы по каждому\nпациенту контрольной выборки")
-    _box(ax, 4.05, 7.35, 3.5, 1.05, "План проверки: требования\nи пороги, заданные заранее")
-    _box(ax, 7.9, 7.35, 3.5, 1.05, "95% доверительный интервал\nдля каждого требования")
-    _box(
-        ax, 1.9, 5.5, 7.8, 1.3,
-        "Требования, проверяемые по центрам, оцениваются в каждом центре отдельно.\n"
-        "Нарушение в одном центре не перекрывается\nхорошим результатом в остальных.",
-        fontsize=8.8,
-    )
-    _box(ax, 3.55, 4.1, 4.5, 0.95, "Доказано нарушение\nхотя бы одного требования?")
-    _box(ax, 0.15, 2.2, 3.35, 1.35, "НЕПРИГОДНА\nдаже если по другим\nтребованиям данных мало", fill="0.86")
-    _box(ax, 3.7, 2.3, 4.2, 1.15, "Есть требование, по которому\nданных недостаточно для вывода?")
-    _box(ax, 3.7, 0.2, 4.2, 1.3, "ДАННЫХ НЕДОСТАТОЧНО\nрешение откладывается,\nнабор данных продолжается", fill="0.93")
-    _box(ax, 8.2, 2.4, 3.2, 0.95, "Все требования\nдоказанно выполнены")
-    _box(ax, 8.2, 0.2, 3.2, 1.3, "ПРИГОДНА\nдля заявленного\nсценария применения", fill="0.80")
-    _arrow(ax, (3.7, 7.87), (4.05, 7.87))
-    _arrow(ax, (7.55, 7.87), (7.9, 7.87))
-    _arrow(ax, (9.65, 7.35), (5.8, 6.8))
-    _arrow(ax, (5.8, 5.5), (5.8, 5.05))
-    _arrow(ax, (3.55, 4.55), (1.85, 3.55))
-    _edge_label(ax, 2.35, 4.2, "да")
-    _arrow(ax, (5.8, 4.1), (5.8, 3.45))
-    _edge_label(ax, 6.15, 3.75, "нет")
-    _arrow(ax, (5.8, 2.3), (5.8, 1.5))
-    _edge_label(ax, 6.15, 1.85, "да")
-    _arrow(ax, (7.9, 2.87), (8.2, 2.87))
-    _edge_label(ax, 8.05, 3.13, "нет")
-    _arrow(ax, (9.8, 2.4), (9.8, 1.5))
+
+    def box(x, y, w, h, title, body="", edge="0.25", face="white", lw=1.2, title_color="black", size=10):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                    facecolor=face, edgecolor=edge, linewidth=lw, zorder=2))
+        if body:
+            ax.text(x + w / 2, y + h - 0.32, title, ha="center", va="center", fontsize=size, fontweight="bold",
+                    color=title_color, zorder=3)
+            ax.text(x + w / 2, y + (h - 0.5) / 2, body, ha="center", va="center", fontsize=size - 1.2, zorder=3,
+                    linespacing=1.35)
+        else:
+            ax.text(x + w / 2, y + h / 2, title, ha="center", va="center", fontsize=size, fontweight="bold",
+                    color=title_color, zorder=3, linespacing=1.35)
+
+    def arrow(x1, y1, x2, y2, label="", dx=0.0, dy=0.0):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops={"arrowstyle": "-|>", "color": "0.2", "lw": 1.4, "mutation_scale": 14}, zorder=1)
+        if label:
+            ax.text((x1 + x2) / 2 + dx, (y1 + y2) / 2 + dy, label, ha="center", va="center", fontsize=10,
+                    fontweight="bold", bbox={"boxstyle": "round,pad=0.15", "facecolor": "white", "edgecolor": "none"},
+                    zorder=4)
+
+    def badge(x, y, n):
+        ax.add_patch(plt.Circle((x, y), 0.24, facecolor="0.25", edgecolor="none", zorder=4))
+        ax.text(x, y, str(n), ha="center", va="center", fontsize=10, fontweight="bold", color="white", zorder=5)
+
+    L, W = 0.55, 5.9          # left column
+    cx = L + W / 2
+    R, RW = 7.15, 3.25        # right column (outcomes)
+
+    # --- steps 1-3
+    box(L, 9.75, W, 1.3, "До испытаний: план проверки",
+        "требования, пороги и список центров\nутверждаются до просмотра данных", face="0.96")
+    badge(L, 11.05, 1)
+    box(L, 8.0, W, 1.3, "Контрольная выборка",
+        "по каждому пациенту: диагноз, вероятность,\nпоказатель неуверенности, центр", face="0.96")
+    badge(L, 9.3, 2)
+    box(L, 5.95, W, 1.6, "Оценка каждого требования",
+        "95% доверительный интервал сравнивается с порогом;\nтребования по центрам оцениваются\nв каждом центре отдельно", face="0.96")
+    badge(L, 7.55, 3)
+    arrow(cx, 9.75, cx, 9.3)
+    arrow(cx, 8.0, cx, 7.55)
+
+    # --- inset: three states of a requirement
+    ix, iy, iw, ih = R, 5.95, RW, 3.35
+    ax.add_patch(FancyBboxPatch((ix, iy), iw, ih, boxstyle="round,pad=0.02,rounding_size=0.12",
+                                facecolor="white", edgecolor="0.6", linewidth=1.0, linestyle="--", zorder=2))
+    ax.text(ix + iw / 2, iy + ih - 0.3, "Состояние требования", ha="center", va="center", fontsize=9.5,
+            fontweight="bold", zorder=3)
+    tx = ix + 1.25
+    ax.plot([tx, tx], [iy + 0.55, iy + ih - 0.62], linestyle="--", color="0.3", linewidth=1.2, zorder=3)
+    ax.text(tx, iy + 0.33, "порог", ha="center", va="center", fontsize=8.5, color="0.3", zorder=3)
+    ax.text(tx - 0.62, iy + 0.33, "хуже", ha="center", va="center", fontsize=8, color="0.45", style="italic", zorder=3)
+    ax.text(tx + 0.62, iy + 0.33, "лучше", ha="center", va="center", fontsize=8, color="0.45", style="italic", zorder=3)
+    for k, (x0, x1, color, label) in enumerate((
+        (tx + 0.25, tx + 1.05, blue, "выполнено"),
+        (tx - 1.0, tx - 0.25, red, "нарушено"),
+        (tx - 0.45, tx + 0.5, yellow, "не определено"),
+    )):
+        yy = iy + ih - 0.95 - 0.72 * k
+        ax.plot([x0, x1], [yy, yy], color=color, linewidth=3.2, solid_capstyle="butt", zorder=4)
+        ax.plot([(x0 + x1) / 2], [yy], marker="o", color=color, markersize=7, zorder=5)
+        ax.text(ix + iw - 0.12, yy + 0.27, label, ha="right", va="center", fontsize=8.8, color=color,
+                fontweight="bold", zorder=4)
+    arrow(L + W, 6.75, R, 6.75)
+
+    # --- questions and outcomes
+    box(L, 3.95, W, 1.35, "Доказано нарушение хотя бы одного требования\n(в том числе в одном центре)?", lw=1.8)
+    box(L, 2.0, W, 1.35, "Остались требования,\nпо которым данных недостаточно?", lw=1.8)
+    arrow(cx, 5.95, cx, 5.3)
+    arrow(cx, 3.95, cx, 3.35, "нет", dx=0.42)
+    arrow(cx, 2.0, cx, 1.4, "нет", dx=0.42)
+
+    box(R, 3.95, RW, 1.35, "НЕПРИГОДНА", "отказ с указанием\nнарушенного требования",
+        edge=red, face="#fbe9e9", lw=2.0, title_color=red)
+    box(R, 2.0, RW, 1.35, "ДАННЫХ НЕДОСТАТОЧНО", "решение отложено,\nнабор данных продолжается",
+        edge=yellow, face="#fbf3d6", lw=2.0, title_color="#9a7400")
+    box(L, 0.1, W, 1.3, "ПРИГОДНА", "все требования доказанно выполнены:\nдопуск к заявленному сценарию",
+        edge=blue, face="#e6eef6", lw=2.0, title_color=blue)
+    arrow(L + W, 4.62, R, 4.62, "да", dy=0.25)
+    arrow(L + W, 2.67, R, 2.67, "да", dy=0.25)
+
     fig.tight_layout()
     fig.savefig(path, dpi=250)
     plt.close(fig)
