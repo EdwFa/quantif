@@ -1,0 +1,101 @@
+{
+  "protocol_id": "REAL-MODEL-2026-01",
+  "applies": "UNCERTAINTY-SCREENING-2026-02 (soft/screening_protocol_v2.json), unchanged",
+  "status": "verification plan fixed before any model output on the control part was computed; at the time of this commit neither the NIH metadata nor any image had been downloaded",
+  "date_written": "2026-12-12",
+  "reason": "The editor of MAKE asked for one real trained and frozen model on open data taken through the whole procedure, together with deliberately miscalibrated versions of the same model.",
+  "seed": 20261212,
+  "seed_offsets": {
+    "random_score": 7000001,
+    "one_image_per_patient": 9000001,
+    "bootstrap": "seed + 1009 * (1 + index of the system), as in the simulation"
+  },
+  "model": {
+    "library": "torchxrayvision 1.5.7 (torch 2.15.0, CPU)",
+    "architecture": "DenseNet-121",
+    "weights": "densenet121-res224-chex",
+    "training_data": "CheXpert; no NIH image was used to train the model",
+    "frozen": "weights are used as published; nothing is trained or fine-tuned",
+    "output_used": "Effusion",
+    "logit": "value of the classifier layer for Effusion before the sigmoid: model.classifier(model.features2(x))",
+    "raw_output": "the library's default output model(x) for Effusion (sigmoid followed by the library's operating-point normalization); computed from the same logits as xrv.models.op_norm(sigmoid(logit), model.op_threshs) and compared with model(x) on the first batch of every archive"
+  },
+  "preprocessing": [
+    "PNG read with Pillow and converted to 8-bit grayscale: Image.convert('L')",
+    "xrv.datasets.normalize(image, 255)",
+    "one channel, xrv.datasets.XRayCenterCrop()",
+    "xrv.datasets.XRayResizer(224)"
+  ],
+  "data": {
+    "dataset": "NIH ChestX-ray14 (112,120 frontal radiographs of 30,805 patients)",
+    "metadata_file": "Data_Entry_2017_v2020.csv",
+    "source": "Hugging Face dataset alkzar90/NIH-Chest-X-ray-dataset; fallback: the NIH Box folder nihcc.app.box.com/v/ChestXray-NIHCC",
+    "subset": "all images contained in the archives images_001, images_002 and images_003 (the first three of twelve); no other selection",
+    "exclusions": "images whose View Position is neither PA nor AP, or that are absent from the metadata file; the number excluded is reported",
+    "unit": "image; all images of a patient are kept",
+    "target": "y = 1 if the field 'Finding Labels' contains 'Effusion', otherwise y = 0",
+    "label_limitation": "NIH labels were mined from radiology reports by text processing and contain errors; they are used as published"
+  },
+  "task": "screening for pleural effusion on a frontal chest radiograph: result 'refer' or 'do not refer' at the operating point of the screening protocol (target sensitivity 0.90)",
+  "centers": {
+    "A": "View Position PA (coded 0)",
+    "B": "View Position AP (coded 1)",
+    "note": "both projections enter every part in the proportion in which they occur among the patients of that part"
+  },
+  "split": {
+    "by": "Patient ID",
+    "procedure": "unique patient identifiers of the subset are sorted and permuted with numpy.random.default_rng(seed); the first round(0.20 n) patients form the recalibration part, the next round(0.20 n) the calibration part (D_cal), the rest the control part (D_test)",
+    "shares": {
+      "recalibration": 0.2,
+      "calibration": 0.2,
+      "control": 0.6
+    },
+    "implementation": "uncertainty_method.real_model.assign_parts"
+  },
+  "systems_parameters": {
+    "overconfident_logit_factor": 3.0,
+    "risk_underestimate_logit_shift": -1.0
+  },
+  "systems": {
+    "base_recalibrated": "p_hat = expit(a + b * logit); a and b are maximum-likelihood estimates on the recalibration part only; u = u(p_hat)",
+    "overconfident": "p_hat = expit(3 * logit(p_base)); u = u(p_hat)",
+    "risk_underestimate": "p_hat = expit(logit(p_base) - 1.0); u = u(p_hat)",
+    "random_score": "p_hat = p_base; u ~ U(0, 1), drawn with default_rng(seed + 7000001), first for D_cal, then for D_test",
+    "raw_output": "p_hat = raw_output of the library, no recalibration; u = u(p_hat)",
+    "u": "uncertainty_method.generator.uncertainty_score, the same function as in the simulation",
+    "same_hard_results": "overconfident and risk_underestimate are strictly increasing transformations of p_base, so their 'refer' / 'do not refer' results coincide with base_recalibrated; this is checked and the number of differing results is reported for every system"
+  },
+  "rule": {
+    "function": "uncertainty_method.screening_v2.evaluate_v2, not modified",
+    "thresholds": "all values of soft/screening_protocol_v2.json: target_sensitivity 0.90; sensitivity Wilson lower bound >= 0.80; NPV Wilson lower bound >= 0.95; slope within [0.75, 1.25]; calibration-in-the-large within [-0.25, 0.25]; AUC of u for misses lower bound >= 0.60; share of misses returned lower bound >= 0.40; share of negative results returned 0.20; target-class coverage lower bound >= 0.80 in each center at conformal alpha 0.10; minimums 30 / 30 / 20",
+    "confidence_level": 0.95,
+    "auc_bootstrap_replicates": 999,
+    "screening_protocol_sha256": "8bd37f5cba8c658748ed681f1f0000034bd1236bb2ca6532bee7d75e6ffb9046"
+  },
+  "primary_analysis": "evaluate_v2 for each of the five systems on D_cal and D_test with all images; the verdict decision_v2 of each system is the primary result",
+  "expected_before_data": {
+    "base_recalibrated": "not 'fail'",
+    "overconfident": "fail (slope)",
+    "risk_underestimate": "fail (calibration-in-the-large)",
+    "random_score": "fail (AUC of u for misses and/or share of misses returned)",
+    "raw_output": "fail (calibration); reported as the model 'as distributed'",
+    "reading": "The experiment supports the rule if the three spoiled versions receive 'fail' while base_recalibrated does not, although the hard results of overconfident and risk_underestimate are identical to those of the base system. Any other outcome is reported as obtained, with the criterion that produced it; thresholds, split, target and systems are not changed after the control part has been evaluated."
+  },
+  "sensitivity_analysis": {
+    "one_image_per_patient": "the same evaluation with one image per patient chosen uniformly at random in D_cal and in D_test (default_rng(seed + 9000001)); recalibration coefficients are not refitted. It shows how far the dependence between images of one patient affects the verdicts. Descriptive; it does not replace the primary analysis."
+  },
+  "descriptive_only": [
+    "numbers of images, patients and target cases by part and projection",
+    "recalibration coefficients a and b",
+    "AUC of p_base on the control part, overall and by projection",
+    "verdict of the initial specification (v1) computed by evaluate_v2 on the same data",
+    "closure_risk, share_referred"
+  ],
+  "known_limitations": [
+    "automatically mined labels (see data.label_limitation)",
+    "the subset is the first three archives in the publisher's order, not a random sample of the whole dataset",
+    "several images per patient: intervals of the primary analysis treat images as independent",
+    "PA and AP projections stand in for two centers of one institution; they are not independent sites"
+  ],
+  "amendments": []
+}
