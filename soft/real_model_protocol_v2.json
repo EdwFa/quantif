@@ -1,0 +1,106 @@
+{
+  "protocol_id": "REAL-MODEL-2026-02",
+  "applies": "UNCERTAINTY-ARTICLE-2026-01 (soft/uncertainty_article_protocol.json), specification for balanced binary classification, unchanged",
+  "follows": "REAL-MODEL-2026-01 (screening, pleural effusion, NIH labels mined from reports). Its result is not changed by this protocol: all five systems, including the recalibrated one, received 'fail'.",
+  "status": "verification plan fixed before any 'Lung Opacity' output of any model was computed on any NIH image. Known before this commit: the label file (counts of labels, projections, images per patient) and, from REAL-MODEL-2026-01, the 'Effusion' output of the chex model on 24,999 NIH images, 649 of which belong to the subset used here.",
+  "date_written": "2026-12-12",
+  "reason": "REAL-MODEL-2026-01 used labels mined from reports, several images per patient and one weak model, and no system passed. This experiment uses radiologist-adjudicated labels, one image per patient and three models.",
+  "seed": 20261213,
+  "seed_offsets": {
+    "random_score": 7000001,
+    "one_image_per_patient": 9000001,
+    "per_model": 100003,
+    "all_images": 5000011,
+    "bootstrap": "seed + 1009 * (1 + index of the system) + 100003 * (index of the model)"
+  },
+  "models": {
+    "chex": "densenet121-res224-chex",
+    "mimic_ch": "densenet121-res224-mimic_ch",
+    "mimic_nb": "densenet121-res224-mimic_nb"
+  },
+  "model_output": "Lung Opacity",
+  "model_notes": {
+    "library": "torchxrayvision 1.5.7 (torch 2.15.0, CPU), DenseNet-121, weights as published, nothing trained or fine-tuned",
+    "training_data": "chex: CheXpert; mimic_ch: MIMIC-CXR with CheXpert-labeller labels; mimic_nb: MIMIC-CXR with NegBio labels. No NIH image was used to train any of the three.",
+    "selection": "all three models are evaluated and reported; no model is chosen after the results are seen",
+    "logit": "value of the classifier layer for 'Lung Opacity' before the sigmoid",
+    "raw_output": "the library's default output for 'Lung Opacity' (sigmoid followed by the library's operating-point normalization)",
+    "preprocessing": "the same as in REAL-MODEL-2026-01: Pillow convert('L'), xrv.datasets.normalize(image, 255), XRayCenterCrop, XRayResizer(224)"
+  },
+  "data": {
+    "dataset": "NIH ChestX-ray14 images with radiologist-adjudicated labels (Majkowska et al., Radiology 2020; 294: 421-431)",
+    "labels_file": "google2019_nih-chest-xray-labels.csv.gz as shipped with torchxrayvision 1.5.7",
+    "labels_sha256": "1d1b846e463753ed0219f67e21b10c8aef381897dbd64865c8191aa5794e8048",
+    "target_column": "Airspace opacity",
+    "target": "y = 1 if 'Airspace opacity' is YES, y = 0 if NO",
+    "subset": "all 4,376 labelled images (the publisher's 'val' and 'test' sets together); the publisher's own partition is not used",
+    "exclusions": "images whose View Position is neither PA nor AP or whose target label is neither YES nor NO; the number excluded is reported",
+    "archives": [
+      "images_001.zip", "images_002.zip", "images_003.zip", "images_004.zip", "images_005.zip", "images_006.zip",
+      "images_007.zip", "images_008.zip", "images_009.zip", "images_010.zip", "images_011.zip", "images_012.zip"
+    ],
+    "archive_url": "https://huggingface.co/datasets/alkzar90/NIH-Chest-X-ray-dataset/resolve/main/data/images/{name}",
+    "known_before_commit": "4,376 images of 1,695 patients; Airspace opacity YES 2,166; projection AP 3,244, PA 1,132; 917 patients have one image. The split was run on the label file before this commit (no model output involved): the one-image-per-patient set has 1,695 images, 652 with the target (AP 999, PA 696); its control part has 1,017 images, 389 with the target"
+  },
+  "task": "balanced binary classification: airspace opacity present or absent on a frontal chest radiograph; binary result y_hat = 1 if p_hat >= 0.5",
+  "why_not_screening": "At a prevalence near 0.5 and sensitivity 0.90 a negative predictive value of 0.95 cannot be reached, so the screening specification is not applicable to this sample.",
+  "centers": {
+    "A": "View Position PA (coded 0)",
+    "B": "View Position AP (coded 1)"
+  },
+  "split": {
+    "by": "Patient ID",
+    "procedure": "unique patient identifiers are sorted and permuted with numpy.random.default_rng(seed); the first round(0.20 n) patients form the recalibration part, the next round(0.20 n) the calibration part (D_cal), the rest the control part (D_test)",
+    "shares": {
+      "recalibration": 0.2,
+      "calibration": 0.2,
+      "control": 0.6
+    },
+    "one_image_per_patient": "images are sorted by name; one image of every patient is chosen uniformly at random with default_rng(seed + 9000001); these images form the primary analysis set in all three parts",
+    "implementation": "uncertainty_method.real_model.assign_parts, uncertainty_method.real_model.one_image_per_patient"
+  },
+  "systems_parameters": {
+    "overconfident_logit_factor": 3.0,
+    "underconfident_logit_factor": 0.45
+  },
+  "systems": {
+    "base_recalibrated": "p_hat = expit(a + b * logit); a and b are maximum-likelihood estimates on the recalibration part of the analysis set; u = u(p_hat)",
+    "overconfident": "p_hat = expit(3 * logit(p_base)); u = u(p_hat)",
+    "underconfident": "p_hat = expit(0.45 * logit(p_base)); u = u(p_hat)",
+    "random_score": "p_hat = p_base; u ~ U(0, 1), first for D_cal, then for D_test",
+    "raw_output": "p_hat = raw_output of the library, no recalibration; u = u(p_hat)",
+    "u": "uncertainty_method.generator.uncertainty_score, the same function as in the simulation",
+    "same_binary_results": "overconfident and underconfident keep the sign of logit(p_base), so their binary results coincide with base_recalibrated; the number of differing results is reported for every system"
+  },
+  "rule": {
+    "function": "uncertainty_method.evaluate.evaluate_dataset, not modified",
+    "thresholds": "all values of soft/uncertainty_article_protocol.json: Brier upper bound <= 0.20; slope within [0.75, 1.25]; AUC of u for errors lower bound >= 0.60; tau = 80th percentile of u on D_cal; selective coverage lower bound >= 0.75; selective risk upper bound <= 0.20; split-conformal coverage lower bound >= 0.85 in each center at alpha 0.10; minimums 30 / 20 / 20; confidence level 0.95; 999 bootstrap replicates",
+    "rule_protocol_sha256": "950560676e4657dfaa2a6bfaebdbc3da70fa990bae42293d666f5547218c1e3a",
+    "accuracy_wilson_lower_min": 0.75,
+    "accuracy_note": "diagnostic accuracy criterion outside the verdict on uncertainty estimates: Wilson lower bound of the share of correct binary results >= 0.75, the value used in the supplement of the simulation (supplement.quality_accuracy_min)"
+  },
+  "primary_analysis": "evaluate_dataset for each of the three models and five systems on the one-image-per-patient set; the verdict of each system is the primary result",
+  "expected_before_data": {
+    "base_recalibrated": "not 'fail', for each model",
+    "overconfident": "fail (slope)",
+    "underconfident": "fail (slope)",
+    "random_score": "fail (AUC of u for errors and/or selective risk)",
+    "raw_output": "fail (slope and/or Brier)",
+    "reading": "The experiment supports the rule if, for a model, the three spoiled versions receive 'fail' while the recalibrated version does not, although the binary results of overconfident and underconfident are identical to those of the recalibrated version. Results of all three models are reported whatever they are. Thresholds, split, target, models and systems are not changed after the control part has been evaluated."
+  },
+  "sensitivity_analysis": {
+    "all_images": "the same evaluation on all labelled images of the same patient-level parts, with the recalibration refitted on all images of the recalibration part and seeds shifted by 5000011. It shows the effect of several images per patient. Descriptive; it does not replace the primary analysis."
+  },
+  "descriptive_only": [
+    "numbers of images, patients and target cases by part and projection",
+    "recalibration coefficients, AUC of p_base on the control part overall and by projection",
+    "accuracy, calibration intercept, average precision, pooled conformal coverage"
+  ],
+  "known_limitations": [
+    "the labelled subset was sampled by its publisher and is not a random sample of NIH ChestX-ray14; the prevalence of the target is about 0.5",
+    "one institution; PA and AP projections stand in for two centers",
+    "the three models share an architecture and a library; two of them were trained on the same images with different labellers",
+    "649 images of the subset were among the 24,999 images of REAL-MODEL-2026-01"
+  ],
+  "amendments": []
+}
